@@ -232,8 +232,38 @@ body {
 .field .media { min-width: 0; display: grid; gap: 4px; }
 .field .media input { width: 100%; min-width: 0; padding: 5px; font-size: 12px; }
 
-#load-arches { width: 100%; margin: 2px 0 6px; padding: 9px 8px; font-weight: 600; }
+#load-arches, #load-dome { width: 100%; margin: 2px 0 6px; padding: 9px 8px; font-weight: 600; }
 #s-spec { font-size: 12px; }
+
+/* ---- Inventory: a full sheet over the model, a 3D viewer on the left and the list on the right ---- */
+.inv { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); top: 12px; bottom: 12px; z-index: 40; background: var(--ground); color: var(--ink); border: 1px solid var(--plate-line); border-top: 4px solid var(--tile); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; font-size: 13px; }
+.inv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.inv h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0; }
+.inv h3 { font: 700 11px/1.2 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin: 14px 0 6px; }
+.inv button { font: 500 13px/1 var(--body); color: var(--ink); background: var(--plate); border: 1px solid var(--plate-line); padding: 9px 11px; cursor: pointer; }
+.inv button:focus-visible, .inv-table tr:focus-visible { outline: 2px solid var(--glaze); outline-offset: 2px; }
+.inv-body { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 16px; min-height: 0; flex: 1; }
+.inv-view { min-width: 0; overflow-y: auto; }
+.inv-view h3 { font: 600 15px/1.25 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink); margin: 10px 0 4px; }
+#inv-canvas, .inv-table img { background: radial-gradient(circle at 50% 38%, #ffffff, #c9cedb); border: 1px solid var(--plate-line); display: block; }
+#inv-canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; touch-action: none; cursor: grab; }
+.inv-list { overflow-y: auto; min-width: 0; min-height: 0; }
+.inv-scroll { overflow-x: auto; }
+.inv-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.inv-table th { text-align: left; font: 600 11px/1.2 var(--body); color: var(--ink-soft); padding: 4px 8px; border-bottom: 1px solid var(--plate-line); white-space: nowrap; }
+.inv-table td { padding: 6px 8px; border-bottom: 1px solid var(--plate-line); vertical-align: middle; }
+.inv-table td.num { white-space: nowrap; }
+.inv-table tr[data-inv] { cursor: pointer; }
+.inv-table tr[data-inv]:hover, .inv-table tr[aria-selected="true"] { background: var(--plate); }
+.inv-table img { width: 96px; height: 72px; max-width: none; }
+.inv-table .model { color: var(--ink-soft); font-size: 12px; }
+@media (max-width: 900px) {
+  .inv-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; display: block; }
+  .inv-view { max-width: 420px; overflow: visible; }
+  .inv-list { overflow: visible; }
+}
+.inv-table { table-layout: fixed; min-width: 760px; }
+.inv-table th:nth-child(1) { width: 114px; } .inv-table th:nth-child(3) { width: 25%; } .inv-table th:nth-child(4) { width: 104px; } .inv-table th:nth-child(5) { width: 88px; } .inv-table th:nth-child(6) { width: 104px; } .inv-table th:nth-child(7) { width: 84px; }
 /* ---- Show timeline: a drawer along the bottom; the view buttons and panels move up to clear it ---- */
 .timeline {
   position: absolute; bottom: 16px; z-index: 2;
@@ -386,6 +416,10 @@ body {
       <button type="button" id="v-rim" data-view="rim" aria-pressed="false">Top rim</button>
       <button type="button" id="v-seats" data-view="seats" aria-pressed="false">Seats</button>
       <button type="button" id="v-arena" data-view="arena" aria-pressed="false">Arena floor</button>
+      <button type="button" id="v-front" data-view="front" aria-pressed="false">Front row</button>
+      <button type="button" id="v-mid" data-view="mid" aria-pressed="false">Mid seats</button>
+      <button type="button" id="v-top" data-view="top" aria-pressed="false">Top row</button>
+      <button type="button" id="v-over" data-view="over" aria-pressed="false">From above</button>
       <button type="button" id="v-plan" data-view="plan" aria-pressed="false">Plan</button>
       <button type="button" id="v-spin" aria-pressed="false">Spin</button>
       <button type="button" id="v-lines" aria-pressed="false">Plan lines</button>
@@ -397,6 +431,7 @@ body {
   <div class="tools" role="toolbar" aria-label="Planner tools">
     <button type="button" id="t-kit" aria-pressed="true">Kit</button>
     <button type="button" id="t-list" aria-pressed="false">Equipment list</button>
+    <button type="button" id="t-inv" aria-pressed="false">Inventory</button>
     <button type="button" id="t-measure" aria-pressed="false">Measure</button>
     <button type="button" id="t-night" aria-pressed="false">Night</button>
     <button type="button" id="t-timeline" aria-pressed="false">Timeline</button>
@@ -418,7 +453,8 @@ body {
     <h2>Kit</h2>
     <p class="where-line">Pick an item, then click the model to place it.</p>
     <button type="button" id="load-arches">Add the Arches rig</button>
-    <p class="where-line">Places the whole rig from the equipment inventory, about 280 pieces, with real models and sizes. Undo takes it off.</p>
+    <button type="button" id="load-dome">Add the Ribs dome</button>
+    <p class="where-line">Each button places a whole rig built from real models at their real sizes. Undo takes it off.</p>
     <div id="kit-body"></div>
   </aside>
 
@@ -481,6 +517,15 @@ body {
     <button type="button" id="load-example">Load the example layout</button>
   </div>
 
+
+  <section class="inv" id="p-inv" aria-label="Equipment inventory" hidden>
+    <div class="inv-head"><h2>Equipment inventory</h2><button type="button" id="inv-close">Close</button></div>
+    <p class="where-line">Every real-model item in the kit, drawn to the maker's published size. Click a row to turn its 3D model; drag the model to look round it.</p>
+    <div class="inv-body">
+      <div class="inv-view"><canvas id="inv-canvas" width="480" height="360" aria-label="3D model of the selected item"></canvas><h3 id="inv-name"></h3><p class="where-line" id="inv-info"></p></div>
+      <div class="inv-list" id="inv-list"></div>
+    </div>
+  </section>
   <section class="timeline" id="tl" aria-label="Show timeline" hidden>
     <div class="tl-bar" id="tl-bar">
       <button type="button" id="tl-play">Play</button>
@@ -1690,26 +1735,42 @@ body {
 
   // ----- screens: single-sided modular LED, lit on one face with cabinet backs -----
   function rxPattern(n) { if (!rxTexN[n]) { var t = ledTex.clone(); t.wrapS = T.RepeatWrapping; t.repeat.set(n, 1); t.needsUpdate = true; rxTexN[n] = t; } return rxTexN[n]; }
-  function rxScreenRing(g, it, r, h, y0, rep) {      // a ring of panels lit on the outside; y0 is its bottom edge
+  // Concert LED is 500 mm cabinets with one lit face: every screen shows the joints between panels on the front and the cabinet backs behind.
+  var rxSeamTex = canvasTex(64, 64, function (g2, w, h) { g2.clearRect(0, 0, w, h); g2.strokeStyle = 'rgba(0,0,0,0.8)'; g2.lineWidth = 3; g2.strokeRect(0, 0, w, h); });
+  var rxCabTex = canvasTex(64, 64, function (g2, w, h) {
+    g2.fillStyle = '#17181c'; g2.fillRect(0, 0, w, h); g2.strokeStyle = '#3a3d44'; g2.lineWidth = 4; g2.strokeRect(2, 2, w - 4, h - 4);
+    g2.lineWidth = 2; g2.beginPath(); g2.moveTo(4, 4); g2.lineTo(w - 4, h - 4); g2.moveTo(w - 4, 4); g2.lineTo(4, h - 4); g2.stroke();
+    g2.fillStyle = '#50545c'; g2.fillRect(w / 2 - 9, h / 2 - 4, 18, 8);
+  });
+  rxSeamTex.wrapS = rxSeamTex.wrapT = rxCabTex.wrapS = rxCabTex.wrapT = T.RepeatWrapping;
+  var rxSeam = new T.MeshBasicMaterial({ map: rxSeamTex, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide });
+  var rxCab = new T.MeshStandardMaterial({ map: rxCabTex, roughness: 0.8, metalness: 0, side: T.DoubleSide });
+  function rxGridUv(geo, cols, rows) { var u = geo.attributes.uv, k; for (k = 0; k < u.count; k++) { u.setX(k, u.getX(k) * cols); u.setY(k, u.getY(k) * rows); } return geo; }
+  function rxQuiet(m) { m.raycast = function () {}; return m; }
+  function rxScreenRing(g, it, r, h, y0, rep, cols, rows, rTop) {      // a faceted ring of panels lit on the outside; y0 is its bottom edge; rTop makes it lean
     if (!rxBack) { rxBack = mLedOff.clone(); rxBack.side = T.DoubleSide; }
-    var geo = new T.CylinderGeometry(r, r, h, 96, 1, true); geo.translate(0, y0 + h / 2, 0);
-    g.add(new T.Mesh(geo, new T.MeshBasicMaterial({ map: mediaTexture(it) || rxPattern(rep), fog: false })));
-    var bg = new T.CylinderGeometry(r - 0.078, r - 0.078, h, 96, 1, true); bg.translate(0, y0 + h / 2, 0); g.add(new T.Mesh(bg, rxBack));
-    [y0, y0 + h].forEach(function (yy) { var e = new T.Mesh(new T.RingGeometry(r - 0.078, r, 96), rxBack); e.rotation.x = -Math.PI / 2; e.position.y = yy; g.add(e); });
+    var yc = y0 + h / 2, d = (rTop || r) - r;
+    function cyl2(off) { var q = new T.CylinderGeometry(r + d + off, r + off, h, cols, 1, true); q.translate(0, yc, 0); return q; }
+    g.add(new T.Mesh(cyl2(0), new T.MeshBasicMaterial({ map: mediaTexture(it) || rxPattern(rep), fog: false })));
+    g.add(rxQuiet(new T.Mesh(rxGridUv(cyl2(0.006), cols, rows), rxSeam)));
+    g.add(new T.Mesh(rxGridUv(cyl2(-0.078), cols, rows), rxCab));
+    [[y0, r], [y0 + h, r + d]].forEach(function (q) { var e = new T.Mesh(new T.RingGeometry(q[1] - 0.078, q[1], cols), rxBack); e.rotation.x = -Math.PI / 2; e.position.y = q[0]; g.add(e); });
+    if (y0 < 0) { var hb = new T.Mesh(new T.TorusGeometry(r + d - 0.039, 0.03, 6, cols), rxSteel); hb.rotation.x = Math.PI / 2; hb.position.y = y0 + h + 0.045; g.add(hb); }      // the header bar the panels hang from
   }
   var rxAbsen = 'Absen PL3.9 Pro V2, 500 x 500 mm', rxAbsenInfo = '3.9 mm pitch, 128 x 128 px a panel, 4,500 nit, IP65 front';
   KIT.rx_led_outer = { label: 'LED ring 96 x 4 panels', cat: 'Video', media: true, lift: 7.65, units: 384, listAs: 'rx_absen', listLabel: 'LED panel, ' + rxAbsen,
     spec: { model: rxAbsen, kg: 8, w: 200, info: 'Outer screen: 96 m2, 12,288 x 512 px. ' + rxAbsenInfo },
-    make: function (g, it) { rxScreenRing(g, it, 7.64, 2.0, -2.0, 12); } };
+    make: function (g, it) { rxScreenRing(g, it, 7.64, 2.0, -2.0, 12, 96, 4); } };
   KIT.rx_led_inner = { label: 'LED ring 60 x 3 panels', cat: 'Video', media: true, lift: 9.92, units: 180, listAs: 'rx_absen', listLabel: 'LED panel, ' + rxAbsen,
     spec: { model: rxAbsen, kg: 8, w: 200, info: 'Inner screen: 45 m2, 7,680 x 384 px. ' + rxAbsenInfo },
-    make: function (g, it) { rxScreenRing(g, it, 4.78, 1.5, -1.5, 8); } };
+    make: function (g, it) { rxScreenRing(g, it, 4.78, 1.5, -1.5, 8, 60, 3); } };
   KIT.rx_led_edge = { label: 'LED stage edge, 57 panels', cat: 'Video', media: true, lift: 0.05, units: 57, listAs: 'rx_absen', listLabel: 'LED panel, ' + rxAbsen,
     spec: { model: rxAbsen, kg: 8, w: 200, info: 'Stage edge: 14 m2, 7,296 x 128 px. ' + rxAbsenInfo },
-    make: function (g, it) { rxScreenRing(g, it, 4.54, 0.5, 0, 8); } };
+    make: function (g, it) { rxScreenRing(g, it, 4.54, 0.5, 0, 8, 57, 1); } };
   KIT.rx_absen = { label: 'LED panel 500 x 500', cat: 'Video', listLabel: 'LED panel, ' + rxAbsen,
     spec: { model: rxAbsen, kg: 8, w: 200, info: rxAbsenInfo },
-    make: function (g) { bx(g, 0.5, 0.5, 0.078, mLedOff); var f = new T.Mesh(new T.PlaneGeometry(0.49, 0.49), new T.MeshBasicMaterial({ map: ledTex, fog: false })); f.position.set(0, 0.25, 0.04); g.add(f); } };
+    make: function (g) { bx(g, 0.5, 0.5, 0.078, mLedOff); var f = new T.Mesh(new T.PlaneGeometry(0.49, 0.49), new T.MeshBasicMaterial({ map: ledTex, fog: false })); f.position.set(0, 0.25, 0.04); g.add(f);
+      var c = new T.Mesh(new T.PlaneGeometry(0.5, 0.5), rxCab); c.rotation.y = Math.PI; c.position.set(0, 0.25, -0.0395); g.add(c); bx(g, 0.2, 0.03, 0.03, rxSteel, 0, 0.5, -0.02); } };
   function rxFloorGeo(r, s, th) {      // whole square tiles of side s that fit inside a circle of radius r
     var top = [], uv = [], bodies = [], n = Math.ceil(r / s), i, j, e = 0.004;
     for (i = -n; i < n; i++) for (j = -n; j < n; j++) {
@@ -1731,15 +1792,36 @@ body {
 
   // ----- lights -----
   // o: { hang, base: [w, h, d], arm, pivot, spread, body(pivot), lens: [radius, offset] }.  A hung light has its base at the top, clamped under a chord.
+  var rxGeo = {};
   function rxHead(g, it, o) {
-    var s = o.hang ? -1 : 1, b = o.base, y0 = o.hang ? -b[1] : 0;
-    bx(g, b[0], b[1], b[2], mBlack, 0, y0, 0);
-    var armH = o.pivot - b[1] + 0.06, ax = b[0] / 2 - 0.025;
-    [-ax, ax].forEach(function (x) { bx(g, 0.05, armH, Math.min(0.16, b[2] * 0.6), mBlack, x, o.hang ? -(b[1] + armH) : b[1], 0); });
-    lightHead(g, it, s * o.pivot, o.spread, o.body, o.kind);
+    var b = o.base, sg = o.hang ? -1 : 1, key = b.join('_') + '_' + o.pivot + (o.hang ? 'h' : 's');
+    if (!rxGeo[key]) {
+      var list = [], armH = o.pivot - b[1] + 0.07, ax = b[0] / 2 - 0.03, ad = Math.min(0.17, b[2] * 0.62);
+      var box = function (w, h, d, x, y, z) { var q = new T.BoxGeometry(w, h, d); q.translate(x, y, z || 0); list.push(q); };
+      box(b[0], b[1], b[2], 0, sg * b[1] / 2);                                                                  // base
+      [-ax, ax].forEach(function (x) { box(0.055, armH, ad, x, sg * (b[1] + armH / 2)); });                    // yoke arms
+      box(b[0] - 0.06, 0.05, ad, 0, sg * (b[1] + 0.025));                                                       // yoke foot
+      [-b[0] / 2 - 0.014, b[0] / 2 + 0.014].forEach(function (x) { box(0.026, b[1] * 0.45, b[2] * 0.6, x, sg * b[1] * 0.5); });      // carrying handles
+      box(b[0] * 0.4, b[1] * 0.5, 0.012, 0, sg * b[1] * 0.5, b[2] / 2 + 0.006);                                 // display
+      if (o.hang) [-b[0] * 0.28, b[0] * 0.28].forEach(function (x) { box(0.05, 0.1, 0.05, x, 0.05); var c = new T.CylinderGeometry(0.036, 0.036, 0.06, 10); c.rotateX(Math.PI / 2); c.translate(x, 0.125, 0); list.push(c); });      // two clamps gripping the chord above
+      rxGeo[key] = rxJoin(list);
+    }
+    rxMesh(g, rxGeo[key], mBlack);
+    lightHead(g, it, sg * o.pivot, o.spread, o.body, o.kind);
     if (o.lens && g.userData.lens) { g.userData.lens.scale.setScalar(o.lens[0] / 0.09); g.userData.lens.position.y = -o.lens[1]; }
   }
-  function rxCan(r, len) { return function (p) { var m = new T.Mesh(new T.CylinderGeometry(r, r * 0.92, len, 18), mBlack); m.castShadow = true; p.add(m); }; }
+  function rxCan(r, len) {       // the head: a tapered barrel with a bezel round the lens and a cap at the back; the beam leaves along -Y
+    var key = 'can' + r + '_' + len;
+    return function (p) {
+      if (!rxGeo[key]) {
+        var a = new T.CylinderGeometry(r * 0.9, r, len * 0.8, 20); a.translate(0, -len * 0.02, 0);
+        var f = new T.CylinderGeometry(r * 1.07, r * 1.07, len * 0.1, 20); f.translate(0, -len * 0.45, 0);
+        var c = new T.BoxGeometry(r * 1.5, len * 0.14, r * 1.5); c.translate(0, len * 0.43, 0);
+        rxGeo[key] = rxJoin([a, f, c]);
+      }
+      var m = new T.Mesh(rxGeo[key], mBlack); m.castShadow = true; p.add(m);
+    };
+  }
   var rxMp = { model: 'Robe MegaPointe', kg: 22, w: 670, info: '470 W lamp, zoom 1.8 to 42 degrees, IP20, 39 DMX channels' };
   KIT.rx_mp_h = { label: 'MegaPointe, hung', cat: 'Light', light: true, color: true, tilt: 30, lift: 8, listAs: 'rx_mp', listLabel: 'Moving head, Robe MegaPointe', spec: rxMp,
     make: function (g, it) { rxHead(g, it, { hang: true, base: [0.396, 0.13, 0.23], pivot: 0.43, spread: 5, body: rxCan(0.115, 0.38), lens: [0.085, 0.2] }); } };
@@ -1900,6 +1982,132 @@ body {
     });
   })();
 
+  // ---------- More realism for the older generic kit, the Ribs dome as kit, and the makers' dimensions ----------
+  var rxSeamF = rxSeam.clone(); rxSeamF.side = T.FrontSide;
+  var rxCabB = rxCab.clone(); rxCabB.side = T.BackSide;
+
+  // the generic LED wall gets the same panel joints and cabinet backs as the real-model screens
+  KIT.led.make = function (g, it) {
+    var w = 4, h = 2.25; bx(g, w, h, 0.12, mLedOff, 0, 0.3, 0);
+    var f = new T.Mesh(new T.PlaneGeometry(w - 0.02, h - 0.02), new T.MeshBasicMaterial({ map: mediaTexture(it) || ledTex, fog: false })); f.position.set(0, 0.3 + h / 2, 0.065); g.add(f);
+    var sm = rxQuiet(new T.Mesh(rxGridUv(new T.PlaneGeometry(w - 0.02, h - 0.02), 8, 4.5), rxSeam)); sm.position.set(0, 0.3 + h / 2, 0.068); g.add(sm);
+    var cb = new T.Mesh(rxGridUv(new T.PlaneGeometry(w, h), 8, 4.5), rxCab); cb.rotation.y = Math.PI; cb.position.set(0, 0.3 + h / 2, -0.062); g.add(cb);
+    bx(g, 0.08, 0.3, 0.5, mBlack, -w / 2 + 0.3, 0, 0); bx(g, 0.08, 0.3, 0.5, mBlack, w / 2 - 0.3, 0, 0);
+  };
+  // the generic truss pieces are drawn as laced box truss, like the real-model ones
+  KIT.truss.make = function (g, it) { rxMesh(g, rxLattice(rxLineFrames(it.len), 0.29, false), mAlu).position.y = 0.145; };
+  KIT.tower.make = function (g, it) {
+    var fr = [], n = Math.max(2, Math.round(it.len / 0.5)), i; for (i = 0; i <= n; i++) fr.push({ p: new V3(0, it.len * i / n, 0), u: new V3(1, 0, 0), w: new V3(0, 0, 1) });
+    rxMesh(g, rxLattice(fr, 0.4, false), mAlu); bx(g, 1, 0.05, 1, mBlack);
+  };
+  KIT.ring.make = function (g, it) {
+    rxMesh(g, rxLattice(rxRingFrames(it.len), 0.29, true), mAlu).position.y = 0.16;
+    var glow = new T.Mesh(new T.TorusGeometry(it.len, 0.07, 8, 72), new T.MeshBasicMaterial({ color: new T.Color(it.color || '#ff9a2e').convertSRGBToLinear(), fog: false })); glow.rotation.x = Math.PI / 2; glow.position.y = -0.08; g.add(glow);
+  };
+  KIT.arc.make = function (g, it) {
+    var fr = [], n = Math.max(6, Math.round(Math.PI / 2 * it.len / 0.5)), i; for (i = 0; i <= n; i++) { var a = Math.PI / 2 * i / n; fr.push({ p: new V3(it.len * Math.cos(a), 0, it.len * Math.sin(a)), u: new V3(Math.cos(a), 0, Math.sin(a)), w: new V3(0, 1, 0) }); }
+    rxMesh(g, rxLattice(fr, 0.29, false), mAlu).position.y = 0.16;
+  };
+
+  // ----- Ribs dome: the first dome idea as kit -----
+  var DOME = { RX: 11.6, RY: 12.4 }; DOME.fMax = Math.acos(1.5 / DOME.RX); DOME.yH = 0.25 + DOME.RY * Math.sin(DOME.fMax);
+  DOME.r1 = DOME.RX * Math.cos(Math.asin(6.75 / DOME.RY)) - 0.55; DOME.r2 = DOME.RX * Math.cos(Math.asin(10.35 / DOME.RY)) - 0.55;
+  function rxRibFrames(off) {
+    var fr = [], i, o = off || 0;
+    for (i = 0; i <= 36; i++) { var f = DOME.fMax * i / 36, t = new V3(-DOME.RX * Math.sin(f), DOME.RY * Math.cos(f), 0).normalize(); fr.push({ p: new V3((DOME.RX + o) * Math.cos(f), 0.25 + (DOME.RY + o) * Math.sin(f), 0), u: new V3(0, 0, 1), w: new V3(t.y, -t.x, 0) }); }
+    return fr;
+  }
+  var rxRibLen = (function () { var fr = rxRibFrames(), L = 0, i; for (i = 1; i < fr.length; i++) L += fr[i].p.distanceTo(fr[i - 1].p); return L; })();
+  KIT.rx_rib = { label: 'Dome rib, curved truss', cat: 'Rigging',
+    spec: { model: 'Prolyte S52SV, curved to order', kg: Math.round(rxRibLen * 15), info: 'One of six ribs from a platform corner to the hub, ' + rxRibLen.toFixed(1) + ' m long. Not engineered.' },
+    make: function (g) { rxMesh(g, rxLattice(rxRibFrames(), 0.53, false), mAlu); } };
+  KIT.rx_ringx = { label: 'Circle truss H40V', cat: 'Rigging', lift: 8, len: { label: 'Radius (m)', def: 5.2, min: 1, max: 12 },
+    spec: { model: 'Prolyte H40V circle', kg: function (it) { return 2 * Math.PI * it.len * 6.9; }, info: '387 mm box truss, 6.9 kg a metre, made to the diameter asked for' },
+    make: function (g, it) { rxMesh(g, rxLattice(rxRingFrames(it.len), 0.387, true), mAlu); } };
+  KIT.rx_domespoke = { label: 'Dome spoke truss', cat: 'Rigging', lift: 7.8,
+    spec: { model: 'Prolyte H30V, 3.7 m', kg: 23, info: 'Carries the lower drum ring from the dome\'s lower ring; rises 0.7 m toward the centre' },
+    make: function (g) { var fr = [], i, n = 8; for (i = 0; i <= n; i++) fr.push({ p: new V3(1.815 - 3.63 * i / n, -0.35 + 0.7 * i / n, 0), u: new V3(0, 0, 1), w: new V3(0.19, 0.98, 0).normalize() }); rxMesh(g, rxLattice(fr, 0.287, false), mAlu); } };
+  KIT.rx_domewrap = { label: 'Dome screen wrap, 6 bays', cat: 'Video', media: true, units: 672, listAs: 'rx_absen', listLabel: 'LED panel, ' + rxAbsen,
+    spec: { model: rxAbsen, kg: 8, w: 200, info: 'Six curved bays between the ribs, about 170 m2. The bays narrow toward the top, so real panels would need trimming or custom tiles: this is why the dome was set aside.' },
+    make: function (g, it) {
+      var pos = [], uv = [], uv2 = [], idx = [], nu = 16, nv = 7, kb, i, j, base = 0;
+      for (kb = 0; kb < 6; kb++) {
+        for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) { var yv = 7.5 + 2.7 * j / nv, f2 = Math.asin((yv - 0.25) / DOME.RY), p = PA(DOME.RX * Math.cos(f2) + 0.05, 60 * kb + 4.5 + 51 * i / nu, yv); pos.push(p.x, p.y, p.z); uv.push(i / nu, j / nv); uv2.push(i, j); }
+        for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) { var a = base + j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+        base += (nu + 1) * (nv + 1);
+      }
+      function mk(uvs, mat, quiet) { var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2)); geo.setIndex(idx); geo.computeVertexNormals(); var m = new T.Mesh(geo, mat); if (quiet) rxQuiet(m); g.add(m); }
+      mk(uv, new T.MeshBasicMaterial({ map: mediaTexture(it) || ledTex, fog: false })); mk(uv2, rxSeamF, true); mk(uv2, rxCabB);
+    } };
+  KIT.rx_drum = { label: 'LED drum 60 x 4, leaning', cat: 'Video', media: true, lift: 7.45, units: 240, listAs: 'rx_absen', listLabel: 'LED panel, ' + rxAbsen,
+    spec: { model: rxAbsen, kg: 8, w: 200, info: 'Lower drum for the front rows: 60 columns by 4 rows, leaning 12 degrees down. ' + rxAbsenInfo },
+    make: function (g, it) { rxScreenRing(g, it, 4.78, 2.0, -2.0, 8, 60, 4, 5.21); } };
+  KIT.rx_hubled = { label: 'LED hub drum 22 x 2', cat: 'Video', media: true, lift: 12.36, units: 44, listAs: 'rx_absen', listLabel: 'LED panel, ' + rxAbsen,
+    spec: { model: rxAbsen, kg: 8, w: 200, info: 'A small drum of screen under the hub ring. ' + rxAbsenInfo },
+    make: function (g, it) { rxScreenRing(g, it, 1.75, 1.0, -1.0, 2, 22, 2); } };
+  KIT.rx_ribpix = { label: 'Battens up a dome rib, 15', cat: 'Light', color: true, defColor: '#dfe9ff', units: 15, listAs: 'rx_pix', listLabel: 'Pixel batten, ' + rxPix.model, spec: rxPix,
+    make: function (g, it) { var list = [], k;
+      for (k = 0; k < 15; k++) { var f = DOME.fMax * (0.045 + k * 0.0645), t = Math.atan2(DOME.RY * Math.cos(f), -DOME.RX * Math.sin(f)), b = new T.BoxGeometry(1.0, 0.042, 0.03); b.applyMatrix4(rxM4.makeRotationZ(t)); b.translate((DOME.RX + 0.34) * Math.cos(f), 0.25 + (DOME.RY + 0.34) * Math.sin(f), 0); list.push(b); }
+      g.add(new T.Mesh(rxJoin(list), rxGlow(it))); } };
+
+  function domeLayout() {
+    var out = [], y = FLOOR, k, O = { x: 0, z: 0 }, D = DOME, y1 = 7.0, y2 = 10.6, yN = 7.75, rN = 5.2;
+    var deg = function (v) { return v * 180 / Math.PI; };
+    function add(type, p, o) { var it = { type: type, x: p.x, y: y, z: p.z }; if (o) for (var q in o) it[q] = o[q]; out.push(it); return it; }
+    function face(p) { return Math.round((deg(Math.atan2(p.x, p.z)) + 360) % 360); }
+    function inward(p) { return (face(p) + 180) % 360; }
+    function aim(p, h) { return Math.round(deg(Math.atan2(Math.sqrt(p.x * p.x + p.z * p.z), h - 2.0))); }
+    add('rx_stage', O, { note: 'Round stage' }); add('rx_led_floor', O, { y: y + 0.465 }); add('rx_led_edge', O, { lift: 0.05 });
+    var top = y + 0.6;
+    [[-0.65, 1.1], [0.65, 1.1], [-2.9, -1.7], [2.9, -1.7]].forEach(function (q, n) { add('singer', { x: q[0], z: q[1] }, { y: top, note: n < 2 ? 'Lead voice' : 'Band' }); });
+    [[-2.3, 0.3], [2.3, 0.3], [0, -0.5], [-1.3, -2.7]].forEach(function (q) { add('qawwal', { x: q[0], z: q[1] }, { y: top }); });
+    add('drums', { x: 1.2, z: -2.9 }, { y: top });
+    for (k = 0; k < 6; k++) {
+      var a = 60 * k;
+      add('rx_rib', O, { rot: a, note: 'Rib ' + (k + 1) }); add('rx_base', PA(D.RX, a, 0), { rot: a });
+      add('rx_ribpix', O, { rot: a, color: '#dfe9ff' });
+      add('rx_co2', PA(D.RX - 1.3, a + 9, 0)); add('rx_spark', PA(D.RX - 1.6, a + 30, 0));
+      var lp = PA(0.5, a + 30, 0); add('rx_laser', lp, { lift: D.yH + 0.35, rot: face(lp), tilt: 93, color: '#4bd964' });
+      var hp = PA(1.3, a + 30, 0); add('rx_mp_h', hp, { lift: D.yH - 0.1, rot: inward(hp), tilt: aim(hp, D.yH - 0.5), color: '#ffd9a0' });
+    }
+    add('rx_ringx', O, { lift: y1, len: round2(D.r1), note: 'Lower ring' }); add('rx_ringx', O, { lift: y2, len: round2(D.r2), note: 'Upper ring' });
+    add('rx_ringx', O, { lift: D.yH + 0.1, len: 1.5, note: 'Hub ring' }); add('rx_ringx', O, { lift: yN, len: rN, note: 'Drum ring' });
+    for (k = 0; k < 12; k++) {
+      add('rx_domespoke', PA((D.r1 - 0.2 + rN + 0.15) / 2, 30 * k, 0), { lift: 7.8, rot: 30 * k });
+      var p1 = PA(rN - 0.2, (k + 0.5) * 30, 0); add('rx_mp_h', p1, { lift: yN - 0.19, rot: inward(p1), tilt: aim(p1, yN - 0.6), color: '#ffd9a0' });
+      var p2 = PA(D.r2 - 0.25, k * 30, 0); add('rx_jdc1', p2, { lift: y2 - 0.19, rot: face(p2), color: '#dfe9ff' });
+    }
+    add('rx_domewrap', O); add('rx_drum', O, { lift: yN - 0.3 }); add('rx_hubled', O, { lift: D.yH - 0.19 });
+    for (k = 0; k < 24; k++) { var p3 = PA(D.r1 - 0.25, (k + 0.5) * 15, 0); add('rx_aura', p3, { lift: y1 - 0.19, rot: inward(p3), tilt: aim(p3, y1 - 0.5), color: '#31d5d0' }); }
+    for (k = 0; k < 18; k++) { var p4 = PA(D.r1 + 0.25, (k + 0.5) * 20, 0); add('rx_mp_h', p4, { lift: y1 - 0.19, rot: face(p4), tilt: 62, color: '#dfe9ff' }); }
+    add('rx_forte', O, { lift: D.yH - 0.2, tilt: 0, color: '#ffd9a0', note: 'Column of light on the singers' });
+    var tag = Math.floor(Math.random() * 1e6).toString(36);
+    out.forEach(function (o, n) { o.id = 'dm' + n + '-' + tag; o.x = round2(o.x); o.z = round2(o.z); o.y = round2(o.y); if (o.lift) o.lift = round2(o.lift); if (o.len) o.len = round2(o.len); });
+    return out;
+  }
+  (function () {
+    var b = document.getElementById('load-dome'); if (!b) return;
+    b.addEventListener('click', function () {
+      if (items.some(function (it) { return it.type === 'rx_rib'; }) && !b.getAttribute('data-armed')) { b.setAttribute('data-armed', '1'); b.textContent = 'Already placed. Add a second dome?'; setTimeout(function () { b.removeAttribute('data-armed'); b.textContent = 'Add the Ribs dome'; }, 4000); return; }
+      b.removeAttribute('data-armed'); b.textContent = 'Add the Ribs dome';
+      histStack.push(committed); loadItems(serialise().concat(domeLayout())); scheduleSave();
+    });
+  })();
+
+  // ----- the makers' published sizes, shown in the inspector and the inventory -----
+  var RX_DIM = {
+    rx_arch: '22.8 m span, 11.4 m high; 530 x 530 mm section', rx_ring15: '15 m across; 530 x 530 mm section', rx_ring9: '9 m across; 387 x 387 mm section',
+    rx_stub: '287 x 287 mm section, cut to length', rx_outrig: '387 x 387 mm section', rx_base: '1,300 x 1,300 x 250 mm, as drawn', rx_plinth: '900 x 900 mm, 550 or 1,100 mm high, as drawn', rx_ballast: '800 x 600 x 500 mm, as drawn',
+    rx_absen: '500 x 500 x 78 mm', rx_bm4: '609.6 x 609.6 x 135 mm', rx_led_outer: '500 x 500 x 78 mm a panel; ring 15.3 m across, 2.0 m deep', rx_led_inner: '500 x 500 x 78 mm a panel; ring 9.6 m across, 1.5 m deep', rx_led_edge: '500 x 500 x 78 mm a panel; ring 9.1 m across, 0.5 m high',
+    rx_led_floor: '609.6 x 609.6 x 135 mm a panel; 9 m circle', rx_domewrap: '500 x 500 x 78 mm a panel', rx_drum: '500 x 500 x 78 mm a panel; drum 9.6 m across, 2.0 m deep', rx_hubled: '500 x 500 x 78 mm a panel; drum 3.5 m across, 1.0 m deep',
+    rx_mp_h: '396 x 640 x 230 mm', rx_sharpy: '307 x 375 mm base, 635 mm high', rx_forte: '484 x 843 x 335 mm', rx_aura: '338 x 387 x 226 mm', rx_colorado: '210 x 274 x 387 mm',
+    rx_jdc1: '390 x 284 x 154 mm', rx_strike: '470 x 425 x 161 mm', rx_pix: '1,000 x 27 x 42 mm', rx_laser: '293 x 168 x 353 mm', rx_ppt: '482 x 88 x 335 mm (2U)',
+    rx_kara: '733 x 252 x 500 mm a box', rx_ks28: '1,340 x 550 x 719 mm', rx_x8: '250 x 424 x 264 mm', rx_amprack: '483 x 88 x 419 mm each (2U)', rx_la4x: '483 x 88 x 406 mm (2U)',
+    rx_co2: '290 x 290 x 200 mm', rx_spark: '348 x 316 x 290 mm', rx_blaster: '800 x 600 x 1,100 mm', rx_hazer: '467 x 488 x 607 mm',
+    rx_rib: '11.6 m reach, 12.4 m rise; 530 x 530 mm section', rx_ringx: '387 x 387 mm section', rx_domespoke: '287 x 287 mm section, 3.7 m long'
+  };
+  Object.keys(RX_DIM).forEach(function (t) { if (KIT[t] && KIT[t].spec) KIT[t].spec.dim = RX_DIM[t]; });
+
 
   var items = [], itemsGroup = new T.Group(); scene.add(itemsGroup);
   var selId = null, placing = null, measuring = false, measurePts = [], histStack = [], committed = '[]', idSeq = 1;
@@ -1981,7 +2189,7 @@ body {
     $('s-title').textContent = K.label;
     $('s-where').textContent = 'Stands on a surface ' + it.y.toFixed(1) + ' m above ground';
     var sp = K.spec; $('s-spec').hidden = !sp;
-    if (sp) { var u = unitsOf(it), bits = [sp.model + (u > 1 ? ' \u00d7 ' + u : '')], w = kgOf(it); if (w > 0) bits.push((w >= 100 ? Math.round(w) : Math.round(w * 10) / 10) + ' kg'); if (sp.w) bits.push((sp.w * u >= 1000 ? (sp.w * u / 1000).toFixed(1) + ' kW' : sp.w * u + ' W') + ' maximum'); $('s-spec').textContent = bits.join(', ') + '. ' + (sp.info || ''); }
+    if (sp) { var u = unitsOf(it), bits = [sp.model + (u > 1 ? ' \u00d7 ' + u : '')], w = kgOf(it); if (sp.dim) bits.push(sp.dim); if (w > 0) bits.push((w >= 100 ? Math.round(w) : Math.round(w * 10) / 10) + ' kg'); if (sp.w) bits.push((sp.w * u >= 1000 ? (sp.w * u / 1000).toFixed(1) + ' kW' : sp.w * u + ' W') + ' maximum'); $('s-spec').textContent = bits.join(', ') + '. ' + (sp.info || ''); }
     setVal('s-note', it.note || ''); setVal('s-x', it.x.toFixed(1)); setVal('s-n', (-it.z).toFixed(1));
     setVal('s-lift', (it.lift || 0).toFixed(1)); setVal('s-lift-r', it.lift || 0); setVal('s-rot', Math.round(it.rot || 0)); setVal('s-rot-r', Math.round(it.rot || 0));
     $('f-len').hidden = !K.len; $('f-tilt').hidden = !K.light; $('f-color').hidden = !K.color; $('s-aim').hidden = !K.light;
@@ -3129,6 +3337,99 @@ body {
     try { navigator.clipboard.writeText(txt).then(function () { $('rs-copy').textContent = 'Copied'; setTimeout(function () { $('rs-copy').textContent = 'Copy as text'; }, 1600); }, showIt); } catch (err) { showIt(); }
   });
 
+  // ---------- Inventory: every real-model item with its 3D model, the maker's dimensions, weight and power ----------
+  var inv = { r: null, scene: null, cam: null, cur: null, type: null, yaw: 0.7, pitch: 0.3, drag: null, open: false, rig: null, thumbs: {} };
+  function invKeyOf(t) { return KIT[t].listAs || t; }
+  function invTypes() {          // one kit type to stand for each real model
+    var seen = {}, out = [];
+    Object.keys(KIT).forEach(function (t) { var K = KIT[t]; if (!K.spec) return; var key = invKeyOf(t); if (seen[key]) return; seen[key] = true; out.push(KIT[key] && KIT[key].spec ? key : t); });
+    return out;
+  }
+  function invMake(type) {       // a fresh copy of the kit item, centred on the origin
+    var K = KIT[type], it = { id: 'inv', type: type, x: 0, y: 0, z: 0, lift: 0, rot: 0 };
+    if (K.len) it.len = K.len.def; if (K.light) it.tilt = K.tilt > 90 ? 125 : 55; if (K.color) it.color = K.defColor || (K.light ? '#ffd9a0' : '#ff9a2e');
+    var g = new T.Group(); K.make(g, it); if (g.userData.beam) g.userData.beam.visible = false;
+    g.updateMatrixWorld(true); var box = new T.Box3();
+    g.traverse(function (o) { if (o.isMesh && o !== g.userData.beam && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+    var h = new T.Group(); h.userData.rad = 1;
+    if (!box.isEmpty()) { g.position.copy(box.getCenter(new V3())).multiplyScalar(-1); h.userData.rad = Math.max(0.05, box.getSize(new V3()).length() / 2); }
+    h.add(g); return h;
+  }
+  function invDrop(h) { inv.scene.remove(h); h.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+  function invAim(h) {
+    var d = h.userData.rad / Math.sin(rad(15)) * 1.04, cp = Math.cos(inv.pitch);
+    inv.cam.position.set(d * cp * Math.sin(inv.yaw), d * Math.sin(inv.pitch), d * cp * Math.cos(inv.yaw)); inv.cam.near = d / 50; inv.cam.far = d * 6; inv.cam.lookAt(0, 0, 0); inv.cam.updateProjectionMatrix();
+  }
+  function invInit() {
+    if (inv.r) return true;
+    try { inv.r = new T.WebGLRenderer({ canvas: $('inv-canvas'), antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (err) { inv.r = null; return false; }
+    inv.r.outputEncoding = T.sRGBEncoding; inv.r.setPixelRatio(1);
+    inv.scene = new T.Scene(); inv.scene.add(new T.HemisphereLight(0xffffff, 0x8d93a3, 1.05));
+    var dl = new T.DirectionalLight(0xffffff, 1.1); dl.position.set(4, 7, 5); inv.scene.add(dl);
+    inv.cam = new T.PerspectiveCamera(30, 4 / 3, 0.01, 500); return true;
+  }
+  function invShot(type) {
+    var h = invMake(type), y0 = inv.yaw, p0 = inv.pitch; inv.scene.add(h); inv.yaw = 0.7; inv.pitch = 0.3; invAim(h);
+    inv.r.render(inv.scene, inv.cam); var url = inv.r.domElement.toDataURL('image/png'); invDrop(h); inv.yaw = y0; inv.pitch = p0; return url;
+  }
+  function invWeight(t) { var K = KIT[t], sp = K.spec; if (sp.kg == null) return 'Not set'; if (typeof sp.kg === 'function') return Math.round(sp.kg({ type: t, len: K.len ? K.len.def : 1 })) + ' kg at ' + (K.len ? K.len.def + ' m' : 'this size'); return sp.kg + ' kg'; }
+  function invCell(tr, text, cls) { var td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }
+  function invBuild() {
+    var body = $('inv-list'), types = invTypes(), placed = {};
+    body.textContent = '';
+    if (!inv.rig) { inv.rig = {}; archesLayout().forEach(function (o) { if (KIT[o.type].spec) { var k = invKeyOf(o.type); inv.rig[k] = (inv.rig[k] || 0) + unitsOf(o); } }); }
+    items.forEach(function (it) { if (KIT[it.type].spec) { var k = invKeyOf(it.type); placed[k] = (placed[k] || 0) + unitsOf(it); } });
+    inv.r.setSize(240, 180, false);
+    CATS.forEach(function (c) {
+      var list = types.filter(function (t) { return KIT[t].cat === c; }); if (!list.length) return;
+      var h = document.createElement('h3'); h.textContent = c; body.appendChild(h);
+      var tb = document.createElement('table'); tb.className = 'inv-table'; var hr = document.createElement('tr');
+      ['3D model', 'Item', 'Size', 'Weight', 'Max power', 'In the Arches rig', 'Placed now'].forEach(function (x) { var th = document.createElement('th'); th.textContent = x; hr.appendChild(th); });
+      tb.appendChild(hr);
+      list.forEach(function (t) {
+        var K = KIT[t], sp = K.spec, key = invKeyOf(t), tr = document.createElement('tr'); tr.setAttribute('data-inv', t); tr.tabIndex = 0;
+        var td = document.createElement('td'), img = document.createElement('img');
+        if (!inv.thumbs[t]) inv.thumbs[t] = invShot(t);
+        img.src = inv.thumbs[t]; img.alt = '3D model of ' + sp.model; img.width = 96; img.height = 72; td.appendChild(img); tr.appendChild(td);
+        var name = document.createElement('td'), st = document.createElement('strong'), md = document.createElement('div'); st.textContent = (K.listLabel || K.label).split(',')[0]; md.className = 'model'; md.textContent = sp.model; name.appendChild(st); name.appendChild(md); tr.appendChild(name);
+        invCell(tr, sp.dim || 'Not published'); invCell(tr, invWeight(t), 'num'); invCell(tr, sp.w ? sp.w.toLocaleString('en-GB') + ' W' : 'None', 'num');
+        invCell(tr, inv.rig[key] ? String(inv.rig[key]) : 'None', 'num'); invCell(tr, String(placed[key] || 0), 'num');
+        var pick = function () { invShow(t); };
+        tr.addEventListener('click', pick); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+        tb.appendChild(tr);
+      });
+      var wrap = document.createElement('div'); wrap.className = 'inv-scroll'; wrap.appendChild(tb); body.appendChild(wrap);
+    });
+    inv.r.setSize(480, 360, false);
+  }
+  function invShow(t) {
+    if (inv.cur) invDrop(inv.cur);
+    inv.cur = invMake(t); inv.scene.add(inv.cur); inv.type = t;
+    var K = KIT[t], sp = K.spec;
+    $('inv-name').textContent = sp.model;
+    $('inv-info').textContent = [(K.listLabel || K.label).split(',')[0], sp.dim ? 'Size: ' + sp.dim : '', 'Weight: ' + invWeight(t), sp.w ? 'Maximum power: ' + sp.w.toLocaleString('en-GB') + ' W' : '', sp.info || ''].filter(Boolean).join('. ').replace(/\.\./g, '.');
+    Array.prototype.forEach.call(document.querySelectorAll('#inv-list tr[data-inv]'), function (tr) { tr.setAttribute('aria-selected', tr.getAttribute('data-inv') === t ? 'true' : 'false'); });
+  }
+  function invTick() {
+    if (!inv.open) return;
+    if (!inv.drag) inv.yaw += 0.006;
+    if (inv.cur) { invAim(inv.cur); inv.r.render(inv.scene, inv.cam); }
+    requestAnimationFrame(invTick);
+  }
+  function setInvOpen(open) {
+    if (open && !invInit()) { setStatus('This browser could not open the 3D viewer'); return; }
+    inv.open = open; $('p-inv').hidden = !open; $('t-inv').setAttribute('aria-pressed', open ? 'true' : 'false');
+    if (open) { invBuild(); invShow(inv.type || invTypes()[0]); requestAnimationFrame(invTick); }
+  }
+  $('t-inv').addEventListener('click', function () { setInvOpen(!inv.open); });
+  $('inv-close').addEventListener('click', function () { setInvOpen(false); });
+  (function () {
+    var cv = $('inv-canvas');
+    cv.addEventListener('pointerdown', function (e) { inv.drag = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+    cv.addEventListener('pointermove', function (e) { if (!inv.drag) return; inv.yaw -= (e.clientX - inv.drag.x) * 0.01; inv.pitch = Math.max(-1.2, Math.min(1.3, inv.pitch + (e.clientY - inv.drag.y) * 0.01)); inv.drag = { x: e.clientX, y: e.clientY }; });
+    ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { inv.drag = null; }); });
+  })();
+
   // ---------- Start-up: runs after every part of the planner is defined ----------
   loadLocal('a'); refreshAll();
   var canUse = window.claude && typeof window.claude.use === 'function';
@@ -3372,6 +3673,10 @@ body {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
   window.addEventListener('resize', resize);
   resize();
+  VIEWS.mid = { mode: 'look', pos: new V3(0, 8.4, 23.5), yaw: rad(90), pitch: rad(-7), fov: 64 };
+  VIEWS.front = { mode: 'look', pos: new V3(0, WALK + LOW_RISE + 1.15, ARENA_A + 1.25), yaw: rad(90), pitch: rad(6), fov: 78 };
+  VIEWS.top = { mode: 'look', pos: new V3(0, 12.15, ARENA_A + 17.6), yaw: rad(90), pitch: rad(-17), fov: 52 };
+  VIEWS.over = { mode: 'orbit', target: new V3(0, FLOOR + 5, 0), r: 46, az: rad(AXIS - 22), el: rad(57), fov: 42 };
   goTo('aerial', true);
 
   var last = performance.now();
