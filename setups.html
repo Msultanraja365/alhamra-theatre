@@ -167,7 +167,7 @@ body {
 </style>
 
 <div id="stage">
-  <canvas id="scene" tabindex="0" aria-label="3D sketches of five stage setups in the Alhamra Open-Air Theatre. Drag to look around, scroll to zoom, double-click a seat to view from it."></canvas>
+  <canvas id="scene" tabindex="0" aria-label="3D sketches of two stage setups in the Alhamra Open-Air Theatre. Drag to look around, scroll to zoom, double-click a seat to view from it."></canvas>
 
   <div class="plate">
     <h1>Mehfil Setup Ideas</h1>
@@ -187,7 +187,7 @@ body {
         <dt>Drum</dt><dd>67 m across, 14.5 m high</dd>
         <dt>Arena</dt><dd>hexagon about 29 m corner to corner; today's stage stands 1.2 m (4 ft) above a pit 1.2 m wide</dd>
       </dl>
-      <p>Five ways to stage the Grand Mehfil round one circular stage, in the style of big tours and EDM shows, drawn to scale in the venue. Every truss is fixed and bolted truss to truss; only light and video move. Use Scene to try eleven lighting states on any rig, starting with Festive, Sleek and Minimal; the Arches rig has the most to show, with lasers, hard beams on the singers, jets and sparks. Surround adds about 360 m2 more screen to any of them: a floor of screen round the stage, two walls behind it and a ribbon right round the rim. Double-click any seat to judge a setup from there. These are sketches to choose from, not engineered designs: weights, tower bases, wind on the screens and the motors all need a structural engineer and the rigging vendor before anything is built.</p>
+      <p>Two ways to stage the Grand Mehfil round one circular stage, in the style of big tours and EDM shows, drawn to scale in the venue. Every truss is fixed and bolted truss to truss; only light and video move. Arches is the working design; the Ribs dome is the earlier idea, kept for comparison. Use Scene to try eleven lighting states on either rig, starting with Festive, Sleek and Minimal; the Arches rig has the most to show, with lasers, hard beams on the singers, jets and sparks. Surround adds about 360 m2 more screen to either: a floor of screen round the stage, two walls behind it and a ribbon right round the rim. Double-click any seat to judge a setup from there. These are sketches to choose from, not engineered designs: weights, tower bases, wind on the screens and the motors all need a structural engineer and the rigging vendor before anything is built.</p>
       <p>Plan positions follow the architect's ground floor plan on ArchNet: the round wall, the arena hexagon and its slightly off-centre position, the arcade, the two stair masses, the back-of-house blocks and the forecourt fan with its columns. Press Plan lines to see those lines traced over the model. Heights follow the section and elevation. The stage height, the pit round it, the walkway beside it and the back wall's height were measured on site in November 2026. The seating rows, the height of each step, the four entrances cut into the seating and the back wall's openings are read from photographs and a 2024 drone video, so they are approximate.</p>
     </details>
   </div>
@@ -195,12 +195,8 @@ body {
   <div class="dock">
     <div class="views setups" role="group" aria-label="Setup ideas">
       <span class="rowlabel">Setup</span>
-      <button type="button" data-setup="0" aria-pressed="false">1 Mothership</button>
-      <button type="button" data-setup="1" aria-pressed="false">2 Crown</button>
-      <button type="button" data-setup="2" aria-pressed="false">3 Arches</button>
-      <button type="button" data-setup="3" aria-pressed="false">4 Pillars</button>
-      <button type="button" data-setup="4" aria-pressed="false">5 Stack</button>
-      <button type="button" data-setup="5" aria-pressed="false">6 Ribs dome</button>
+      <button type="button" data-setup="2" aria-pressed="false">Arches</button>
+      <button type="button" data-setup="5" aria-pressed="false">Ribs dome</button>
       <button type="button" data-setup="-1" aria-pressed="false">Empty</button>
       <button type="button" id="su-night" aria-pressed="true">Night</button>
       <button type="button" id="su-sightbtn" aria-pressed="false">Sightlines</button>
@@ -1559,8 +1555,8 @@ body {
       suLineT(mem, PA(RO + 0.2, 60 * j + d, yO), PA(reach(j, 8.0) - 0.2, 60 * j + d, yO), 0.3);
       suLineT(mem, PA(RI + 0.2, 60 * j + d, yI), PA(reach(j, 10.2) - 0.2, 60 * j + d, yI), 0.3);
     });
-    suScreenUnder(g, RO, yO, 0.5, 2.1, texType, 4);                                  // outer screen: upright, 2.1 m deep
-    suScreenUnder(g, RI, yI, 0.5, 1.3, texNeon, 2);                                  // inner screen: higher and smaller, read over the top of the outer one
+    suScreenUnder(g, RO, yO, 0.5, 2.0, texType, 4);                                  // outer screen: upright, four rows of 500 mm panels
+    suScreenUnder(g, RI, yI, 0.5, 1.5, texNeon, 2);                                  // inner screen: three rows of 500 mm panels, read over the top of the outer one
     suAddSpots(fx, suRingPts(RO - 0.25, yO - 0.25, 16), 'in'); suAddWash(fx, suRingPts(RO - 0.25, yO - 0.25, 12, 0)); suAddSpots(fx, suRingPts(RO + 0.25, yO + 0.25, 18), 'out', true);
     suAddSpots(fx, suRingPts(RI - 0.25, yI - 0.25, 8), 'in'); suAddStrobes(fx, suRingPts(RI - 0.25, yI - 0.25, 8, 0), false); suAddSpots(fx, suRingPts(RI + 0.25, yI + 0.25, 6), 'sky', true);
     // SOUND for a show in the round: six line arrays, one between each pair of arch legs, each hung off a short outrigger truss lying across the outer ring;
@@ -1647,7 +1643,7 @@ body {
       pts: ['About 150 m2 of screen: 24 blades, each 1 m by 4.5 m, and a band between the two rings', 'Two 14 m rings 1.6 m apart on six towers; each finger is braced from the lower ring', '20 moving spots, 18 washes, 12 strobes and 36 pixel battens', 'The blades face the seats from every side; the most festival-looking of the five'] },
     { name: 'ARCHES', sub: 'The curved dome, simplified', make: suArches,
       pitch: 'Three curved truss arches sweep from corner to corner of the platform and cross at the top, with light running up every one. Inside them hang two upright bands of screen, a wide one and a smaller one above it.',
-      pts: ['Three identical semicircular arches, 22.8 m across and 11.4 m high, each on two ballasted bases', 'No hub: each arch stands on a plinth 55 cm taller than the last, so at the crown they lie one over another and are clamped', 'Two stock rings, 15 m and 9 m across, bolt inside the arches on six short stubs each; no spokes, no hanging frames', 'Outer screen 2.1 m deep and inner screen 1.3 m deep, both upright flat panels, about 140 m2', 'Sound in the round: six line arrays of six boxes on outriggers off the outer ring, six stacks of subs by the arch feet, eight fills on the stage lip', 'Light from every side: 96 moving heads on the rings, up the arches and on the floor, 24 washes, 20 strobes, 8 blinders and 120 pixel battens; with Surround on, 24 more on the rim behind the audience', 'Lasers on the crown; jets and sparks at the feet'] },
+      pts: ['Three identical semicircular arches, 22.8 m across and 11.4 m high, each on two ballasted bases', 'No hub: each arch stands on a plinth 55 cm taller than the last, so at the crown they lie one over another and are clamped', 'Two stock rings, 15 m and 9 m across, bolt inside the arches on six short stubs each; no spokes, no hanging frames', 'Outer screen 2.0 m deep (four rows of 50 cm panels) and inner screen 1.5 m deep (three rows), both upright, about 140 m2', 'Sound in the round: six line arrays of six boxes on outriggers off the outer ring, six stacks of subs by the arch feet, eight fills on the stage lip', 'Light from every side: 96 moving heads on the rings, up the arches and on the floor, 24 washes, 20 strobes, 8 blinders and 120 pixel battens; with Surround on, 24 more on the rim behind the audience', 'Lasers on the crown; jets and sparks at the feet'] },
     { name: 'PILLARS', sub: 'Six video towers', make: suPillars,
       pitch: 'Six towers, each wrapped in nearly 8 m of screen, stand round the stage. A ring ties their heads and a smaller ring with a deep band of screen is raised inside. Think Metallica\'s in-the-round towers.',
       pts: ['About 230 m2 of screen: 180 m2 wrapped round the towers and a 1.5 m band under the inner ring', 'Rings 17 m and 10 m across at 9.9 and 11 m', '54 moving spots, 12 washes, 12 strobes and 6 blinders; a pair of sky beams stands over each pillar', 'Every seat faces at least two pillars at close range'] },
@@ -1718,7 +1714,7 @@ body {
     Array.prototype.forEach.call(document.querySelectorAll('.setups button[data-setup]'), function (bn) { bn.setAttribute('aria-pressed', +bn.getAttribute('data-setup') === i ? 'true' : 'false'); });
     card.hidden = !s;
     if (s) {
-      document.getElementById('su-name').textContent = (i + 1) + '. ' + s.name; document.getElementById('su-sub').textContent = s.sub; document.getElementById('su-pitch').textContent = s.pitch;
+      document.getElementById('su-name').textContent = s.name;          // Mothership, Crown, Pillars and Stack are switched off at the user's request (their code stays, and build.py holds the buttons) document.getElementById('su-sub').textContent = s.sub; document.getElementById('su-pitch').textContent = s.pitch;
       var ul = document.getElementById('su-pts'); ul.textContent = '';
       s.pts.forEach(function (p) { var li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
     }
