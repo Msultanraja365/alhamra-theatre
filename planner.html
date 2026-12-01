@@ -262,8 +262,9 @@ body {
   .inv-view { max-width: 420px; overflow: visible; }
   .inv-list { overflow: visible; }
 }
-.inv-table { table-layout: fixed; min-width: 760px; }
-.inv-table th:nth-child(1) { width: 114px; } .inv-table th:nth-child(3) { width: 25%; } .inv-table th:nth-child(4) { width: 104px; } .inv-table th:nth-child(5) { width: 88px; } .inv-table th:nth-child(6) { width: 104px; } .inv-table th:nth-child(7) { width: 84px; }
+.inv-table { table-layout: fixed; min-width: 800px; }
+.inv-table th { white-space: normal; }
+.inv-table th:nth-child(1) { width: 112px; } .inv-table th:nth-child(3) { width: 22%; } .inv-table th:nth-child(4) { width: 96px; } .inv-table th:nth-child(5) { width: 84px; } .inv-table th:nth-child(6) { width: 92px; } .inv-table th:nth-child(7) { width: 76px; }
 /* ---- Show timeline: a drawer along the bottom; the view buttons and panels move up to clear it ---- */
 .timeline {
   position: absolute; bottom: 16px; z-index: 2;
@@ -1969,6 +1970,14 @@ body {
     [-1.6, 0, 1.6].forEach(function (x) { add('rx_amprack', { x: x, z: -11.6 }, { note: x ? 'Arrays' : 'Subs' }); });
     add('rx_la4x', { x: 2.7, z: -11.6 }, { note: 'Front fills' });
     [14, 134, 194, 314].forEach(function (a) { add('rx_ppt', PA(11.9, a, 0), { rot: inward(PA(11.9, a, 0)) }); });
+    for (j = 1; j < 3; j++) add('rx_clamp', O, { lift: P[j] + R - 0.325 });
+    // the control position on the cross aisle facing the stage: two lighting desks, the screen processors, the media servers and a DMX node
+    var ca = rad(BANK0 + 180), cx = AISLE_X * Math.cos(ca), cz = -AISLE_X * Math.sin(ca), cr = Math.round(BANK0 + 270) % 360, sd = PA(1, BANK0 + 270, 0);
+    function ctl(type, off, o) { var e = { y: AISLE_Y, rot: cr }; if (o) for (var w in o) e[w] = o[w]; add(type, { x: cx + sd.x * off, z: cz + sd.z * off }, e); }
+    ctl('rx_gma2', -1.2, { note: 'Main desk' }); ctl('rx_gma2', 0, { note: 'Backup desk' });
+    for (k = 0; k < 4; k++) ctl('rx_mctrl', 1.1, { y: AISLE_Y + 0.09 * k, note: k === 3 ? 'Spare' : '' });
+    for (k = 0; k < 2; k++) ctl('rx_server', 1.75, { y: AISLE_Y + 0.18 * k, note: k ? 'Backup' : 'Main' });
+    ctl('rx_node', 2.4); add('rx_node', PA(11.9, 74, 0), { rot: inward(PA(11.9, 74, 0)) });
     var tag = Math.floor(Math.random() * 1e6).toString(36);
     out.forEach(function (o, n) { o.id = 'ar' + n + '-' + tag; o.x = round2(o.x); o.z = round2(o.z); o.y = round2(o.y); if (o.lift) o.lift = round2(o.lift); if (o.len) o.len = round2(o.len); });
     return out;
@@ -2108,6 +2117,46 @@ body {
   };
   Object.keys(RX_DIM).forEach(function (t) { if (KIT[t] && KIT[t].spec) KIT[t].spec.dim = RX_DIM[t]; });
 
+  // ----- control, video and small hardware from the inventory -----
+  var rxLcd = new T.MeshBasicMaterial({ color: new T.Color('#6fb7ff').convertSRGBToLinear(), fog: false });
+  KIT.rx_mctrl = { label: 'MCTRL4K LED processor', cat: 'Video', surface: true, listLabel: 'LED processor, NovaStar MCTRL4K',
+    spec: { model: 'NovaStar MCTRL4K', kg: 4.6, w: 30, dim: '483 x 88 x 372 mm (2U)', info: '8.8 million px a unit, 7,680 px widest, 16 network outputs and 4 fibre' },
+    make: function (g) { bx(g, 0.4826, 0.0881, 0.372, mSpk); bx(g, 0.44, 0.06, 0.004, rxGrille, 0, 0.014, 0.186); var d = new T.Mesh(new T.PlaneGeometry(0.09, 0.035), rxLcd); d.position.set(-0.13, 0.044, 0.189); g.add(d); } };
+  KIT.rx_server = { label: 'Media server', cat: 'Video', surface: true, listLabel: 'Media server, Resolume Arena 7',
+    spec: { model: 'Media server computer running Resolume Arena 7', dim: 'About 483 x 177 x 500 mm (4U), as drawn', info: 'Main and backup. The computer itself is the video operator\'s choice.' },
+    make: function (g) { bx(g, 0.4826, 0.177, 0.5, mSpk); bx(g, 0.44, 0.15, 0.004, rxGrille, 0, 0.014, 0.25); var d = new T.Mesh(new T.PlaneGeometry(0.05, 0.02), rxLcd); d.position.set(0.17, 0.14, 0.253); g.add(d); } };
+  KIT.rx_gma2 = { label: 'grandMA2 light console', cat: 'Light', listLabel: 'Lighting console, MA grandMA2 light',
+    spec: { model: 'MA Lighting grandMA2 light', kg: 37, w: 350, dim: '935 x 204 x 652 mm', info: '4,096 parameters. The full-size is 1,284 x 204 x 661 mm and 46 kg. Discontinued by MA, but it is the desk the vendor owns. Power is 350 VA as published. The stand is not part of it.' },
+    make: function (g) {
+      [[-0.4, -0.25], [0.4, -0.25], [-0.4, 0.25], [0.4, 0.25]].forEach(function (c) { bx(g, 0.04, 0.82, 0.04, mAlu, c[0], 0, c[1]); }); bx(g, 0.88, 0.03, 0.56, mBlack, 0, 0.8, 0);
+      bx(g, 0.935, 0.1, 0.652, mSpk, 0, 0.83, 0); var b = bx(g, 0.935, 0.2, 0.05, mSpk, 0, 0.9, -0.28); b.rotation.x = -0.35;
+      [-0.3, 0, 0.3].forEach(function (x) { var d = new T.Mesh(new T.PlaneGeometry(0.26, 0.15), rxLcd); d.position.set(x, 1.01, -0.245); d.rotation.x = -0.35; g.add(d); });
+      bx(g, 0.86, 0.006, 0.3, rxGrille, 0, 0.93, 0.12);
+    } };
+  KIT.rx_node = { label: 'LumiNode 12 DMX node', cat: 'Light', surface: true, listLabel: 'DMX node, Luminex LumiNode 12',
+    spec: { model: 'Luminex LumiNode 12', kg: 1.96, w: 13, dim: '482 x 44 x 150 mm', info: '12 DMX ports, Art-Net and sACN, PoE or mains' },
+    make: function (g) { bx(g, 0.482, 0.044, 0.15, mSpk); bx(g, 0.44, 0.02, 0.004, rxGrille, 0, 0.012, 0.075); } };
+  KIT.rx_mbump = { label: 'M-BUMP flying frame', cat: 'Sound', lift: 8.3, listLabel: 'Flying frame, L-Acoustics M-BUMP',
+    spec: { model: 'L-Acoustics M-BUMP', kg: 24.5, dim: '750 x 80 x 700 mm', info: 'Flies up to 24 Kara II. L-Acoustics does not publish its size or weight: these come from a rental house.' },
+    make: function (g) { [[-0.34, 0], [0.34, 0]].forEach(function (c) { bx(g, 0.07, 0.08, 0.7, mAlu, c[0], -0.08, 0); }); [-0.31, 0.31].forEach(function (z) { bx(g, 0.75, 0.08, 0.07, mAlu, 0, -0.08, z); }); bx(g, 0.08, 0.1, 0.7, rxSteel, 0, -0.05, 0); } };
+  KIT.rx_co2cyl = { label: 'CO2 cylinder', cat: 'Effects', listLabel: 'Liquid CO2 cylinder with dip tube',
+    spec: { model: 'Liquid CO2 cylinder with dip tube, BOC size LK', kg: 99, dim: '230 mm across, 1,460 mm high', info: 'Holds 34 kg of CO2 and weighs about 99 kg full. Confirm the size with the gas supplier in Lahore.' },
+    make: function (g) { cyl(g, 0.115, 0.115, 1.28, rxSteel, 0, 0, 0, 16); cyl(g, 0.05, 0.11, 0.1, rxSteel, 0, 1.28, 0, 16); cyl(g, 0.06, 0.06, 0.08, mBlack, 0, 1.38, 0, 12); } };
+  KIT.rx_hangbar = { label: 'LED hanging bar', cat: 'Video', lift: 8, listLabel: 'Hanging bar, Absen PL series',
+    spec: { model: 'Absen PL series single hanging bar', dim: 'Not published; drawn as 500 x 60 x 60 mm', info: 'One for each column of a hung screen. Absen publishes no size or weight for it.' },
+    make: function (g) { bx(g, 0.5, 0.06, 0.06, rxSteel, 0, -0.06, 0); [-0.15, 0.15].forEach(function (x) { bx(g, 0.04, 0.08, 0.02, rxSteel, x, 0, 0); }); } };
+  KIT.rx_clamp = { label: 'Crown clamp plate', cat: 'Rigging', lift: 12,
+    spec: { model: 'Fabricated steel clamp plate', dim: '500 x 500 x 100 mm, as drawn', info: 'Clamps one arch to the one below where they cross at the top' },
+    make: function (g) { bx(g, 0.5, 0.1, 0.5, rxSteel); } };
+  KIT.rx_arthur = { label: 'Arthur LT follow spot', cat: 'Light', light: true, color: true, tilt: 72, listLabel: 'Follow spot, Robert Juliat Arthur LT',
+    spec: { model: 'Robert Juliat Arthur LT', kg: 68.8, w: 960, dim: '1,665 x 461 x 508 mm', info: '800 W LED, zoom 4 to 10 degrees. Not drawn in the Arches sketch: a show in the round normally needs four.' },
+    make: function (g, it) { cyl(g, 0.035, 0.035, 1.35, mBlack, 0, 0, 0, 8); [0, 2.09, 4.19].forEach(function (a) { var l = bx(g, 0.03, 0.03, 0.75, mBlack, 0.33 * Math.sin(a), 0, 0.33 * Math.cos(a)); l.rotation.y = a; });
+      lightHead(g, it, 1.6, 3.5, function (p) { var b = new T.Mesh(new T.BoxGeometry(0.4, 1.6, 0.44), mBlack); b.castShadow = true; p.add(b); });
+      if (g.userData.lens) { g.userData.lens.scale.setScalar(1.6); g.userData.lens.position.y = -0.8; } } };
+  // pieces that come with another item: each array has its frame, each jet and blower its cylinder, each hung column its bar
+  KIT.rx_kara.also = { rx_mbump: 1 }; KIT.rx_co2.also = { rx_co2cyl: 1 }; KIT.rx_blaster.also = { rx_co2cyl: 1 };
+  KIT.rx_led_outer.also = { rx_hangbar: 96 }; KIT.rx_led_inner.also = { rx_hangbar: 60 }; KIT.rx_drum.also = { rx_hangbar: 60 }; KIT.rx_hubled.also = { rx_hangbar: 22 };
+
 
   var items = [], itemsGroup = new T.Group(); scene.add(itemsGroup);
   var selId = null, placing = null, measuring = false, measurePts = [], histStack = [], committed = '[]', idSeq = 1;
@@ -2213,6 +2262,11 @@ body {
       counts[key] = (counts[key] || 0) + u; label[key] = K.listLabel || K.label; cat[key] = K.cat;
       if (K.len && K.len.label === 'Length (m)') extra[key] = (extra[key] || 0) + it.len;
       if (K.spec) { kg += kgOf(it); watts += (K.spec.w || 0) * u; }
+      if (K.also) Object.keys(K.also).forEach(function (k2) {          // the pieces that come with this one
+        var K2 = KIT[k2], n2 = K.also[k2]; if (!K2) return;
+        counts[k2] = (counts[k2] || 0) + n2; label[k2] = K2.listLabel || K2.label; cat[k2] = K2.cat;
+        if (K2.spec) { if (typeof K2.spec.kg === 'number') kg += K2.spec.kg * n2; watts += (K2.spec.w || 0) * n2; }
+      });
     });
     var rows = [];
     CATS.forEach(function (c) {
@@ -3377,8 +3431,9 @@ body {
   function invBuild() {
     var body = $('inv-list'), types = invTypes(), placed = {};
     body.textContent = '';
-    if (!inv.rig) { inv.rig = {}; archesLayout().forEach(function (o) { if (KIT[o.type].spec) { var k = invKeyOf(o.type); inv.rig[k] = (inv.rig[k] || 0) + unitsOf(o); } }); }
-    items.forEach(function (it) { if (KIT[it.type].spec) { var k = invKeyOf(it.type); placed[k] = (placed[k] || 0) + unitsOf(it); } });
+    function tally(list, into) { list.forEach(function (o) { var K = KIT[o.type]; if (!K) return; if (K.spec) { var k = invKeyOf(o.type); into[k] = (into[k] || 0) + unitsOf(o); } if (K.also) Object.keys(K.also).forEach(function (k2) { into[k2] = (into[k2] || 0) + K.also[k2]; }); }); }
+    if (!inv.rig) { inv.rig = {}; tally(archesLayout(), inv.rig); }
+    tally(items, placed);
     inv.r.setSize(240, 180, false);
     CATS.forEach(function (c) {
       var list = types.filter(function (t) { return KIT[t].cat === c; }); if (!list.length) return;
