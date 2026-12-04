@@ -164,12 +164,21 @@ body {
 #su-imm[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: var(--on-lamp); }
 #su-sight { font-size: 12px; line-height: 1.4; color: var(--ink); border-top: 1px solid var(--plate-line); padding-top: 6px; }
 #v-aerial { display: none; }
+
+/* the title box folds away to one small button, so a phone screen is left for the model */
+#su-hide { float: right; margin: 0 0 6px 10px; font: 600 12px/1 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--plate-line); padding: 8px 10px; cursor: pointer; }
+#su-hide:hover { border-color: var(--glaze); }
+#su-hide:focus-visible { outline: 2px solid var(--glaze); outline-offset: 2px; }
+.plate.su-min { padding: 0; border: 0; background: none; width: auto; max-width: none; max-height: none; overflow: visible; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.plate.su-min > :not(#su-hide) { display: none; }
+.plate.su-min #su-hide { float: none; margin: 0; background: var(--plate); padding: 11px 13px; font-size: 13px; }
 </style>
 
 <div id="stage">
   <canvas id="scene" tabindex="0" aria-label="3D sketches of stage setups in the Alhamra Open-Air Theatre. Drag to look around, scroll to zoom, double-click a seat to view from it."></canvas>
 
-  <div class="plate">
+  <div class="plate" id="su-plate">
+    <button type="button" id="su-hide" aria-expanded="true">Hide</button>
     <h1>Mehfil Setup Ideas</h1>
     <p class="where">Grand Mehfil &middot; Alhamra Open-Air Theatre, Lahore</p>
     <div class="su-card" id="su-card" hidden>
@@ -1875,6 +1884,19 @@ body {
     }
     suAim(rec, L, tt);
   }
+  // ----- the title box: Hide folds it to one button, Show info brings it back; it starts folded on a phone and remembers the choice on this device -----
+  (function () {
+    var pl = document.getElementById('su-plate'), bn = document.getElementById('su-hide'); if (!pl || !bn) return;
+    var small = !!(window.matchMedia && window.matchMedia('(max-width: 700px), (max-height: 520px)').matches), saved = null;
+    try { saved = localStorage.getItem('su-info'); } catch (err) {}
+    function set(min, keep) {
+      pl.classList.toggle('su-min', min); bn.textContent = min ? 'Show info' : 'Hide'; bn.setAttribute('aria-expanded', min ? 'false' : 'true');
+      if (keep) { try { localStorage.setItem('su-info', min ? 'min' : 'open'); } catch (err) {} }
+    }
+    set(saved ? saved === 'min' : small, false);
+    bn.addEventListener('click', function () { set(!pl.classList.contains('su-min'), true); });
+  })();
+
   // ---------- Camera: orbit outside, look around inside ----------
   var state = { mode: 'orbit', target: new V3(0, 6, 0), r: 165, az: rad(AXIS), el: rad(24), pos: new V3(), yaw: 0, pitch: 0, fov: 42 };
   var VIEWS = {
