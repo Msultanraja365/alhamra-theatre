@@ -1316,6 +1316,9 @@ body {
   function suAddWash(fx, pts, aim) { pts.forEach(function (p) { fx.wash.push({ p: p, aim: aim ? aim(p) : null }); }); }
   function suAddStrobes(fx, pts, out) { pts.forEach(function (p) { fx.strobe.push({ p: p, out: out }); }); }
   function suAddBlind(fx, pts) { pts.forEach(function (p) { fx.blind.push({ p: p }); }); }
+  function suAddTo(fx, pts, to, up, sway) { pts.forEach(function (p, i) { var t2 = typeof to === 'function' ? to(p, i) : to; fx.spot.push({ p: p, kind: 'to', to: t2, up: !!up, len: Math.max(6, p.distanceTo(t2)), sway: sway || 0, ph: i * 1.7 + p.x }); }); }      // a beam that always points at one place, whatever the scene
+  function suRim(dr, deg, y) { return P(R + dr, deg, y); }      // a point on the venue's rim wall (suPoly has its own P and R, so it calls this)
+  function suAddGlow(fx, p, w, h) { fx.bar.push({ p: p, d: suUpV, w: w / 0.08, h: h }); }      // a block of light, such as one LED unit in an archway
   function suAddBars(fx, p1, p2, n) { var d = p2.clone().sub(p1).normalize(), i; for (i = 0; i < n; i++) fx.bar.push({ p: p1.clone().lerp(p2, (i + 0.5) / n), d: d }); }
   function suInst(g, geo, mat, n) { var im = new T.InstancedMesh(geo, mat, Math.max(1, n)); im.count = n; im.visible = n > 0; g.add(im); return im; }      // an empty set is never drawn: it has no colours of its own and would break the shared material
   function suSet(im, i, pos, quat, sx, sy, sz) { suO.position.copy(pos); if (quat) suO.quaternion.copy(quat); else suO.quaternion.set(0, 0, 0, 1); suO.scale.set(sx || 1, sy || 1, sz || 1); suO.updateMatrix(); im.setMatrixAt(i, suO.matrix); }
@@ -1329,7 +1332,7 @@ body {
       var sg = s.up ? 1 : -1; suP.set(s.p.x, s.p.y + sg * 0.07, s.p.z); suSet(base, k, suP); suP.y = s.p.y + sg * 0.28; suSet(yoke, k, suP, null, 1, 1, 1);
       var hp = new V3(s.p.x, s.p.y + sg * 0.42, s.p.z), L = s.len, geo = new T.ConeGeometry(L * (L > 30 ? 0.014 : s.up ? 0.024 : 0.035), L, 12, 1, true); geo.translate(0, -L / 2, 0);      // long throws and floor units are drawn as tighter beams
       var bm = new T.Mesh(geo, k % 2 ? bSpot2 : bSpot); bm.position.copy(hp); bm.raycast = function () {}; g.add(bm); suAllBeams.push(bm);
-      rec.spots.push({ hp: hp, kind: s.kind, ph: s.ph, beam: bm, rad: Math.atan2(s.p.z, s.p.x) });
+      rec.spots.push({ hp: hp, kind: s.kind, ph: s.ph, beam: bm, rad: Math.atan2(s.p.z, s.p.x), to: s.to || null, sway: s.sway || 0 });
     });
     // LED washes: a short fat head with a wide soft beam on the stage
     var nW = fx.wash.length, wb = suInst(g, new T.BoxGeometry(0.3, 0.1, 0.3), suDark, nW), wh = suInst(g, new T.CylinderGeometry(0.19, 0.17, 0.26, 12), suDark, nW), wl = suInst(g, new T.CylinderGeometry(0.165, 0.165, 0.03, 12), mWash, nW);
@@ -1355,7 +1358,7 @@ body {
     });
     // pixel battens: metre-long bars fixed along a chord
     var nP = fx.bar.length, pb = suInst(g, new T.BoxGeometry(0.08, 1.0, 0.08), mBar, nP);
-    fx.bar.forEach(function (s, k) { suQ.setFromUnitVectors(suUpV, s.d); suSet(pb, k, s.p, suQ); pb.setColorAt(k, suWhite); });
+    fx.bar.forEach(function (s, k) { suQ.setFromUnitVectors(suUpV, s.d); suSet(pb, k, s.p, suQ, s.w || 1, s.h || 1, s.w || 1); pb.setColorAt(k, suWhite); });
     rec.bars = pb; rec.barY = fx.bar.map(function (s) { return s.p.y - suY; }); rec.barA = fx.bar.map(function (s) { return Math.atan2(s.p.z, s.p.x) / 6.2832 + 0.5; });
     return rec;
   }
@@ -1637,7 +1640,7 @@ body {
     function rcFor(cols) { return (cols * 0.5 / (2 * Math.tan(Math.PI / n)) - 0.3) / CS; }      // corner radius of the truss that carries this many 500 mm panels a side
     // o.wide adds a second ring of six towers at the corners of the platform, so the rig stands as wide as the arches did:
     // 'tiers' = three levels stepping up to the centre; 'crown' = tall corner towers with banners of screen; 'canopy' = a flat roof of light with the screens stepping down; 'bighex' = the outer screen itself out at the corners
-    var W = o.wide || '', RC = 11.4, HO = o.spec ? 9.046 : W === 'tiers' ? 9.2 : W === 'canopy' ? 10.4 : W === 'bighex' ? 9.0 : 8.0, HI = W === 'tiers' || W === 'bighex' ? 11.6 : W === 'canopy' ? 8.0 : 10.2, HT = W === 'tiers' || W === 'bighex' ? 12.3 : 10.9;
+    var FXS = o.fxset || '', W = o.wide || '', RC = 11.4, HO = o.spec ? 9.046 : W === 'tiers' ? 9.2 : W === 'canopy' ? 10.4 : W === 'bighex' ? 9.0 : 8.0, HI = W === 'tiers' || W === 'bighex' ? 11.6 : W === 'canopy' ? 8.0 : 10.2, HT = W === 'tiers' || W === 'bighex' ? 12.3 : 10.9;
     var CO = o.cols || (W === 'bighex' ? 22 : n === 6 ? 15 : 8), CI = n === 6 ? 10 : 5, RO = rcFor(CO), RI = rcFor(CI), RX = rcFor(22), yO = suY + HO, yI = suY + HI, HEAD = o.spec ? 15.24 : 9.3;
     if (o.spec) RC = RO + 0.75;      // the towers stand just outside the corners of the screen
     function rAt(rc, deg) { var a = ((deg - OFFA) % STEP + STEP) % STEP - STEP / 2; return rc * CS / Math.cos(rad(a)); }      // how far out the polygon's centre line is in a given direction
@@ -1711,7 +1714,7 @@ body {
       var jp = W ? PA(o.spec ? 7.0 : 8.5, 60 * j + d + 15, suY + 0.15) : PA(R - 1.5, 60 * j + d + 8, suY + 0.15), jet = new T.Mesh((function () { var L = 6.5, geo = new T.ConeGeometry(L * 0.09, L, 12, 1, true); geo.translate(0, -L / 2, 0); geo.rotateX(Math.PI); return geo; })(), bJet);
       jet.position.copy(jp); jet.raycast = function () {}; g.add(jet); ex.jets.push(jet); suBox(g, 0.5, 0.3, 0.5, jp.x, suY + 0.15, jp.z, suDark);
       var rw = o.spec ? 8.2 : W ? 9.3 : F === 'tower' ? RT + 1.9 : R - 0.9, aw = W ? 4 : F === 'tower' ? 3 : 5;
-      suAddWash(fx, [PA(rw, 60 * j + d - aw, suY + 0.02), PA(rw, 60 * j + d + aw, suY + 0.02)], function (pp) { return new V3(-pp.x * 0.04, 1, -pp.z * 0.04); });
+      if (!FXS) suAddWash(fx, [PA(rw, 60 * j + d - aw, suY + 0.02), PA(rw, 60 * j + d + aw, suY + 0.02)], function (pp) { return new V3(-pp.x * 0.04, 1, -pp.z * 0.04); });
     });
     // ----- the two screens, each on its own polygon of straight truss, joined to the frame at six points -----
     polyTruss(RO, yO); if (!o.lean) polyTruss(RI, yI);
@@ -1730,7 +1733,8 @@ body {
       for (k = 0; k < n; k++) { var mdI = PA(aIn + 0.03, OFFA + (k + 0.5) * STEP, yTi + 0.04), hbI = suBox(g, 0.06, 0.06, cIn * 0.5, mdI.x, mdI.y, mdI.z, suSteel, rad(OFFA + (k + 0.5) * STEP)); hbI.userData.thin = true; }
     }       // outer screen: four rows of 500 mm panels
     if (!o.lean) polyScreen(RI, yI, CI, 3, texNeon, 2);       // inner screen: three rows, read over the top of the outer one
-    if (o.both) {      // with screen on the inside too, nothing may hang under the inner chord: every light stands on top of the truss
+    if (FXS) { /* the lighting concept below places every light */ }
+    else if (o.both) {      // with screen on the inside too, nothing may hang under the inner chord: every light stands on top of the truss
       suAddSpots(fx, sidePts(RO, yO + 0.25, [0.1, 0.25, 0.5, 0.75, 0.9], -0.25), 'in', true);
       suAddWash(fx, sidePts(RO, yO + 0.25, [0.4, 0.6], -0.25), function (pp) { return new V3(-pp.x * 0.75, suY + 1.2 - pp.y - 0.3, -pp.z * 0.75); });
       suAddSpots(fx, sidePts(RO, yO + 0.25, [0.15, 0.3, 0.7, 0.85], 0.25), 'out', true);
@@ -1756,8 +1760,8 @@ body {
         var hC = W === 'tiers' ? 7.7 : W === 'crown' ? 13.5 : W === 'canopy' || o.cross ? 12.1 + 0.55 * (k % 3) : o.spec ? 15.24 : o.short ? 9.3 : o.lean ? 12.6 : 9.9, cc0 = PA(RC, 60 * k, 0), topB = W === 'crown' ? 6.6 : hC - 0.4;
         suTowerT(g, mem, cc0.x, cc0.z, hC, [W === 'crown' ? HI : yX - suY].concat(o.spec ? [13.63] : o.lean && !o.short ? [o.cross ? 11.6 : 12.2] : []));
         [-1, 1].forEach(function (o2) { var b = PA(RC + 0.1, 60 * k + o2 * 6.5, 0); suBox(g, 0.8, 0.5, 0.6, b.x, suY + 0.25, b.z, suBallast, rad(60 * k)); });
-        suAddBars(fx, PA(RC + 0.36, 60 * k, suY + 0.9), PA(RC + 0.36, 60 * k, suY + topB), Math.round((topB - 0.9) / 1.07));
-        if (W !== 'canopy' && !o.cross) suAddSpots(fx, W === 'crown' ? [PA(RC - 0.12, 60 * k - 1.0, suY + hC + 0.25), PA(RC - 0.12, 60 * k + 1.0, suY + hC + 0.25), PA(RC + 0.14, 60 * k, suY + hC + 0.25)] : [PA(RC, 60 * k - 1.2, suY + hC + 0.25), PA(RC, 60 * k + 1.2, suY + hC + 0.25)], 'sky', true);
+        if (!FXS) suAddBars(fx, PA(RC + 0.36, 60 * k, suY + 0.9), PA(RC + 0.36, 60 * k, suY + topB), Math.round((topB - 0.9) / 1.07));
+        if (W !== 'canopy' && !o.cross && !FXS) suAddSpots(fx, W === 'crown' ? [PA(RC - 0.12, 60 * k - 1.0, suY + hC + 0.25), PA(RC - 0.12, 60 * k + 1.0, suY + hC + 0.25), PA(RC + 0.14, 60 * k, suY + hC + 0.25)] : [PA(RC, 60 * k - 1.2, suY + hC + 0.25), PA(RC, 60 * k + 1.2, suY + hC + 0.25)], 'sky', true);
         if (yTie) {      // a level beam ties each corner tower back to the tower that carries the screens
           suLineT(mem, PA(RT + 0.38, 60 * k, yTie), PA(RC - 0.38, 60 * k, yTie), 0.4);
           suAddSpots(fx, [PA((RT + RC) / 2, 60 * k, yTie + 0.2)], 'out', true);
@@ -1794,9 +1798,52 @@ body {
     }
     for (k = 0; k < 8; k++) { var fp = PA(4.2, 45 * k + 22.5, 0), ff = suBox(g, 0.264, 0.25, 0.424, fp.x, suY + 0.75, fp.z, mSpk, rad(45 * k + 22.5)); var fg = new T.Mesh(new T.BoxGeometry(0.02, 0.22, 0.4), mGrille); fg.position.set(0.137, 0, 0); ff.add(fg); }
     // LIGHTS on the floor: beams round the stage and round the edge of the platform, a ring of pixel battens as footlights, blinders on the stage lip
-    suAddSpots(fx, suRingPts(5.7, suY + 0.02, 12), 'sky', true); suAddSpots(fx, suRingPts(10.4, suY + 0.02, 12, 0.8), 'sky', true);
+    if (!FXS) { suAddSpots(fx, suRingPts(5.7, suY + 0.02, 12), 'sky', true); suAddSpots(fx, suRingPts(10.4, suY + 0.02, 12, 0.8), 'sky', true); }
     for (k = 0; k < 24; k++) suAddBars(fx, PA(5.05, 15 * k + 1.5, suY + 0.06), PA(5.05, 15 * k + 13.5, suY + 0.06), 1);
-    suAddBlind(fx, suRingPts(4.35, suY + 0.62, 8, 0));
+    if (!FXS) suAddBlind(fx, suRingPts(4.35, suY + 0.62, 8, 0));
+    // ----- LIGHTING CONCEPTS (8 Dec 2026): four ways to light the Hexagon, each built round one idea -----
+    if (FXS) {
+      var yTop = yO + 0.25, apex = new V3(0, suY + 27, 0);
+      var tw = function (kk, dr, y, da) { return PA(RC + (dr || 0), 60 * kk + (da || 0), suY + y); };
+      var keyN = FXS === 'halo' ? [0.2, 0.4, 0.6, 0.8] : [0.3, 0.7];
+      suAddSpots(fx, sidePts(RO, yTop, keyN, -0.25), 'in', true);      // key light on the performers from all six sides, standing on the truss above the screen
+      if (FXS === 'cage') {      // beams draw the dome that the curved truss could not
+        for (k = 0; k < 6; k++) {
+          suAddTo(fx, [tw(k, 0, HEAD + 0.25, -1.4), tw(k, 0, HEAD + 0.25, 1.4), tw(k, -0.22, HEAD + 0.25)], apex, true);      // three on each tower head, all meeting at one point 90 ft up
+          suAddTo(fx, [PA(RC - 1.7, 60 * k - 5, suY + 0.02), PA(RC - 1.7, 60 * k + 5, suY + 0.02)], apex, true);              // two at each tower foot, so every rib of light starts at the floor
+          [11.6, 13.6].forEach(function (h) { suAddTo(fx, [tw(k, -0.5, h, 2.2)], tw(k + 1, -0.5, h + 0.45, -2.2), true); });   // tower to tower: two hexagons of light in the air above the screen
+          suAddBars(fx, tw(k, 0.36, 9.7), tw(k, 0.36, 15.0), 5);
+        }
+        suAddSpots(fx, sidePts(RO, yTop, [0.2, 0.5, 0.8], 0.25), 'out', true);
+      } else if (FXS === 'halo') {      // everything on the one truss: the workhorse
+        suAddWash(fx, sidePts(RO, yTop, [0.3, 0.5, 0.7], -0.25), function (pp) { return new V3(-pp.x * 0.75, suY + 1.2 - pp.y - 0.3, -pp.z * 0.75); });
+        suAddSpots(fx, sidePts(RO, yTop, [0.1, 0.3, 0.5, 0.7, 0.9], 0.25), 'out', true);
+        suAddStrobes(fx, sidePts(RO, yTop + 0.16, [0.2, 0.8], 0.25), true);
+        suAddBlind(fx, sidePts(RO, yTop, [0.4, 0.6], 0.3));
+        for (k = 0; k < 6; k++) { suAddBars(fx, polyPt(RO, (k + 0.06) / 6, yTop + 0.2, 0.36), polyPt(RO, (k + 0.94) / 6, yTop + 0.2, 0.36), 9); suAddBars(fx, tw(k, 0.36, 9.7), tw(k, 0.36, 15.0), 5); }
+      } else if (FXS === 'moat') {      // light from the pit: fixtures hidden 4 ft below the stage, a curtain of beams between the stage and the seats
+        var apP = (STAGE_A + ARENA_A) / 2, rcP = apP / CS, yPit = suY - FLOOR + 0.3;
+        for (k = 0; k < 6; k++) {
+          if (k !== 1) {      // no pit along the back wall
+            [0.1, 0.23, 0.37, 0.5, 0.63, 0.77, 0.9].forEach(function (f) { var a1 = PA(rcP, 60 * k, yPit), b1 = PA(rcP, 60 * k + 60, yPit), pp = a1.lerp(b1, f); suAddTo(fx, [pp], new V3(pp.x * 0.93, suY + 30, pp.z * 0.93), true); });
+            suAddWash(fx, [0.3, 0.7].map(function (f) { return PA(rcP, 60 * k, yPit).lerp(PA(rcP, 60 * k + 60, yPit), f); }), function (pp) { return new V3(-pp.x * 0.5, 7, -pp.z * 0.5); });
+          }
+          suAddTo(fx, [PA(RC - 1.7, 60 * k - 5, suY + 0.02), PA(RC - 1.7, 60 * k + 5, suY + 0.02)], function (pp) { return new V3(pp.x, suY + 30, pp.z); }, true);
+        }
+        suAddSpots(fx, suRingPts(5.7, suY + 0.02, 12), 'sky', true);
+      } else if (FXS === 'bowl') {      // light the building and the audience: the far side of the bowl is everyone's backdrop
+        for (k = 0; k < BAYS; k++) suAddGlow(fx, suRim(-0.75, (k + 0.5) * BAY, H_ARCH + 0.85), 1.3, 1.5);      // one LED unit in each of the 72 arches
+        var rimP = []; for (k = 0; k < 24; k++) rimP.push(suRim(-0.55, 15 * k + 7.5, H_TOP + 0.14)); suAddSpots(fx, rimP, 'rim', true, 38);
+        for (k = 0; k < 6; k++) {
+          [-1, 1].forEach(function (sg) {      // from each tower, above the screen, washes that paint the two banks of seats beside it
+            suAddTo(fx, [tw(k, 0.5, 11.2, sg * 2.2)], PA(21, 60 * k + sg * 24, suY + 6.0), true);
+            suAddTo(fx, [tw(k, 0.5, 12.8, sg * 2.2)], PA(27, 60 * k + sg * 20, suY + 9.0), true);
+          });
+          suAddBars(fx, polyPt(RO, (k + 0.06) / 6, yTop + 0.2, 0.36), polyPt(RO, (k + 0.94) / 6, yTop + 0.2, 0.36), 9); suAddBars(fx, tw(k, 0.36, 9.7), tw(k, 0.36, 15.0), 5);
+        }
+        suAddSpots(fx, sidePts(RO, yTop, [0.25, 0.75], 0.25), 'out', true);
+      }
+    }
     // the crown: lasers and the hard column of light on the singers. With towers there is no crown, so one straight stick lies across the inner screen's truss.
     if (F === 'tower' && W !== 'canopy' && !o.lean) suLineT(mem, PA(RI - 0.1, 0, yI + 0.46), PA(RI - 0.1, 180, yI + 0.46), 0.4);
     var yC = W === 'canopy' || o.cross ? suY + 14.0 : F === 'tower' ? yI + 0.96 : suY + P[2] + TOP + 0.3, yCol = W === 'canopy' || o.cross ? suY + 12.3 : F === 'tower' ? yI + 0.2 : suY + P[0] + TOP - 0.3;
@@ -2004,7 +2051,7 @@ body {
     { name: 'FOUR PILLARS', sub: 'No beams at all', make: function () { return suMin('pillars'); }, pitch: 'Four tall towers with screen on their heads, and a floor of screen. Nothing overhead.', pts: ['Sketch only'], sketch: true },
     // the user's own idea (4 Dec 2026): the arches made straight. Picture number 19; number 17 is the same without the beams over the top.
     { name: 'STRAIGHT ARCHES', sub: 'Six towers, three beams, one hexagon', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, cross: true }); }, pitch: 'Six towers on the feet of the arches, one hexagon of screen with a side on each beam, and three level beams crossing over the top where the arches crossed.', pts: ['Sketch only'], sketch: true },
-    { name: 'HEXAGON', sub: 'Straight truss only', ownWall: true, make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true }); },
+    { name: 'HEXAGON', sub: 'Straight truss only', ownWall: true, smallFloor: true, make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true }); },
       pitch: 'Six straight towers stand at the corners of the stage. Between each pair runs one level beam, parallel to that edge of the stage, with one flat screen under it, lit on the outside. A second screen stands against the back wall. Nothing stands near the performers and nothing crosses over them. Sizes follow the spec sheet, Revision C.',
       pts: ['Straight truss only: nothing curved and nothing leaning', 'Six upright towers 50 ft tall, 34.1 ft from the centre of the stage and 68.2 ft apart across it', 'Hexagon screen: six faces of 20 by 4 blocks (500 mm, 128 px a block), each 2,560 by 512 px, 32.8 ft wide and 6.6 ft high; 480 blocks in all', 'Its lower edge hangs 22 ft above the stage floor and its top edge 28.6 ft', 'Back wall screen: 24 by 6 blocks, 3,072 by 768 px, 39.4 ft wide and 9.8 ft high, standing on the stage floor against the north wall', 'Line arrays hang from short arms on the towers with their tops at 44 ft, well above the screen', 'Light: about 90 moving heads on the beams, the tower heads and the floor, 24 washes, 12 strobes, 8 blinders and about 100 pixel battens; with Surround on, 24 more on the rim', 'Lasers on the six tower heads; jets and sparks on the floor', 'To check on site: the stage width between the east and west stairs, the back wall heights and gate, and one seating step. Towers, beams, wind and ballast are for the vendor engineer: nothing here is engineered', 'Sightline test: all nine performers are visible from every sampled seat, front rows to top. A seat can read about 470 to 510 sq ft of screen on average, and 225 sq ft from the worst seat'] },
     { name: 'HEXAGON 2-SIDED', sub: 'Screen inside and out', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, both: true }); },
@@ -2012,18 +2059,36 @@ body {
       pts: ['Towers, beams and outer screen as Hexagon: six 9.3 m towers, six 11 m beams, 132 m2 facing out', 'Inner screen: six faces of 21 by 4 panels of 50 cm, 126 m2 facing in, hung back to back with the outer one under the same beams', '258 m2 of screen in all, about twice the panels of Hexagon', 'No light hangs under the truss any more, because it would cover the inner screen: every light on the beams stands on top', 'To check: each 11 m beam now carries about 43 m2 of screen, roughly 1.4 tonnes with its frames. That needs heavy truss and very likely a seventh tower mid-side. Not engineered', 'Sightline test: the performers are seen as well as in Hexagon (100, 100, 97 and 100 percent of seats). Readable screen is 72, 69, 30 and 49 m2, front rows to top, against 20, 25, 30 and 31 for Hexagon. The middle rows gain nothing: from there the near side hides the inside of the far side'], sketch: true },
     // the sizes of the spec sheet (8 Dec 2026): pictures by number (22 one-sided, 23 two-sided)
     { name: 'HEXAGON SPEC', sub: 'Spec sheet sizes', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20 }); }, pitch: 'Hexagon at the spec sheet sizes.', pts: ['Sketch only'], sketch: true },
-    { name: 'HEXAGON SPEC 2-SIDED', sub: 'Spec sheet sizes', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, both: true }); }, pitch: 'Two-sided Hexagon at the spec sheet sizes.', pts: ['Sketch only'], sketch: true }
+    { name: 'HEXAGON SPEC 2-SIDED', sub: 'Spec sheet sizes', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, both: true }); }, pitch: 'Two-sided Hexagon at the spec sheet sizes.', pts: ['Sketch only'], sketch: true },
+    // lighting concepts on the spec Hexagon (8 Dec 2026): pictures by number (24 to 27)
+    { name: 'CAGE OF LIGHT', sub: 'Lighting idea 1', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, fxset: 'cage' }); }, pitch: 'Beams draw the dome.', pts: ['Sketch only'], ownWall: true, sketch: true },
+    { name: 'HALO', sub: 'Lighting idea 2', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, fxset: 'halo' }); }, pitch: 'Everything on the one truss.', pts: ['Sketch only'], ownWall: true, sketch: true },
+    { name: 'MOAT', sub: 'Lighting idea 3', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, fxset: 'moat' }); }, pitch: 'Light from the pit.', pts: ['Sketch only'], ownWall: true, sketch: true },
+    { name: 'THE BOWL', sub: 'Lighting idea 4', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, fxset: 'bowl' }); }, pitch: 'Light the building and the audience.', pts: ['Sketch only'], ownWall: true, sketch: true }
   ];
   var suWant = (/[?&]shot=(\d+)/.exec(location.search) || [])[1];
   SETUPS.forEach(function (s, i) { if (s.sketch && +suWant !== i) { suGroups.push(null); return; } var g = s.make(); g.visible = false; scene.add(g); suGroups.push(g); });
 
   // ----- surround: screen on the floor, behind the stage and round the rim, so the whole bowl is inside the picture -----
-  var suImmOn = true, suImm = new T.Group(), suImmWalls = new T.Group(); suImm.visible = false; suImm.add(suImmWalls); scene.add(suImm);
+  var suImmOn = true, suImm = new T.Group(), suImmWalls = new T.Group(), suImmFloor = new T.Group(), suImmFloorS = new T.Group(); suImm.visible = false; suImm.add(suImmWalls); suImm.add(suImmFloor); suImm.add(suImmFloorS); suImmFloorS.visible = false; scene.add(suImm);
   (function () {
     suReg = suScreensSur;
     var mem = suMembers(), fm = new T.MeshBasicMaterial({ map: texDance, fog: false, toneMapped: false }); fm.userData.floor = true; suReg.push(fm);
-    var fl = new T.Mesh(new T.RingGeometry(4.75, 8.0, 96, 1), fm); fl.rotation.x = -Math.PI / 2; fl.position.y = suY + 0.08; suImm.add(fl);                 // LED floor round the stage: everyone here looks down on it
-    var edge = new T.Mesh(new T.CylinderGeometry(8.0, 8.0, 0.08, 96, 1, true), suDark); edge.position.y = suY + 0.04; suImm.add(edge);
+    var fl = new T.Mesh(new T.RingGeometry(4.75, 8.0, 96, 1), fm); fl.rotation.x = -Math.PI / 2; fl.position.y = suY + 0.08; suImmFloor.add(fl);                 // LED floor round the stage: everyone here looks down on it
+    var edge = new T.Mesh(new T.CylinderGeometry(8.0, 8.0, 0.08, 96, 1, true), suDark); edge.position.y = suY + 0.04; suImmFloor.add(edge);
+    // the small floor ring of the spec sheet (option D, 152 whole 500 mm blocks): used by rigs that ask for it
+    (function () {
+      var pos = [], uv = [], idx = [], n = 0, i, j, B = 0.5, N = 40, y = suY + 0.085;
+      for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+        var x0 = (i - N / 2) * B, z0 = (j - N / 2) * B, near = Math.min(Math.hypot(x0, z0), Math.hypot(x0 + B, z0), Math.hypot(x0, z0 + B), Math.hypot(x0 + B, z0 + B));
+        if (near < 4.75 || Math.hypot(x0 + B / 2, z0 + B / 2) > 6.25) continue;
+        [[0.01, 0.01], [B - 0.01, 0.01], [0.01, B - 0.01], [B - 0.01, B - 0.01]].forEach(function (q) { pos.push(x0 + q[0], y, z0 + q[1]); uv.push((x0 + q[0]) / 16 + 0.5, 0.5 - (z0 + q[1]) / 16); });
+        idx.push(n, n + 2, n + 1, n + 1, n + 2, n + 3); n += 4;
+      }
+      var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+      var fm2 = new T.MeshBasicMaterial({ map: texDance, fog: false, toneMapped: false }); fm2.userData.floor = true; suReg.push(fm2);
+      suImmFloorS.add(new T.Mesh(geo, fm2));
+    })();
     [-3.55, 3.55].forEach(function (cx) {                                          // two ground-stacked walls in front of the back wall, with a way through between them
       var z = -(ARENA_A - 0.75), w = 5.5, h = 3.5;
       suSurface(suImmWalls, function (u, v) { return new V3(cx - w / 2 + w * u, suY + 0.1 + h * v, z); }, 11, 7, texType, 0.7, true);
@@ -2071,7 +2136,7 @@ body {
   function suSetup(i) {
     suCur = i;
     suGroups.forEach(function (g, k) { if (g) g.visible = k === i; });
-    suImm.visible = suImmOn && i >= 0; suImmWalls.visible = !(SETUPS[i] && SETUPS[i].ownWall);
+    suImm.visible = suImmOn && i >= 0; suImmWalls.visible = !(SETUPS[i] && SETUPS[i].ownWall); suImmFloorS.visible = !!(SETUPS[i] && SETUPS[i].smallFloor); suImmFloor.visible = !suImmFloorS.visible;
     var s = SETUPS[i], card = document.getElementById('su-card');
     Array.prototype.forEach.call(document.querySelectorAll('.setups button[data-setup]'), function (bn) { bn.setAttribute('aria-pressed', +bn.getAttribute('data-setup') === i ? 'true' : 'false'); });
     card.hidden = !s;
@@ -2165,7 +2230,8 @@ body {
   function suAim(rec, L, tt) {                   // every moving head and its beam point where the scene sends them
     for (var i = 0; i < rec.spots.length; i++) {
       var s = rec.spots[i], c = Math.cos(s.rad), sn = Math.sin(s.rad), sw = tt * 0.5 + s.ph;
-      if (s.kind === 'rim') {                      // lights on the rim throw in over the audience from behind
+      if (s.to) { suA.copy(s.to).sub(s.hp); if (s.sway) suA.applyAxisAngle(suUpV, s.sway * Math.sin(sw)); }
+      else if (s.kind === 'rim') {                      // lights on the rim throw in over the audience from behind
         if (L.mode === 'sky') suA.set(-c * 0.5, 0.9, -sn * 0.5).applyAxisAngle(suUpV, 0.3 * Math.sin(sw * 0.7));
         else if (L.mode === 'fan') suA.set(-c, -0.22 + 0.2 * Math.sin(sw), -sn).applyAxisAngle(suUpV, 0.45 * Math.sin(sw * 0.6));
         else if (L.mode === 'pillar') suA.set(-c, -0.36, -sn);
@@ -2486,6 +2552,10 @@ body {
   VIEWS.elevs = { mode: 'orbit', target: new V3(0, FLOOR + 6.4, 0), r: 72, az: rad(AXIS), el: rad(0.6), fov: 21 };
   VIEWS.elevw = { mode: 'orbit', target: new V3(0, FLOOR + 6.4, 0), r: 72, az: rad(AXIS - 90), el: rad(0.6), fov: 21 };
   VIEWS.iso = { mode: 'orbit', target: new V3(0, FLOOR + 5.5, 0), r: 58, az: rad(AXIS + 38), el: rad(28), fov: 30 };
+  VIEWS.lxtop = { mode: 'look', pos: new V3(0, 12.6, ARENA_A + 18.0), yaw: rad(90), pitch: rad(7), fov: 88 };
+  VIEWS.lxmid = { mode: 'look', pos: new V3(0, 8.4, 23.5), yaw: rad(90), pitch: rad(13), fov: 90 };
+  VIEWS.lx = { mode: 'orbit', target: new V3(0, FLOOR + 11, 0), r: 60, az: rad(AXIS + 32), el: rad(13), fov: 44 };
+  VIEWS.lxhigh = { mode: 'orbit', target: new V3(0, FLOOR + 7, 0), r: 66, az: rad(AXIS - 28), el: rad(36), fov: 40 };
   goTo('mid', true); suInit();
   // picture mode: ?shot=setup.view.scene.flags&cap=text draws one clean frame with no buttons
   // flags: d = daylight, n = no Surround, t = truss and bases only, x = venue hidden with a 1 m grid on the platform
