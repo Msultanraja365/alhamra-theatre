@@ -200,7 +200,7 @@ body {
         <dt>Drum</dt><dd>67 m across, 14.5 m high</dd>
         <dt>Arena</dt><dd>hexagon about 29 m corner to corner; today's stage stands 1.2 m (4 ft) above a pit 1.2 m wide</dd>
       </dl>
-      <p>Ways to stage the Grand Mehfil round one circular stage, in the style of big tours and EDM shows, drawn to scale in the venue. Every truss is fixed and bolted truss to truss; only light and video move. Arches is the working design. Arches A and Arches B are two ways to stop truss and speakers crossing in front of the outer screen. The Ribs dome is the earlier idea, kept for comparison. Hexagon is the same footprint built from straight truss only: six upright 50 ft towers at the corners of the stage, one six-sided screen parallel to its edges and a screen on the back wall, at the sizes of the spec sheet. Use Scene to try eleven lighting states on any rig, starting with Festive, Sleek and Minimal; the Arches rig has the most to show, with lasers, hard beams on the singers, jets and sparks. Surround adds about 360 m2 more screen to any of them: a floor of screen round the stage, two walls behind it and a ribbon right round the rim. Double-click any seat to judge a setup from there. These are sketches to choose from, not engineered designs: weights, tower bases, wind on the screens and the motors all need a structural engineer and the rigging vendor before anything is built.</p>
+      <p>Ways to stage the Grand Mehfil round one circular stage, in the style of big tours and EDM shows, drawn to scale in the venue. Every truss is fixed and bolted truss to truss; only light and video move. Hexagon is the working design and the one this page opens on. It uses straight truss only: six upright 50 ft towers at the corners of the stage, one six-sided screen parallel to its edges, a screen on the back wall and a band of screen round the round stage, at the sizes of the spec sheet. Arches, Arches A, Arches B and the Ribs dome are earlier ideas that need curved truss, kept for comparison. Use Scene to try eleven lighting states on any rig, starting with Festive, Sleek and Minimal; the Arches rig has the most to show, with lasers, hard beams on the singers, jets and sparks. Surround adds about 360 m2 more screen to any of them: a floor of screen round the stage, two walls behind it and a ribbon right round the rim. Double-click any seat to judge a setup from there. These are sketches to choose from, not engineered designs: weights, tower bases, wind on the screens and the motors all need a structural engineer and the rigging vendor before anything is built.</p>
       <p>Plan positions follow the architect's ground floor plan on ArchNet: the round wall, the arena hexagon and its slightly off-centre position, the arcade, the two stair masses, the back-of-house blocks and the forecourt fan with its columns. Press Plan lines to see those lines traced over the model. Heights follow the section and elevation. The stage height, the pit round it, the walkway beside it and the back wall's height were measured on site in November 2026. The seating rows, the height of each step, the four entrances cut into the seating and the back wall's openings are read from photographs and a 2024 drone video, so they are approximate.</p>
     </details>
   </div>
@@ -208,18 +208,18 @@ body {
   <div class="dock">
     <div class="views setups" role="group" aria-label="Setup ideas">
       <span class="rowlabel">Setup</span>
+      <button type="button" data-setup="20" aria-pressed="false">Hexagon</button>
       <button type="button" data-setup="2" aria-pressed="false">Arches</button>
       <button type="button" data-setup="6" aria-pressed="false">Arches A</button>
       <button type="button" data-setup="7" aria-pressed="false">Arches B</button>
       <button type="button" data-setup="5" aria-pressed="false">Ribs dome</button>
-      <button type="button" data-setup="20" aria-pressed="false">Hexagon</button>
       <button type="button" data-setup="-1" aria-pressed="false">Empty</button>
       <button type="button" id="su-night" aria-pressed="true">Night</button>
       <button type="button" id="su-sightbtn" aria-pressed="false">Sightlines</button>
     </div>
     <div class="views looks" role="group" aria-label="Lighting looks">
       <span class="rowlabel">Scene</span>
-      <button type="button" data-look="0" aria-pressed="true">Festive</button>
+      <button type="button" data-look="0" aria-pressed="false">Festive</button>
       <button type="button" data-look="1" aria-pressed="false">Sleek</button>
       <button type="button" data-look="2" aria-pressed="false">Minimal</button>
       <button type="button" data-look="3" aria-pressed="false">Arrival</button>
@@ -1782,8 +1782,8 @@ body {
       }
     }
     if (o.wall) {
-      suSurface(g, function (u, v) { return new V3(-6 + 12 * u, suY + 0.06 + 3 * v, -(ARENA_A - 0.2)); }, 24, 6, texType, 1.2, true);
-      suBox(g, 12.1, 0.06, 0.5, 0, suY + 0.03, -(ARENA_A - 0.3), suSteel);
+      suSurface(g, function (u, v) { return new V3(-4 + 8 * u, suY + 0.06 + 3 * v, -(ARENA_A - 0.2)); }, 16, 6, texType, 0.8, true);      // 16 by 6 blocks, centred between the wall's two doorways (sized from the user's site video)
+      suBox(g, 8.1, 0.06, 0.5, 0, suY + 0.03, -(ARENA_A - 0.3), suSteel);
     }
     // SOUND: six line arrays, one over the middle of each side between the frame legs, on a short gantry that lifts it above the screen; subs and fills as before
     for (k = 0; k < 6; k++) {
@@ -2051,9 +2051,9 @@ body {
     { name: 'FOUR PILLARS', sub: 'No beams at all', make: function () { return suMin('pillars'); }, pitch: 'Four tall towers with screen on their heads, and a floor of screen. Nothing overhead.', pts: ['Sketch only'], sketch: true },
     // the user's own idea (4 Dec 2026): the arches made straight. Picture number 19; number 17 is the same without the beams over the top.
     { name: 'STRAIGHT ARCHES', sub: 'Six towers, three beams, one hexagon', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, cross: true }); }, pitch: 'Six towers on the feet of the arches, one hexagon of screen with a side on each beam, and three level beams crossing over the top where the arches crossed.', pts: ['Sketch only'], sketch: true },
-    { name: 'HEXAGON', sub: 'Straight truss only', ownWall: true, smallFloor: true, make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true }); },
+    { name: 'HEXAGON', sub: 'Straight truss only', ownWall: true, noFloor: true, make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true }); },
       pitch: 'Six straight towers stand at the corners of the stage. Between each pair runs one level beam, parallel to that edge of the stage, with one flat screen under it, lit on the outside. A second screen stands against the back wall. Nothing stands near the performers and nothing crosses over them. Sizes follow the spec sheet, Revision C.',
-      pts: ['Straight truss only: nothing curved and nothing leaning', 'Six upright towers 50 ft tall, 34.1 ft from the centre of the stage and 68.2 ft apart across it', 'Hexagon screen: six faces of 20 by 4 blocks (500 mm, 128 px a block), each 2,560 by 512 px, 32.8 ft wide and 6.6 ft high; 480 blocks in all', 'Its lower edge hangs 22 ft above the stage floor and its top edge 28.6 ft', 'Back wall screen: 24 by 6 blocks, 3,072 by 768 px, 39.4 ft wide and 9.8 ft high, standing on the stage floor against the north wall', 'Line arrays hang from short arms on the towers with their tops at 44 ft, well above the screen', 'Light: about 90 moving heads on the beams, the tower heads and the floor, 24 washes, 12 strobes, 8 blinders and about 100 pixel battens; with Surround on, 24 more on the rim', 'Lasers on the six tower heads; jets and sparks on the floor', 'To check on site: the stage width between the east and west stairs, the back wall heights and gate, and one seating step. Towers, beams, wind and ballast are for the vendor engineer: nothing here is engineered', 'Sightline test: all nine performers are visible from every sampled seat, front rows to top. A seat can read about 470 to 510 sq ft of screen on average, and 225 sq ft from the worst seat'] },
+      pts: ['Straight truss only: nothing curved and nothing leaning', 'Six upright towers 50 ft tall, 34.1 ft from the centre of the stage and 68.2 ft apart across it', 'Hexagon screen: six faces of 20 by 4 blocks (500 mm, 128 px a block), each 2,560 by 512 px, 32.8 ft wide and 6.6 ft high; 480 blocks in all', 'Its lower edge hangs 22 ft above the stage floor and its top edge 28.6 ft', 'Back wall screen: 16 by 6 blocks, 2,048 by 768 px, 26.2 ft wide and 9.8 ft high, standing on the stage floor in the middle of the back wall, clear of the doorway at each end', 'Band of screen round the edge of the round stage: one row of 57 blocks, 7,296 by 128 px. No screen on the floor', 'Line arrays hang from short arms on the towers with their tops at 44 ft, well above the screen', 'Light: about 90 moving heads on the beams, the tower heads and the floor, 24 washes, 12 strobes, 8 blinders and about 100 pixel battens; with Surround on, 24 more on the rim', 'Lasers on the six tower heads; jets and sparks on the floor', 'To check on site: the stage width between the east and west stairs, the back wall heights and gate, and one seating step. Towers, beams, wind and ballast are for the vendor engineer: nothing here is engineered', 'Sightline test: all nine performers are visible from every sampled seat, front rows to top. A seat can read about 470 to 510 sq ft of screen on average, and 225 sq ft from the worst seat'] },
     { name: 'HEXAGON 2-SIDED', sub: 'Screen inside and out', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, both: true }); },
       pitch: 'The Hexagon with a second layer of screen back to back with the first, lit toward the centre. The front rows sit too close under the outer screen to read it, so they look across the stage at the inside of the far side.',
       pts: ['Towers, beams and outer screen as Hexagon: six 9.3 m towers, six 11 m beams, 132 m2 facing out', 'Inner screen: six faces of 21 by 4 panels of 50 cm, 126 m2 facing in, hung back to back with the outer one under the same beams', '258 m2 of screen in all, about twice the panels of Hexagon', 'No light hangs under the truss any more, because it would cover the inner screen: every light on the beams stands on top', 'To check: each 11 m beam now carries about 43 m2 of screen, roughly 1.4 tonnes with its frames. That needs heavy truss and very likely a seventh tower mid-side. Not engineered', 'Sightline test: the performers are seen as well as in Hexagon (100, 100, 97 and 100 percent of seats). Readable screen is 72, 69, 30 and 49 m2, front rows to top, against 20, 25, 30 and 31 for Hexagon. The middle rows gain nothing: from there the near side hides the inside of the far side'], sketch: true },
@@ -2136,7 +2136,7 @@ body {
   function suSetup(i) {
     suCur = i;
     suGroups.forEach(function (g, k) { if (g) g.visible = k === i; });
-    suImm.visible = suImmOn && i >= 0; suImmWalls.visible = !(SETUPS[i] && SETUPS[i].ownWall); suImmFloorS.visible = !!(SETUPS[i] && SETUPS[i].smallFloor); suImmFloor.visible = !suImmFloorS.visible;
+    suImm.visible = suImmOn && i >= 0; suImmWalls.visible = !(SETUPS[i] && SETUPS[i].ownWall); suImmFloorS.visible = !!(SETUPS[i] && SETUPS[i].smallFloor); suImmFloor.visible = !suImmFloorS.visible && !(SETUPS[i] && SETUPS[i].noFloor);
     var s = SETUPS[i], card = document.getElementById('su-card');
     Array.prototype.forEach.call(document.querySelectorAll('.setups button[data-setup]'), function (bn) { bn.setAttribute('aria-pressed', +bn.getAttribute('data-setup') === i ? 'true' : 'false'); });
     card.hidden = !s;
@@ -2225,7 +2225,7 @@ body {
   function suInit() {
     suReady = true;
     if (window.matchMedia && window.matchMedia('(min-width: 760px)').matches) document.getElementById('su-more').open = true;
-    suApplyLook(0); suSetup(2);
+    suApplyLook(2); suSetup(20);      // opens on the Hexagon, the working design, in the Minimal scene (asked for on 8 Dec 2026)
   }
   function suAim(rec, L, tt) {                   // every moving head and its beam point where the scene sends them
     for (var i = 0; i < rec.spots.length; i++) {
