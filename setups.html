@@ -200,7 +200,7 @@ body {
         <dt>Drum</dt><dd>67 m across, 14.5 m high</dd>
         <dt>Arena</dt><dd>hexagon about 29 m corner to corner; today's stage stands 1.2 m (4 ft) above a pit 1.2 m wide</dd>
       </dl>
-      <p>Ways to stage the Grand Mehfil round one circular stage, in the style of big tours and EDM shows, drawn to scale in the venue. Every truss is fixed and bolted truss to truss; only light and video move. Hexagon is the working design and the one this page opens on. It uses straight truss only: six upright 50 ft towers at the corners of the stage, one six-sided screen parallel to its edges, a screen on the back wall and a band of screen round the round stage, at the sizes of the spec sheet. Hexagon Star is the same screen turned 30 degrees, with a pillar at the middle of each side and not at the corners, which is how the vendor can build it. Star 6-high is Hexagon Star with the screen six blocks high. Arches, Arches A, Arches B and the Ribs dome are earlier ideas that need curved truss, kept for comparison. Use Scene to try eleven lighting states on any rig, starting with Festive, Sleek and Minimal; the Arches rig has the most to show, with lasers, hard beams on the singers, jets and sparks. Surround adds about 360 m2 more screen to any of them: a floor of screen round the stage, two walls behind it and a ribbon right round the rim. Double-click any seat to judge a setup from there. These are sketches to choose from, not engineered designs: weights, tower bases, wind on the screens and the motors all need a structural engineer and the rigging vendor before anything is built.</p>
+      <p>Ways to stage the Grand Mehfil round one circular stage, in the style of big tours and EDM shows, drawn to scale in the venue. Every truss is fixed and bolted truss to truss; only light and video move. Star 6-high is the working design and the one this page opens on. It uses straight truss only: six upright 50 ft towers, one six-sided screen six blocks high and turned 30 degrees against the stage, with a pillar at the middle of each side and none at the corners, which is how the vendor can build it, plus a screen on the back wall and a band of screen round the round stage, at the sizes of the spec sheet. Hexagon Star is the same rig with the screen four blocks high. Hexagon is the first version, with the pillars at the corners of the stage and the screen parallel to its edges; the vendor cannot join pillars at the corners, so it is kept for comparison. Arches, Arches A, Arches B and the Ribs dome are earlier ideas that need curved truss, kept for comparison. Use Scene to try eleven lighting states on any rig, starting with Festive, Sleek and Minimal; the Arches rig has the most to show, with lasers, hard beams on the singers, jets and sparks. Surround adds about 360 m2 more screen to any of them: a floor of screen round the stage, two walls behind it and a ribbon right round the rim. Double-click any seat to judge a setup from there. These are sketches to choose from, not engineered designs: weights, tower bases, wind on the screens and the motors all need a structural engineer and the rigging vendor before anything is built.</p>
       <p>Plan positions follow the architect's ground floor plan on ArchNet: the round wall, the arena hexagon and its slightly off-centre position, the arcade, the two stair masses, the back-of-house blocks and the forecourt fan with its columns. Press Plan lines to see those lines traced over the model. Heights follow the section and elevation. The stage height, the pit round it, the walkway beside it and the back wall's height were measured on site in November 2026. The seating rows, the height of each step, the four entrances cut into the seating and the back wall's openings are read from photographs and a 2024 drone video, so they are approximate.</p>
     </details>
   </div>
@@ -208,9 +208,9 @@ body {
   <div class="dock">
     <div class="views setups" role="group" aria-label="Setup ideas">
       <span class="rowlabel">Setup</span>
-      <button type="button" data-setup="20" aria-pressed="false">Hexagon</button>
-      <button type="button" data-setup="29" aria-pressed="false">Hexagon Star</button>
       <button type="button" data-setup="33" aria-pressed="false">Star 6-high</button>
+      <button type="button" data-setup="29" aria-pressed="false">Hexagon Star</button>
+      <button type="button" data-setup="20" aria-pressed="false">Hexagon</button>
       <button type="button" data-setup="2" aria-pressed="false">Arches</button>
       <button type="button" data-setup="6" aria-pressed="false">Arches A</button>
       <button type="button" data-setup="7" aria-pressed="false">Arches B</button>
@@ -2252,7 +2252,7 @@ body {
   function suInit() {
     suReady = true;
     if (window.matchMedia && window.matchMedia('(min-width: 760px)').matches) document.getElementById('su-more').open = true;
-    suApplyLook(2); suSetup(20);      // opens on the Hexagon, the working design, in the Minimal scene (asked for on 8 Dec 2026)
+    suApplyLook(2); suSetup(33);      // opens on Star 6-high, the working design and the rig of spec sheet Rev G, in the Minimal scene (asked for on 8 Dec 2026)
   }
   function suAim(rec, L, tt) {                   // every moving head and its beam point where the scene sends them
     for (var i = 0; i < rec.spots.length; i++) {
