@@ -212,6 +212,7 @@ body {
 /* picture mode: nothing but the model */
 .su-shot .plate, .su-shot .dock, .su-shot .pad, .su-shot #fail, .su-shot #su-show { display: none !important; }
 .su-cap { position: absolute; left: 24px; bottom: 24px; max-width: 78%; background: rgba(12, 14, 22, 0.8); color: #ffffff; font: 600 21px/1.35 var(--body); padding: 12px 16px; }
+#su-song-note { font-size: 12.5px; line-height: 1.45; color: var(--ink); border-left: 3px solid var(--tile); padding-left: 9px; }
 </style>
 
 <div id="stage">
@@ -255,7 +256,8 @@ body {
     </div><p id="su-ly-note" hidden>The earlier ideas carry their own lights. Pick Star 6-high under Design to switch the layers of the Full rig.</p>
     </div>
     <div class="su-panel looks" id="su-p-scene" role="group" aria-label="Scene" hidden>
-    <h3>Lighting scene</h3><div class="su-chips"><button type="button" data-look="0" aria-pressed="false">Festive</button><button type="button" data-look="1" aria-pressed="false">Sleek</button><button type="button" data-look="2" aria-pressed="false">Minimal</button><button type="button" data-look="3" aria-pressed="false">Arrival</button><button type="button" data-look="4" aria-pressed="false">Cathedral</button><button type="button" data-look="5" aria-pressed="false">Beams</button><button type="button" data-look="6" aria-pressed="false">Pulse</button><button type="button" data-look="7" aria-pressed="false">Lasers</button><button type="button" data-look="8" aria-pressed="false">Eclipse</button><button type="button" data-look="9" aria-pressed="false">Hit</button><button type="button" data-look="10" aria-pressed="false">Finale</button></div>
+    <h3>Songs</h3><div class="su-chips su-small" id="su-songs"></div><p id="su-song-note" hidden></p>
+    <h3>General scenes</h3><div class="su-chips su-small"><button type="button" data-look="0" aria-pressed="false">Festive</button><button type="button" data-look="1" aria-pressed="false">Sleek</button><button type="button" data-look="2" aria-pressed="false">Minimal</button><button type="button" data-look="3" aria-pressed="false">Arrival</button><button type="button" data-look="4" aria-pressed="false">Cathedral</button><button type="button" data-look="5" aria-pressed="false">Beams</button><button type="button" data-look="6" aria-pressed="false">Pulse</button><button type="button" data-look="7" aria-pressed="false">Lasers</button><button type="button" data-look="8" aria-pressed="false">Eclipse</button><button type="button" data-look="9" aria-pressed="false">Hit</button><button type="button" data-look="10" aria-pressed="false">Finale</button></div>
     <button type="button" class="su-sw" id="su-night" aria-pressed="true"><span>Night<small>Switch off to see the rig in daylight</small></span><i></i></button>
     </div>
     <div class="su-panel" id="su-p-view" role="group" aria-label="View" hidden>
@@ -1353,6 +1355,9 @@ body {
   function suInst(g, geo, mat, n) { var im = new T.InstancedMesh(geo, mat, Math.max(1, n)); im.count = n; im.visible = n > 0; g.add(im); return im; }      // an empty set is never drawn: it has no colours of its own and would break the shared material
   function suSet(im, i, pos, quat, sx, sy, sz) { suO.position.copy(pos); if (quat) suO.quaternion.copy(quat); else suO.quaternion.set(0, 0, 0, 1); suO.scale.set(sx || 1, sy || 1, sz || 1); suO.updateMatrix(); im.setMatrixAt(i, suO.matrix); }
   var suTick = 0, suQ = new T.Quaternion(), suP = new V3(), suWhite = new T.Color(1, 1, 1), suCol = new T.Color();
+  var suGlowTex = null;
+  function suGlowT() { if (!suGlowTex) { var c = document.createElement('canvas'); c.width = c.height = 64; var g2 = c.getContext('2d'), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); suGlowTex = new T.CanvasTexture(c); } return suGlowTex; }
+  function suU(p, off) { var u = (Math.atan2(-p.z, p.x) * 57.29578 - (off || 0)) / 360; return u - Math.floor(u); }      // how far round the hexagon a point is, 0 to 1, measured the way the screen's picture runs
   function suFixBuild(g, fx) {
     var rec = { spots: [], head: null, lens: null }, i;
     g.userData.fxn = { beamsFixed: fx.spot.filter(function (q) { return q.kind === 'to'; }).length, spots: fx.spot.filter(function (q) { return q.kind !== 'to'; }).length, kinds: fx.spot.reduce(function (m, q) { m[q.kind] = (m[q.kind] || 0) + 1; return m; }, {}), wash: fx.wash.length, strobe: fx.strobe.length, bar: fx.bar.length, blind: fx.blind.length };      // counts, for the fixture lists
@@ -1364,16 +1369,16 @@ body {
       var sg = s.up ? 1 : -1; suP.set(s.p.x, s.p.y + sg * 0.07, s.p.z); suSet(base, k, suP); suP.y = s.p.y + sg * 0.28; suSet(yoke, k, suP, null, 1, 1, 1);
       var hp = new V3(s.p.x, s.p.y + sg * 0.42, s.p.z), L = s.len, geo = new T.ConeGeometry(L * (L > 30 ? 0.014 : s.up ? 0.024 : 0.035), L, 12, 1, true); geo.translate(0, -L / 2, 0);      // long throws and floor units are drawn as tighter beams
       var bm = new T.Mesh(geo, k % 2 ? bSpot2 : bSpot); bm.position.copy(hp); bm.raycast = function () {}; g.add(bm); suAllBeams.push(bm);
-      rec.spots.push({ hp: hp, kind: s.kind, ph: s.ph, beam: bm, rad: Math.atan2(s.p.z, s.p.x), to: s.to || null, sway: s.sway || 0 });
+      rec.spots.push({ hp: hp, kind: s.kind, ph: s.ph, beam: bm, rad: Math.atan2(s.p.z, s.p.x), to: s.to || null, sway: s.sway || 0, sh: bm.material, own: null });
     });
     // LED washes: a short fat head with a wide soft beam on the stage
-    var nW = fx.wash.length, wb = suInst(g, new T.BoxGeometry(0.3, 0.1, 0.3), suDark, nW), wh = suInst(g, new T.CylinderGeometry(0.19, 0.17, 0.26, 12), suDark, nW), wl = suInst(g, new T.CylinderGeometry(0.165, 0.165, 0.03, 12), mWash, nW);
+    var wbeams = [], nW = fx.wash.length, wb = suInst(g, new T.BoxGeometry(0.3, 0.1, 0.3), suDark, nW), wh = suInst(g, new T.CylinderGeometry(0.19, 0.17, 0.26, 12), suDark, nW), wl = suInst(g, new T.CylinderGeometry(0.165, 0.165, 0.03, 12), mWash, nW);
     fx.wash.forEach(function (s, k) {
       var sg = s.aim ? 1 : -1;                    // a wash given its own aim stands on the floor; otherwise it hangs and lights the stage
       suP.set(s.p.x, s.p.y + sg * 0.06, s.p.z); suSet(wb, k, suP);
       var hp = new V3(s.p.x, s.p.y + sg * 0.3, s.p.z); if (s.aim) suA.copy(s.aim).normalize(); else suA.set(-s.p.x * 0.75, suY + 1.2 - hp.y, -s.p.z * 0.75).normalize(); suQ.setFromUnitVectors(suDownV, suA);
       suSet(wh, k, hp, suQ, s.sc, s.sc, s.sc); suSet(wl, k, hp.clone().addScaledVector(suA, 0.15 * s.sc), suQ, s.sc, s.sc, s.sc);
-      if (!s.nb && (k % 2 === 0 || s.aim)) { var L = s.aim ? 8 : Math.hypot(s.p.x * 0.75, hp.y - suY - 1.2, s.p.z * 0.75) + 0.5, geo = new T.ConeGeometry(L * 0.2, L, 12, 1, true); geo.translate(0, -L / 2, 0); var bm = new T.Mesh(geo, bWash); bm.position.copy(hp); bm.quaternion.copy(suQ); bm.raycast = function () {}; g.add(bm); suAllBeams.push(bm); }
+      if (!s.nb && (k % 2 === 0 || s.aim)) { var L = s.aim ? 8 : Math.hypot(s.p.x * 0.75, hp.y - suY - 1.2, s.p.z * 0.75) + 0.5, geo = new T.ConeGeometry(L * 0.2, L, 12, 1, true); geo.translate(0, -L / 2, 0); var bm = new T.Mesh(geo, bWash); bm.position.copy(hp); bm.quaternion.copy(suQ); bm.raycast = function () {}; g.add(bm); suAllBeams.push(bm); wbeams[k] = bm; }
     });
     // strobes: a wide flat lamp; blinders: a two-cell box facing the seats
     var nT = fx.strobe.length, sb = suInst(g, new T.BoxGeometry(0.56, 0.2, 0.28), suDark, nT), sf = suInst(g, new T.BoxGeometry(0.5, 0.03, 0.2), mStrobe, nT);
@@ -1392,13 +1397,23 @@ body {
     var nP = fx.bar.length, pb = suInst(g, new T.BoxGeometry(0.08, 1.0, 0.08), mBar, nP);
     fx.bar.forEach(function (s, k) { suQ.setFromUnitVectors(suUpV, s.d); suSet(pb, k, s.p, suQ, s.w || 1, s.h || 1, s.w || 1); pb.setColorAt(k, suWhite); });
     rec.bars = pb; rec.barY = fx.bar.map(function (s) { return s.p.y - suY; }); rec.barA = fx.bar.map(function (s) { return Math.atan2(s.p.z, s.p.x) / 6.2832 + 0.5; });
+    // for the song scenes: every fixture knows its group, its place round the ring and its number within the group, and every lens carries its own colour (white until a song sets it)
+    var cnt = {}, tag = function (q, o2) { var t = q.tg || 'foot', i0 = cnt[t] || 0; cnt[t] = i0 + 1; o2 = o2 || {}; o2.tg = t; o2.u = suU(q.p, fx.offa); o2.i = i0; return o2; };
+    fx.spot.forEach(function (q, k) { tag(q, rec.spots[k]); });
+    rec.wash = fx.wash.map(function (q, k) { return tag(q, { beam: wbeams[k] || null, sh: bWash, own: null }); }); rec.strobe = fx.strobe.map(function (q) { return tag(q); }); rec.blind = fx.blind.map(function (q) { return tag(q); }); rec.bar = fx.bar.map(function (q) { return tag(q); });
+    rec.n = cnt; rec.kit = !!fx.kit; rec.wl = wl; rec.sf = sf; rec.bf = bf;
+    [[rec.lens, nS], [wl, nW], [sf, nT], [bf, nB]].forEach(function (q) { for (var k = 0; k < q[1]; k++) q[0].setColorAt(k, suWhite); });
+    if (fx.kit) {      // a soft glow on every blinder and PAR 64, shown only when a song lights it
+      var glow = function (q, e, sz, dy, out) { var sp = new T.Sprite(new T.SpriteMaterial({ map: suGlowT(), color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })), a = Math.atan2(q.p.z, q.p.x); sp.position.set(q.p.x + out * Math.cos(a), q.p.y + dy, q.p.z + out * Math.sin(a)); sp.scale.set(sz, sz, 1); sp.visible = false; sp.raycast = function () {}; g.add(sp); e.gl = sp; };
+      fx.blind.forEach(function (q, k) { glow(q, rec.blind[k], 1.7, 0.2, 0.2); }); fx.strobe.forEach(function (q, k) { glow(q, rec.strobe[k], 2.0, -0.16, 0.25); }); fx.wash.forEach(function (q, k) { if (q.tg === 'p64') glow(q, rec.wash[k], 0.75, -0.3, 0.1); });
+    }
     return rec;
   }
   function suStage(g, r) {                       // the round stage: a screen for a floor, a screen round its edge, and Zain Zohaib with their band
     var deck = new T.Mesh(new T.CylinderGeometry(r, r, 0.6, 64), suDark); deck.position.y = suY + 0.3; deck.receiveShadow = true; g.add(deck);
     var fm = new T.MeshBasicMaterial({ map: texFloor, fog: false, toneMapped: false }); fm.userData.floor = true; suScreens.push(fm);
     var fl = new T.Mesh(new T.CircleGeometry(r - 0.05, 64), fm); fl.rotation.x = -Math.PI / 2; fl.position.y = suY + 0.61; g.add(fl);
-    suBand(g, r + 0.02, suY + 0.3, 0.5, texNeon, 3);
+    suBand(g, r + 0.02, suY + 0.3, 0.5, texNeon, 3); suScreens[suScreens.length - 1].userData.role = 'band';
     var top = suY + 0.62;
     if (!suTargets.length) [[-0.65, 1.1, 1], [0.65, 1.1, 1], [-2.3, 0.3, 0], [2.3, 0.3, 0], [0, -0.5, 0], [-1.3, -2.7, 0], [-2.9, -1.7, 1], [2.9, -1.7, 1], [1.2, -3.5, 0]].forEach(function (q) { var hy = top + (q[2] ? 1.5 : 0.85); suTargets.push(new V3(q[0], hy, q[1]), new V3(q[0], hy - 0.55, q[1])); });
     [[-0.65, 1.1], [0.65, 1.1]].forEach(function (q) { person(g, q[0], top, q[1], false, mKurta); });
@@ -1762,7 +1777,7 @@ body {
         if (r1 - r0 > 0.12) suLineT(mem, PA(r0, 60 * j + d, q[1]), PA(r1, 60 * j + d, q[1]), 0.3);
       });
     });
-    polyScreen(RO, yO, CO, o.rows || 4, texType, W === 'bighex' ? 6 : 4, o.scols);
+    var nHex0 = suScreens.length; polyScreen(RO, yO, CO, o.rows || 4, texType, W === 'bighex' ? 6 : 4, o.scols); for (var qHex = nHex0; qHex < suScreens.length; qHex++) suScreens[qHex].userData.role = 'hex';
     if (o.both) {      // 21 whole panels a side fit just inside the outer layer; u runs the other way round so pictures and words read correctly from inside
       var cIn = o.spec ? 19 : 21, aIn = cIn * 0.5 / (2 * Math.tan(Math.PI / n)), rIn = aIn / CS, yTi = yO - 0.34;
       suSurface(g, function (u, v) { var p = polyPt(rIn, 1 - u, 0, 0); p.y = yTi - 2.0 + 2.0 * v; return p; }, cIn * n, 4, texNeon, 6, true);
@@ -1818,7 +1833,7 @@ body {
       }
     }
     if (o.wall) {
-      suSurface(g, function (u, v) { return new V3(-4 + 8 * u, suY + 0.06 + 3 * v, -(ARENA_A - 0.2)); }, 16, 6, texType, 0.8, true);      // 16 by 6 blocks, centred between the wall's two doorways (sized from the user's site video)
+      suSurface(g, function (u, v) { return new V3(-4 + 8 * u, suY + 0.06 + 3 * v, -(ARENA_A - 0.2)); }, 16, 6, texType, 0.8, true).userData.role = 'wall';      // 16 by 6 blocks, centred between the wall's two doorways (sized from the user's site video)
       suBox(g, 8.1, 0.06, 0.5, 0, suY + 0.03, -(ARENA_A - 0.3), suSteel);
     }
     // SOUND: six line arrays, one over the middle of each side between the frame legs, on a short gantry that lifts it above the screen; subs and fills as before
@@ -2000,7 +2015,7 @@ body {
     cg.setAttribute('position', new T.BufferAttribute(new Float32Array(NC * 3), 3)); cg.setAttribute('color', new T.BufferAttribute(cc, 3));
     ex.confetti = new T.Points(cg, new T.PointsMaterial({ size: 0.3, vertexColors: true, transparent: true, depthWrite: false, fog: false })); ex.confetti.frustumCulled = false; ex.NC = NC; g.add(ex.confetti);
     g.userData.ex = ex;
-    return suFinish(g, mem, fx);
+    fx.kit = FXS === 'kit'; fx.offa = OFFA; return suFinish(g, mem, fx);
   }
   // 3e. MINIMAL (4 Dec 2026). The user found twelve towers too many for a show in the round: "too many trusses, too many hindrances".
   // The fewest pieces of truss that still carry screen, light and sound; every piece upright or level.
@@ -2237,7 +2252,7 @@ body {
   SETUPS.forEach(function () { suGroups.push(null); });
   function suGet(i) {      // a setup is built the first time it is asked for, so the page opens fast and only holds what has been looked at
     if (!(i >= 0) || !SETUPS[i]) return null;
-    if (!suGroups[i]) { var n0 = suScreens.length, g = SETUPS[i].make(), k; g.visible = false; scene.add(g); suGroups[i] = g; for (k = n0; k < suScreens.length; k++) suScreens[k].userData.par = k - n0; if (suReady) suApplyLook(suLook); }
+    if (!suGroups[i]) { var n0 = suScreens.length, g = SETUPS[i].make(), k; g.visible = false; scene.add(g); suGroups[i] = g; for (k = n0; k < suScreens.length; k++) suScreens[k].userData.par = k - n0; g.userData.scr = suScreens.slice(n0); if (suReady) { if (suSong >= 0) suSongApply(suSong); else suApplyLook(suLook); } }
     return suGroups[i];
   }
 
@@ -2289,7 +2304,8 @@ body {
     { name: 'Finale', spot: 0xffe6a0, spotOp: 0.13, mode: 'sky', wash: 0xffb030, washOp: 0.14, bar: 0xffe0a0, chase: 5.5, blind: 0xfff0c8, strobe: 1, vis: 'gold', vis2: 'type', bay: 'sun', screen: [1, 0.96, 0.85], sur: [1, 0.96, 0.85], stage: [1.0, 0.8, 0.45], key: 2.3, laser: 0xffffff, laserOp: 0.5, column: 0.14, jets: 1, sparks: 1 },
     { name: 'Off', spot: OFF, spotOp: 0, mode: 'stage', wash: OFF, washOp: 0, bar: OFF, chase: 0, blind: OFF, strobe: 0, vis: 'line', bay: 'line', screen: [0.02, 0.02, 0.025], sur: [0.02, 0.02, 0.025], stage: [0.02, 0.02, 0.025], key: 0.2, floor: 'ring' }      // everything dark: used for pictures of the kit itself (not in the Scene row)
   ];
-  function suApplyLook(i) {
+  function suApplyLook(i, keep) {
+    if (!keep && suSong >= 0) suSongEnd();
     suLook = i; var L = LOOKS[i];
     mSpot.color.set(L.spot); mWash.color.set(L.wash); mBar.color.set(L.bar); mBlind.color.set(L.blind); mStrobe.color.set(0x202228);
     bSpot.color.set(L.spot); bSpot.opacity = L.spotOp; bSpot2.color.set(L.spot2 || L.spot); bSpot2.opacity = L.spotOp; bWash.color.set(L.wash); bWash.opacity = L.washOp;
@@ -2305,8 +2321,245 @@ body {
   }
   Array.prototype.forEach.call(document.querySelectorAll('.looks button[data-look]'), function (bn) { bn.addEventListener('click', function () { suApplyLook(+bn.getAttribute('data-look')); }); });
 
+  // ----- song scenes (9 Dec 2026): one look for every song. Each drives the groups of the vendor-kit rig and the three screens on their own; the general scenes above still work as before -----
+  var suSong = -1, suSongPrev = 2, suAt = (function () { var m = /[?&]at=([\d.]+)/.exec(location.search); return m ? +m[1] : null; })();
+  var SU_LET = { key: 'K', cob: 'K', par: 'W', pitpar: 'W', towerpar: 'W', audpar: 'A', audcob: 'A', beam: 'B', pitbeam: 'M', floorbeam: 'F', ring: 'F', trussbar: 'X', towerbar: 'X', cornerbar: 'X', foot: 'X', colour: 'C', cornercolour: 'C', headcolour: 'C', pitcolour: 'C', white: 'S', cornerwhite: 'S', p64: 'T' };
+  var suSongRing = suLive(1920, 96, null), suSongWall = suLive(512, 192, null), suSongBand = suLive(1024, 16, null), sA = new T.Color(), sB = new T.Color(), suColB = new T.Color();
+  suSongRing.t.repeat.x = 1 / 6; suSongWall.t.repeat.x = 1.25; suSongBand.t.repeat.x = 1 / 3;      // one picture right round the hexagon, one across the back wall, one round the stage band
+  function sFill(g, w, h, col) { g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = col; g.fillRect(0, 0, w, h); }
+  function sCss(n) { return '#' + ('00000' + (n >>> 0).toString(16)).slice(-6); }
+  function sMix(a, b, f) { sA.set(a); sB.set(b); return sA.lerp(sB, Math.max(0, Math.min(1, f))).getHex(); }
+  function sRamp(st, p) { for (var k = 1; k < st.length; k++) if (p <= st[k][0]) return sMix(st[k - 1][1], st[k][1], (p - st[k - 1][0]) / (st[k][0] - st[k - 1][0])); return st[st.length - 1][1]; }
+  function sRgb(n, m) { sA.set(n); m = m === undefined ? 1 : m; return [sA.r * m, sA.g * m, sA.b * m]; }
+  function sTitle(g, x, fw, h) {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = '900 ' + Math.round(h * 0.4) + 'px ' + SU_FONT; g.fillText('GRAND MEHFIL', x + fw / 2, h * 0.42, fw * 0.84);
+    g.fillStyle = '#f0b35a'; g.fillRect(x + fw * 0.2, h * 0.68, fw * 0.6, Math.max(2, h * 0.03)); g.font = '700 ' + Math.round(h * 0.15) + 'px ' + SU_FONT; g.fillText('LAHORE  27.12', x + fw / 2, h * 0.84, fw * 0.6);
+  }
+  function sPerson(g, cx, h, col) { g.fillStyle = col; g.beginPath(); g.ellipse(cx, h * 0.44, h * 0.19, h * 0.25, 0, 0, 6.3); g.fill(); g.beginPath(); g.ellipse(cx, h * 1.14, h * 0.6, h * 0.44, 0, 0, 6.3); g.fill(); }
+  function sPortrait(g, x, fw, h, c) {              // a stand-in for a camera close-up
+    var gr = g.createRadialGradient(x + fw * 0.42, h * 0.4, 2, x + fw * 0.5, h * 0.5, fw * 0.62); gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]); g.fillStyle = gr; g.fillRect(x, 0, fw, h); sPerson(g, x + fw * 0.5, h, c[2]);
+  }
+  var sFx = {
+    breathe: function (rate, lo) { return function (u, t) { return lo + (1 - lo) * (0.5 + 0.5 * Math.sin(t * rate)); }; },
+    chase: function (n, rate, p, lo) { return function (u, t) { return (lo || 0) + (1 - (lo || 0)) * Math.pow(Math.max(0, Math.sin(6.2832 * u * n - t * rate)), p || 3); }; },
+    sparkle: function (rate, p) { return function (u, t, i) { var hh = suHash(i * 7.3 + u * 91); return Math.pow(Math.max(0, Math.sin(t * rate * (0.4 + hh) + hh * 40)), p || 10); }; },
+    scan: function (rate, wd, lo) { return function (u, t) { var f = (u * 6) % 1, p = 0.5 + 0.46 * Math.sin(t * rate); return (lo || 0) + (1 - (lo || 0)) * Math.exp(-Math.pow((f - p) / (wd || 0.09), 2)); }; },
+    flash: function (rate) { return function (u, t) { return reduce ? 1 : Math.sin(t * rate) > 0.3 ? 1 : 0; }; },      // under three flashes a second
+    beat: function (rate, p, lo) { return function (u, t) { return (lo || 0) + (1 - (lo || 0)) * (reduce ? 1 : Math.pow(Math.max(0, Math.sin(t * rate)), p || 6)); }; },
+    pass: function (rate, wd) { return function (u, t) { var d = (((u - t * rate) % 1) + 1.5) % 1 - 0.5; return Math.exp(-Math.pow(d / (wd || 0.05), 2)); }; }
+  };
+  var sYes = function (t) { return Math.floor(t / 4) % 2 === 0; }, sSun = function (t) { return (t % 40) / 40; }, SKY = [[0, 0xffb347], [0.35, 0xff6f61], [0.7, 0x6a3d9a], [1, 0x0c1230]];
+  var C3 = [0xff5a7a, 0x35c9c0, 0xffc94d], sCol3 = function (u, t) { var x = (((u + 0.02 * Math.sin(t * 0.4)) % 1) + 1) % 1 * 3, k = Math.floor(x), f = x - k, e = f < 0.8 ? 0 : (f - 0.8) / 0.2; return sMix(C3[k % 3], C3[(k + 1) % 3], e * e * (3 - 2 * e)); };
+  var QC = [0xff2d55, 0x00d4ff, 0xffe600], sQc = function (u, t) { return QC[Math.floor(t / 5) % 3]; }, sDrop = function (u, t) { return t % 5 > 4 ? 1 : 0; };
+  var sFace = function (u) { return Math.floor(u * 6) % 6; };      // which of the six sides a light sits on: 0 and 1 are either side of the back wall, 3 and 4 face the main bank
+  var SONGS = [
+    { name: 'Intro', world: 'IGNITION', house: 0.4, line: 'The rig draws itself out of the dark: pixel bars first, then the six faces one after another.', at: 8.4, key: 0.25, stage: [1, 0.8, 0.5], aud: [0.03, 0.025, 0.02],
+      L: { X: { c: 0xf0b35a, lv: sFx.chase(1, 2.2, 4, 0.14) } },
+      ring: function (g, w, h, t) { sFill(g, w, h, '#020203'); var k = Math.floor(t % 12), q; for (q = 0; q < 6; q++) if (q <= k) sTitle(g, q * w / 6, w / 6, h); },
+      wall: function (g, w, h, t) { sFill(g, w, h, '#020203'); if (t % 12 >= 6) sTitle(g, 0, w, h); },
+      band: function (g, w, h, t) { sFill(g, w, h, t % 12 >= 7 ? '#f0b35a' : '#0a0806'); } },
+    { name: 'Faaslay', world: 'TWO ROOMS', house: 0.3, line: 'Two voices at opposite edges of the stage, each in a pool of light. Only two of the six faces are on.', at: 3, key: 0.3, stage: [1, 0.7, 0.5], aud: [0.035, 0.012, 0.012],
+      L: { key: { c: function (u) { return sFace(u) === 3 ? 0xf0a050 : 0x9db7ff; }, lv: function (u) { var q = sFace(u); return q === 3 || q === 0 ? 1 : 0; }, op: 0.14, aim: function (s, t, a) { var sg = s.hp.z > 0 ? 1 : -1; a.set(-1.55 * sg, suY + 2.0, 2.68 * sg).sub(s.hp); } }, pitpar: { c: 0x7a1414, lv: 0.9, op: 0.035 } },
+      ring: function (g, w, h) { sFill(g, w, h, '#020203'); var fw = w / 6; sPortrait(g, 0, fw, h, ['#b4bed2', '#15181e', '#3a4150']); sPortrait(g, 3 * fw, fw, h, ['#d2c2b0', '#1c1713', '#4c4238']); },
+      wall: function (g, w, h) { sFill(g, w, h, '#020203'); var gr = g.createLinearGradient(0, h, 0, h * 0.3); gr.addColorStop(0, '#4a0c0c'); gr.addColorStop(1, 'rgba(74,12,12,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); },
+      band: function (g, w, h) { sFill(g, w, h, '#050202'); g.fillStyle = '#9a1c1c'; g.fillRect(0, h * 0.4, w, h * 0.2); } },
+    { name: 'Aadat', world: 'TUNGSTEN', line: 'A rock show from 2003: only the warm glow of PAR cans, and a crowd lit as brightly as the band.', at: 1.9, key: 1.7, stage: [1, 0.82, 0.58], aud: [0.58, 0.41, 0.24],
+      L: { T: { c: 0xffb45e, lv: sFx.breathe(0.9, 0.6) }, cob: { c: 0xffd9a0, lv: 1 }, key: { c: 0xffe2b0, lv: 1, op: 0.07 }, S: { c: 0xffe6c0, lv: function (u, t) { return 0.25 + 0.6 * Math.pow(Math.max(0, Math.sin(t * 0.9)), 2); } } },
+      ring: function (g, w, h, t) {              // live camera, washed green-teal, with black bars and grain like music television of that year
+        sFill(g, w, h, '#000000'); var fw = w / 6, q, i, fr = Math.floor(t * 12);
+        for (q = 0; q < 6; q++) { var x = q * fw, gr = g.createLinearGradient(x, 0, x + fw, h); gr.addColorStop(0, '#7fb0a6'); gr.addColorStop(1, '#1c3a36'); g.fillStyle = gr; g.fillRect(x, h * 0.13, fw, h * 0.74); g.save(); g.beginPath(); g.rect(x, h * 0.13, fw, h * 0.74); g.clip(); sPerson(g, x + fw * (q % 2 ? 0.36 : 0.62), h, '#12211f'); g.restore(); }
+        g.fillStyle = 'rgba(255,255,255,0.16)'; for (i = 0; i < 420; i++) g.fillRect(suHash(i + fr * 13.7) * w, h * (0.13 + 0.74 * suHash(i * 3.1 + fr)), 1.5, 1.5);
+      } },
+    { name: 'Chalray', world: 'FIREFLIES', house: 0.5, line: 'A night garden made only of small warm lights, drifting round the singer.', at: 5, key: 0.6, stage: [1, 0.84, 0.55], aud: [0.06, 0.045, 0.035],
+      L: { X: { c: 0xfff1d0, lv: sFx.sparkle(1.3, 8) }, towerpar: { c: 0xffd27a, lv: 0.5, op: 0.05 }, pitpar: { c: 0xffd27a, lv: 0.45, op: 0.03 }, par: { c: 0xf2a0a8, lv: 0.3, op: 0.03 }, key: { c: 0xfff1d0, lv: function (u) { var q = sFace(u); return q === 3 || q === 4 ? 0.9 : 0; }, op: 0.08 }, C: { c: 0xffd27a, lv: 0.1 } },
+      ring: function (g, w, h, t) {
+        var gr = g.createLinearGradient(0, 0, 0, h), i; gr.addColorStop(0, '#0c1230'); gr.addColorStop(1, '#05060f'); sFill(g, w, h, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+        for (i = 0; i < 150; i++) { var hh = suHash(i), x = (suHash(i + 3) * w + t * (3 + 9 * hh) + 12 * Math.sin(t * 0.5 + i)) % w, y = h * (0.08 + 0.84 * suHash(i + 5)) + 5 * Math.sin(t * 0.7 + i * 2), r = 3 + 8 * hh * hh; g.globalAlpha = 0.1 + 0.3 * (0.5 + 0.5 * Math.sin(t * (0.6 + hh) + i)); g.fillStyle = i % 4 ? '#ffd27a' : '#fff1d0'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      },
+      wall: function (g, w, h) { var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#060a22'); gr.addColorStop(1, '#10226a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); },
+      band: function (g, w, h, t) { sFill(g, w, h, '#150f05'); for (var i = 0; i < 60; i++) { g.globalAlpha = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * (0.8 + suHash(i)) + i)), 4); g.fillStyle = '#ffd27a'; g.fillRect(suHash(i + 9) * w, h * 0.3, 5, h * 0.4); } g.globalAlpha = 1; } },
+    { name: 'Drama', world: 'YES / NO', line: 'Two whole stage pictures, a hot one and a cold one. The song keeps flipping between them.', at: 1.5, key: 1.6,
+      stage: function (t) { return sYes(t) ? [1, 0.55, 0.5] : [0.75, 0.88, 1]; }, aud: function (t) { return sYes(t) ? [0.3, 0.12, 0.14] : [0.1, 0.14, 0.22]; },
+      L: { W: { c: function (u, t, i) { return sYes(t) ? (i % 2 ? 0xffb300 : 0xff3fa0) : 0xdff1ff; }, lv: function (u, t) { return sYes(t) || u > 0.5 ? 1 : 0; }, op: 0.06 },
+        X: { c: function (u, t) { return sYes(t) ? 0xffb300 : 0x2f6bff; }, lv: function (u, t, i) { return sYes(t) ? (i % 2 ? 1 : 0.25) : 0.5; } },
+        C: { c: function (u, t) { return sYes(t) ? 0xff3fa0 : 0x2f6bff; }, lv: function (u, t) { return sYes(t) ? 0.55 : 0.15; } },
+        key: { c: function (u, t) { return sYes(t) ? 0xffd9a0 : 0xdff1ff; }, lv: 1, op: 0.06 }, cob: { c: function (u, t) { return sYes(t) ? 0xffd9a0 : 0xdff1ff; }, lv: function (u, t) { return sYes(t) ? 0.6 : u > 0.5 ? 1 : 0; } } },
+      ring: function (g, w, h, t) { var c = sYes(t) ? ['#ff3fa0', '#ffb300'] : ['#dff1ff', '#2f6bff'], q; for (q = 0; q < 6; q++) { g.fillStyle = c[q % 2]; g.fillRect(Math.round(q * w / 6), 0, Math.round(w / 6), h); } },
+      band: function (g, w, h, t) { sFill(g, w, h, sYes(t) ? '#ff3fa0' : '#2f6bff'); } },
+    { name: 'Lies', world: 'HEADLIGHTS', house: 0.3, line: 'A night road: the stage is dark, headlights pass round the pit and one street lamp hangs overhead.', at: 11.4, key: 0.35, stage: [1, 0.85, 0.4], aud: [0.02, 0.02, 0.025],
+      L: { pitcolour: { c: 0xffffff, lv: sFx.pass(0.06, 0.05) }, key: { c: 0xffd35a, lv: function (u, t, i) { return i === 7 ? 0.85 + 0.15 * Math.sin(t * 9) : 0; }, op: 0.16 } },
+      ring: function (g, w, h, t) {              // red tail lights drifting round the ring
+        sFill(g, w, h, '#040203');
+        for (var i = 0; i < 7; i++) { var hh = suHash(i + 2), x = (hh * w + t * 46 * (0.6 + hh)) % w, y = h * (0.3 + 0.1 * i), k; for (k = -1; k < 1; k++) { var x0 = x + k * w, gr = g.createLinearGradient(x0 - 170, 0, x0, 0); gr.addColorStop(0, 'rgba(224,32,42,0)'); gr.addColorStop(1, 'rgba(255,60,60,0.95)'); g.fillStyle = gr; g.fillRect(x0 - 170, y, 170, 3); g.fillRect(x0 - 170, y + 7, 170, 3); } }
+      } },
+    { name: 'Bach k Raheen', world: 'KNIGHT RIDER', line: 'The first time the whole rig fires: every beam at once, a red scanner on every face.', at: 2.6, key: 2.0, stage: [1, 0.35, 0.3], aud: [0.5, 0.11, 0.09],
+      L: { B: { c: 0xffffff, op: 0.12, aim: 'fan' }, M: { c: 0xffffff, op: 0.1 }, F: { c: 0xffffff, op: 0.09 }, X: { c: 0xff1a1a, lv: sFx.scan(3.2, 0.1, 0.1) }, C: { c: 0xff1a1a, lv: 0.6 }, S: { c: 0xffffff, lv: sFx.flash(13) }, W: { c: 0xff1a1a, lv: 1, op: 0.07 }, K: { c: 0xffffff, lv: 1, op: 0.06 }, A: { c: 0xff1a1a, lv: 0.7 } },
+      ring: function (g, w, h, t) {              // the scanner from the car, on every face
+        sFill(g, w, h, '#060000'); var fw = w / 6, p = 0.5 + 0.46 * Math.sin(t * 3.2), q, i;
+        for (q = 0; q < 6; q++) for (i = 0; i < 16; i++) { var f = (i + 0.5) / 16, e = Math.exp(-Math.pow((f - p) / 0.11, 2)); g.fillStyle = 'rgb(' + Math.round(50 + 205 * e) + ',' + Math.round(230 * e * e * e) + ',' + Math.round(200 * e * e * e) + ')'; g.fillRect(q * fw + i * fw / 16 + 2, h * 0.3, fw / 16 - 4, h * 0.4); }
+      },
+      wall: function (g, w, h, t) { sFill(g, w, h, '#060000'); var k = Math.floor(t * 3.2) % 2, i; for (i = 0; i < 8; i++) { g.fillStyle = (i + k) % 2 ? '#ff1a1a' : '#ffffff'; g.fillRect(i * w / 8 + 6, h * 0.12, w / 8 - 12, h * 0.76); } },
+      band: function (g, w, h, t) { sFill(g, w, h, '#1a0000'); var p = 0.5 + 0.46 * Math.sin(t * 3.2), q; g.fillStyle = '#ff2a2a'; for (q = 0; q < 6; q++) g.fillRect((q + p) * w / 6 - 22, 0, 44, h); } },
+    { name: 'Sohniye', world: 'THREE COLOURS', line: 'Each voice owns a colour and a third of the ring. On the last chorus the three run together.', at: 2, key: 1.5, stage: [1, 0.9, 0.8], aud: [0.3, 0.26, 0.22],
+      L: { W: { c: sCol3, lv: 1, op: 0.07 }, C: { c: sCol3, lv: 0.5 }, A: { c: sCol3, lv: 0.7 }, X: { c: 0xffffff, lv: 0.35 }, K: { c: 0xffffff, lv: 0.9, op: 0.05 }, B: { c: 0xffffff, lv: 0.6, op: 0.07, aim: 'up' } },
+      ring: function (g, w, h, t) {
+        var gr = g.createLinearGradient(0, 0, w, 0), k, i; for (k = 0; k < 3; k++) { gr.addColorStop(k / 3, sCss(C3[k])); gr.addColorStop(k / 3 + 0.265, sCss(C3[k])); } gr.addColorStop(1, sCss(C3[0])); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        g.globalCompositeOperation = 'lighter'; for (i = 0; i < 18; i++) { var x = (suHash(i) * w + t * 14 * (suHash(i + 4) - 0.5)) % w, r = 30 + 40 * suHash(i + 2), rg = g.createRadialGradient(x, h * suHash(i + 6), 0, x, h * suHash(i + 6), r); rg.addColorStop(0, 'rgba(255,255,255,0.22)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(x - r, 0, 2 * r, h); } g.globalCompositeOperation = 'source-over';
+      },
+      band: function (g, w, h) { sFill(g, w, h, '#ffc94d'); } },
+    { name: 'Human', world: 'WHITE ROOM', line: 'No darkness at all: the six faces become plain white light boxes and the singer stands in a bright room.', at: 2, key: 2.4, stage: [1, 1, 0.97], aud: [0.4, 0.39, 0.37],
+      L: { cob: { c: 0xf3efe6, lv: 1 }, key: { c: 0xffffff, lv: 1, op: 0.04 } },
+      ring: function (g, w, h, t) { var v = Math.round(255 * (0.86 + 0.14 * Math.sin(t * 0.7))); sFill(g, w, h, 'rgb(' + v + ',' + v + ',' + Math.round(v * 0.97) + ')'); } },
+    { name: 'Heer', world: 'LAST LIGHT', line: 'The whole song is one sunset: gold, rose, violet, then night on the last line.', at: 11, key: function (t) { return 1.7 * (1 - 0.8 * sSun(t)); },
+      stage: function (t) { return sRgb(sRamp(SKY, sSun(t))); }, aud: function (t) { return sRgb(sRamp(SKY, sSun(t)), 0.3 * (1 - 0.7 * sSun(t))); },
+      L: { W: { c: function (u, t) { return sRamp(SKY, sSun(t)); }, lv: function (u, t) { return 1 - 0.55 * sSun(t); }, op: 0.07 }, key: { c: 0xffb347, lv: function (u, t) { return 1 - 0.85 * sSun(t); }, op: 0.06 }, X: { c: 0xfff1d0, lv: function (u, t, i) { var p = sSun(t); return p < 0.7 ? 0 : (p - 0.7) / 0.3 * sFx.sparkle(1.2, 6)(u, t, i); } } },
+      ring: function (g, w, h, t) { var p = sSun(t), gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, sCss(sRamp(SKY, Math.min(1, p + 0.38)))); gr.addColorStop(0.86, sCss(sRamp(SKY, p))); gr.addColorStop(0.87, sCss(sMix(sRamp(SKY, p), 0xffffff, 0.35 * (1 - p)))); gr.addColorStop(0.9, sCss(sMix(sRamp(SKY, Math.min(1, p + 0.5)), 0x000000, 0.6))); gr.addColorStop(1, '#05040a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); },
+      wall: function (g, w, h, t) { var p = sSun(t), gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, sCss(sRamp(SKY, Math.min(1, p + 0.38)))); gr.addColorStop(0.86, sCss(sRamp(SKY, p))); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.save(); g.beginPath(); g.rect(0, 0, w, h * 0.87); g.clip(); g.fillStyle = sCss(sMix(0xfff3a0, 0xff5a3c, p)); g.beginPath(); g.arc(w / 2, h * (0.3 + 0.85 * p), h * 0.3, 0, 6.3); g.fill(); g.restore(); g.fillStyle = '#05040a'; g.fillRect(0, h * 0.87, w, h * 0.13); },
+      band: function (g, w, h, t) { sFill(g, w, h, sCss(sMix(sRamp(SKY, sSun(t)), 0x000000, 0.35))); } },
+    { name: 'Laari Chooti', world: 'LAST TRAIN', house: 0.6, line: 'Everything moves sideways: lit windows stream round the hexagon and the band stands still.', at: 2, key: 1.3, stage: [1, 0.8, 0.5], aud: [0.08, 0.1, 0.1],
+      L: { X: { c: 0x2bb6a8, lv: sFx.chase(6, 1.77, 2, 0.1) }, B: { c: 0x2bb6a8, op: 0.11, aim: 'signal' }, W: { c: 0xffc05a, lv: 0.5, op: 0.04 }, K: { c: 0xffe0b0, lv: 1, op: 0.05 } },
+      ring: function (g, w, h, t) {
+        sFill(g, w, h, '#06070a'); g.fillStyle = '#15171d'; g.fillRect(0, h * 0.12, w, h * 0.76); g.fillStyle = '#2bb6a8'; g.fillRect(0, h * 0.8, w, 2);
+        for (var i = 0; i < 30; i++) { if (i % 5 === 4) continue; var x = (i * 64 + t * 90) % w; g.fillStyle = i % 7 === 2 ? '#8a6a30' : '#ffc05a'; g.fillRect(x, h * 0.26, 42, h * 0.36); if (x + 42 > w) g.fillRect(x - w, h * 0.26, 42, h * 0.36); }
+      },
+      band: function (g, w, h, t) { sFill(g, w, h, '#08090b'); g.fillStyle = '#1f7f76'; for (var i = 0; i < 64; i++) g.fillRect(((i * 16 - t * 48) % w + w) % w, 0, 6, h); } },
+    { name: 'Sab Bhula K', world: 'RAIN', house: 0.6, line: 'A storm that passes: beams straight down as thin white rods, rain you can stand in.', at: 2, key: 0.9, stage: [0.6, 0.72, 1], aud: [0.03, 0.05, 0.09],
+      L: { B: { c: 0xcfe0ff, op: 0.1, aim: 'down' }, W: { c: 0x4d6a9a, lv: 0.9, op: 0.06 }, K: { c: 0xcfe0ff, lv: 0.8, op: 0.05 }, S: { c: 0xffffff, lv: function (u, t) { return !reduce && Math.sin(t * 1.3) > 0.97 ? 1 : 0; } } },
+      ring: function (g, w, h, t) { sRain(g, w, h, t, 620); }, wall: function (g, w, h, t) { sRain(g, w, h, t, 200); } },
+    { name: 'Waqt', world: 'COUNTDOWN', house: 0.5, line: 'The rig becomes a clock: one beam at a time fires round the hexagon like a second hand.', at: 6.3, key: 1.2, stage: [1, 1, 1], aud: [0.05, 0.05, 0.055],
+      L: { B: { c: 0xffffff, op: 0.2, aim: 'out', lv: function (u, t, i, n) { var d = (((Math.floor(t * 4) - i) % n) + n) % n; return d === 0 ? 1 : d === 1 ? 0.35 : d === 2 ? 0.12 : 0; } }, X: { c: 0xffffff, lv: function (u, t, i) { return (i + Math.floor(t * 2)) % 2 ? 1 : 0.06; } }, W: { c: 0xff1a1a, lv: 0.3, op: 0.03 }, K: { c: 0xffffff, lv: 1, op: 0.06 } },
+      ring: function (g, w, h, t) {
+        sFill(g, w, h, '#000000'); var fw = w / 6, n = 10 - Math.floor(t) % 11, q, i, tk = Math.floor(t * 4) % 20; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 ' + Math.round(h * 0.78) + 'px ' + SU_FONT;
+        for (q = 0; q < 6; q++) { g.fillStyle = '#ffffff'; g.fillText((n < 10 ? '0' : '') + n, q * fw + fw / 2, h * 0.54); for (i = 0; i < 20; i++) { g.fillStyle = i === tk ? '#ff1a1a' : '#ffffff'; g.fillRect(q * fw + (i + 0.5) * fw / 20 - 1.5, 0, 3, i % 5 ? h * 0.07 : h * 0.14); g.fillRect(q * fw + (i + 0.5) * fw / 20 - 1.5, h - (i % 5 ? h * 0.07 : h * 0.14), 3, h * 0.14); } }
+      },
+      wall: function (g, w, h, t) { sFill(g, w, h, '#000000'); var n = 10 - Math.floor(t) % 11; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = '900 ' + Math.round(h * 0.8) + 'px ' + SU_FONT; g.fillText((n < 10 ? '0' : '') + n, w / 2, h * 0.54); },
+      band: function (g, w, h) { sFill(g, w, h, '#ff1a1a'); } },
+    { name: 'Jilawatan', world: 'ECLIPSE', house: 0.35, line: 'The band is never lit from the front: silhouettes inside a storm of white and deep red.', at: 0.3, key: 0.12, stage: [1, 0.1, 0.08], aud: [0.12, 0.012, 0.012],
+      L: { M: { c: 0xffffff, op: 0.1 }, F: { c: 0xff2a1a, op: 0.1 }, B: { c: 0xff2a1a, op: 0.09, aim: 'in' }, W: { c: 0x8a0000, lv: 1, op: 0.08 }, X: { c: 0xffffff, lv: sFx.beat(6, 4, 0.05) }, S: { c: 0xffffff, lv: sFx.flash(13) } },
+      ring: function (g, w, h) { sFill(g, w, h, '#000000'); var gr = g.createLinearGradient(0, 0, 0, h * 0.16); gr.addColorStop(0, '#ff2a1a'); gr.addColorStop(0.3, '#a00a06'); gr.addColorStop(1, 'rgba(120,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h * 0.16); } },
+    { name: 'Alfaaz film', world: 'CINEMA', house: 0.3, line: 'The only time the rig does nothing: every light off, and the six faces and the back wall play the film.', at: 4, key: 0.08, stage: [0.6, 0.7, 1], aud: [0.03, 0.035, 0.05],
+      L: {},
+      ring: function (g, w, h, t) { sFill(g, w, h, '#000000'); for (var q = 0; q < 6; q++) sFilm(g, q * w / 6, w / 6, h, t); }, wall: function (g, w, h, t) { sFill(g, w, h, '#000000'); sFilm(g, 0, w, h, t); } },
+    { name: 'Alfaaz', world: 'A SKY FULL OF STARS', house: 0.6, line: 'The sky comes down into the bowl: every beam straight up and still, thin white lines into the night.', at: 2.5, key: 1.0, stage: [0.55, 0.65, 1], aud: [0.05, 0.08, 0.28],
+      L: { W: { c: 0x2a4bd0, lv: 1, op: 0.07 }, A: { c: 0x2a4bd0, lv: 0.6 }, B: { c: 0xffffff, op: 0.09, aim: 'up' }, F: { c: 0xffffff, op: 0.08, aim: 'up' }, X: { c: 0xdfe8ff, lv: sFx.sparkle(1.6, 6) }, K: { c: 0xbcd0ff, lv: 0.9, op: 0.05 } },
+      ring: function (g, w, h, t) { sStars(g, w, h, t, 300); var a = Math.max(0, Math.sin(t * 0.5)), q; g.globalAlpha = 0.85 * a; g.fillStyle = '#dfe8ff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 ' + Math.round(h * 0.42) + 'px ' + SU_FONT; for (q = 0; q < 6; q++) g.fillText('A L F A A Z', (q + 0.5) * w / 6, h * 0.52, w / 6 * 0.8); g.globalAlpha = 1; },
+      wall: function (g, w, h, t) { sStars(g, w, h, t, 140); }, band: function (g, w, h, t) { sFill(g, w, h, '#1a2f88'); for (var i = 0; i < 50; i++) { g.globalAlpha = Math.pow(Math.max(0, Math.sin(t * (0.9 + suHash(i)) + i)), 4); g.fillStyle = '#ffffff'; g.fillRect(suHash(i + 9) * w, h * 0.3, 4, h * 0.4); } g.globalAlpha = 1; } },
+    { name: 'Zain Zohaib', world: 'THE CIRCLE', line: 'The closing piece: slow turning bands of gold, a crown of beams, the whole bowl lit.', at: 1.2, key: 2.1, stage: [1, 0.82, 0.45], aud: [0.6, 0.44, 0.2],
+      L: { K: { c: 0xffcf70, lv: 1, op: 0.06 }, W: { c: 0xc8862a, lv: 1, op: 0.07 }, X: { c: 0xffcf70, lv: sFx.breathe(1.6, 0.35) }, B: { c: 0xfff4d6, op: 0.1, aim: 'crown' }, C: { c: 0xffcf70, lv: sFx.beat(3, 3, 0.25) }, T: { c: 0xffb45e, lv: 1 }, A: { c: 0xffcf70, lv: 0.9 } },
+      ring: function (g, w, h, t) { var pu = 0.8 + 0.2 * Math.pow(Math.max(0, Math.sin(t * 3)), 3), x; for (x = 0; x < w; x += 8) { var v = 0.5 + 0.5 * Math.sin(6.2832 * x / w * 12 - t * 0.8); g.fillStyle = sCss(sMix(0x2a1606, sMix(0xc8862a, 0xfff4d6, v * v), v * pu)); g.fillRect(x, 0, 8, h); } },
+      wall: function (g, w, h, t) { sFill(g, w, h, '#1a0f08'); var gr = g.createRadialGradient(w / 2, h * 0.6, 4, w / 2, h * 0.6, w * 0.5); gr.addColorStop(0, '#fff4d6'); gr.addColorStop(0.3, '#c8862a'); gr.addColorStop(1, 'rgba(60,30,6,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); },
+      band: function (g, w, h) { sFill(g, w, h, '#ffcf70'); } },
+    { name: 'Quick Style', world: 'MUSIC VIDEO', line: 'Light for bodies: side light from the pit, one bold colour per track, changed on the cut. Beams only on the drops.', at: 4.35, key: 1.8,
+      stage: function (t) { return sRgb(sMix(sQc(0, t), 0xffffff, 0.6)); }, aud: function (t) { return sRgb(sQc(0, t), 0.25); },
+      L: { C: { c: sQc, lv: 0.45 }, pitcolour: { c: sQc, lv: 1 }, pitpar: { c: sQc, lv: 1, op: 0.08 }, towerpar: { c: sQc, lv: 1, op: 0.07 }, cob: { c: 0xffffff, lv: 1 }, key: { c: 0xffffff, lv: 0.8, op: 0.04 }, X: { c: 0xffffff, lv: function (u, t, i) { return (i + Math.floor(t * 4)) % 4 === 0 ? 1 : 0.05; } }, B: { c: 0xffffff, op: 0.13, aim: 'fan', lv: sDrop }, M: { c: sQc, op: 0.11, lv: sDrop }, S: { c: 0xffffff, lv: function (u, t) { return sDrop(u, t) * sFx.flash(13)(u, t); } } },
+      ring: function (g, w, h, t) {
+        var c = sQc(0, t), fw = w / 6, k = Math.floor(t * 2) % 3, q; sFill(g, w, h, sCss(c)); g.fillStyle = '#050505';
+        for (q = 0; q < 6; q++) { var cx = (q + 0.5) * fw; if ((q + k) % 3 === 0) { g.beginPath(); g.arc(cx, h / 2, h * 0.4, 0, 6.3); g.fill(); } else if ((q + k) % 3 === 1) g.fillRect(cx - fw * 0.36, h * 0.38, fw * 0.72, h * 0.24); else { g.beginPath(); g.moveTo(cx - h * 0.45, h * 0.88); g.lineTo(cx, h * 0.12); g.lineTo(cx + h * 0.45, h * 0.88); g.fill(); } }
+      },
+      band: function (g, w, h, t) { sFill(g, w, h, '#060606'); var n = Math.floor(t * 2) % 8, i; g.fillStyle = sCss(sQc(0, t)); for (i = 0; i < 48; i++) if (i % 8 <= n) g.fillRect(i * w / 48 + 2, 0, w / 48 - 4, h); } }
+  ];
+  function sRain(g, w, h, t, n) {
+    var gr = g.createLinearGradient(0, 0, 0, h), i; gr.addColorStop(0, '#0a1020'); gr.addColorStop(1, '#1e2e4c'); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(200,218,245,0.55)'; g.lineWidth = 1; g.beginPath(); for (i = 0; i < n; i++) { var x = suHash(i) * w, y = (suHash(i + 7) * h + t * (130 + 90 * suHash(i + 3))) % h; g.moveTo(x, y); g.lineTo(x - 1.5, y + 9 + 6 * suHash(i + 1)); } g.stroke();
+  }
+  function sStars(g, w, h, t, n) {
+    sFill(g, w, h, '#050a24'); for (var i = 0; i < n; i++) { var hh = suHash(i); g.globalAlpha = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(t * (0.8 + 2 * hh) + i), 2); g.fillStyle = i % 5 ? '#ffffff' : '#bcd0ff'; var r = 0.8 + 1.8 * hh * hh; g.fillRect((suHash(i + 2) * w + t * 5) % w, suHash(i + 4) * h, r, r); } g.globalAlpha = 1;
+  }
+  function sFilm(g, x, fw, h, t) {                // a stand-in for the film: a wide frame, the same on every face
+    var pw = Math.min(fw * 0.94, h * 2.39), px = x + (fw - pw) / 2, gr = g.createLinearGradient(0, 0, 0, h), i; gr.addColorStop(0, '#16223f'); gr.addColorStop(0.62, '#b0683c'); gr.addColorStop(0.7, '#e8a860'); gr.addColorStop(0.71, '#141018'); gr.addColorStop(1, '#08070c');
+    g.save(); g.beginPath(); g.rect(px, 0, pw, h); g.clip(); g.fillStyle = gr; g.fillRect(px, 0, pw, h);
+    g.fillStyle = '#141018'; for (i = 0; i < 9; i++) { var bw = pw * (0.05 + 0.06 * suHash(i + 20)), bh = h * (0.1 + 0.26 * suHash(i + 30)); g.fillRect(px + pw * i / 9 + 3 * Math.sin(t * 0.2), h * 0.71 - bh, bw, bh); }
+    g.fillStyle = 'rgba(255,255,255,0.92)'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '700 ' + Math.round(h * 0.13) + 'px ' + SU_FONT; g.fillText('ALFAAZ', px + pw * 0.05, h * 0.92); g.restore();
+  }
+  var suNoPar = /[?&]nopar=1/.test(location.search);      // nopar=1: the same song with every par can switched off, to see what the pars add
+  function suCfg(S, tg) { if (suNoPar && (SU_LET[tg] === 'W' || SU_LET[tg] === 'T' || tg === 'audpar')) return undefined; var c = S.L[tg]; return c === undefined ? S.L[SU_LET[tg]] : c; }
+  function sv(v, u, t, i, n, d) { return typeof v === 'function' ? v(u, t, i, n) : v === undefined ? d : v; }
+  function sv2(v, t) { return typeof v === 'function' ? v(t) : v; }
+  function suSongFrame(g, rec, S, t) {
+    var tt = reduce ? (S.at || 0) : t, i, e, cfg, lv, n = rec.n, wh = 0xffffff;
+    (g.userData.scr || []).forEach(function (m) {
+      var r = m.userData.role, v = r === 'hex' ? suSongRing : r === 'wall' ? suSongWall : r === 'band' ? suSongBand : null; if (!v) return;
+      if (m.map !== v.t) { m.map = v.t; m.needsUpdate = true; } m.color.setRGB(1, 1, 1);
+    });
+    [[suSongRing, S.ring], [suSongWall, S.wall], [suSongBand, S.band]].forEach(function (q, k) {
+      if (k && suTick) return; var v = q[0]; if (q[1]) q[1](v.g, v.w, v.h, tt); else sFill(v.g, v.w, v.h, '#020203'); v.t.needsUpdate = true;
+    });
+    var st = sv2(S.stage, tt); suLight.color.setRGB(st[0], st[1], st[2]); suLight.intensity = night ? sv2(S.key, tt) : 0; suTint = sv2(S.aud, tt) || [0.02, 0.02, 0.025];
+    var hs = S.house === undefined ? 1 : S.house; hemi.intensity = night ? 0.24 * hs : 0.8; sun.intensity = night ? 0.16 * hs : 1.7;      // how much of the bowl is left visible: the dark songs take it right down
+    for (i = 0; i < rec.spots.length; i++) {
+      var s = rec.spots[i]; cfg = suCfg(S, s.tg); lv = cfg ? sv(cfg.lv, s.u, tt, s.i, n[s.tg], 1) : 0;
+      if (!s.own) s.own = s.sh.clone(); if (s.beam.material !== s.own) s.beam.material = s.own;
+      s.beam.visible = night && lv > 0.02;
+      if (lv > 0.02) { suCol.set(sv(cfg.c, s.u, tt, s.i, n[s.tg], wh)); s.own.color.copy(suCol); s.own.opacity = (cfg.op === undefined ? 0.11 : cfg.op) * lv; suColB.set(OFF).lerp(suCol, Math.min(1, lv * 1.4)); } else suColB.set(OFF);
+      rec.lens.setColorAt(i, suColB);
+      var c = Math.cos(s.rad), sn = Math.sin(s.rad), sw = tt * 0.5 + s.ph, am = cfg && cfg.aim;
+      if (typeof am === 'function') am(s, tt, suA);
+      else if (am === 'down') suA.set(0, -1, 0);
+      else if (am === 'up') suA.set(c * 0.02, 1, sn * 0.02);
+      else if (am === 'crown') suA.set(-c * 0.1, 1, -sn * 0.1);
+      else if (am === 'fan') suA.set(c, 0.12 + 0.3 * Math.sin(sw), sn).applyAxisAngle(suUpV, 0.4 * Math.sin(sw * 0.6));
+      else if (am === 'out') suA.set(c, 0.22, sn);
+      else if (am === 'in') suA.set(-c * 0.9, -0.62, -sn * 0.9);
+      else if (am === 'signal') { e = 0.5 + 0.5 * Math.sin(tt * 1.77 - s.u * 37.7); suA.set(c * e, 1 - e * 0.85, sn * e); }
+      else if (s.to) suA.copy(s.to).sub(s.hp);
+      else if (s.kind === 'sky') suA.set(c * 0.3, 1, sn * 0.3);
+      else if (s.kind === 'out') suA.set(c, 0.22, sn);
+      else suA.set(-s.hp.x, suY + 2.0 - s.hp.y, -s.hp.z);      // key light: at the performers
+      suA.normalize(); suQ.setFromUnitVectors(suDownV, suA);
+      suSet(rec.head, i, s.hp, suQ); suSet(rec.lens, i, suP.copy(s.hp).addScaledVector(suA, 0.21), suQ); s.beam.quaternion.copy(suQ);
+    }
+    rec.head.instanceMatrix.needsUpdate = true; rec.lens.instanceMatrix.needsUpdate = true;
+    function lamp(list, im, dark, opD) {
+      for (var k = 0; k < list.length; k++) {
+        var q = list[k], cf = suCfg(S, q.tg), l2 = cf ? sv(cf.lv, q.u, tt, q.i, n[q.tg], 1) : 0;
+        if (l2 > 0.02) suCol.set(sv(cf.c, q.u, tt, q.i, n[q.tg], wh));
+        if (q.beam) { if (!q.own) q.own = q.sh.clone(); if (q.beam.material !== q.own) q.beam.material = q.own; q.beam.visible = night && l2 > 0.02 && cf.op !== 0; if (q.beam.visible) { q.own.color.copy(suCol); q.own.opacity = (cf.op === undefined ? opD : cf.op) * l2; } }
+        if (q.gl) { q.gl.visible = night && l2 > 0.03; if (q.gl.visible) { q.gl.material.color.copy(suCol); q.gl.material.opacity = Math.min(1, l2) * 0.8; } }
+        if (l2 > 0.02) suColB.set(dark).lerp(suCol, Math.min(1, l2 * 1.3)); else suColB.set(dark);
+        im.setColorAt(k, suColB);
+      }
+      if (list.length) im.instanceColor.needsUpdate = true;
+    }
+    lamp(rec.wash, rec.wl, OFF, 0.07); lamp(rec.strobe, rec.sf, 0x202228, 0); lamp(rec.blind, rec.bf, 0x2a2218, 0); lamp(rec.bar, rec.bars, 0x0b0b0d, 0);
+    if (rec.spots.length) rec.lens.instanceColor.needsUpdate = true;
+  }
+  function suSongEnd() {      // back to the general scenes: every beam returns to the shared scene colours and every lens to plain
+    suGroups.forEach(function (g) {
+      var rec = g && g.userData.rec; if (!rec || !rec.kit) return;
+      [[rec.spots, rec.lens], [rec.wash, rec.wl], [rec.strobe, rec.sf], [rec.blind, rec.bf]].forEach(function (q) {
+        q[0].forEach(function (e, k) { if (e.beam) e.beam.material = e.sh; if (e.gl) e.gl.visible = false; q[1].setColorAt(k, suWhite); });
+        if (q[0].length) q[1].instanceColor.needsUpdate = true;
+      });
+    });
+    hemi.intensity = night ? 0.24 : 0.8; sun.intensity = night ? 0.16 : 1.7;
+    suSong = -1; suSongUi();
+  }
+  function suSongUi() {
+    Array.prototype.forEach.call(document.querySelectorAll('#su-songs button'), function (bn) { bn.setAttribute('aria-pressed', +bn.getAttribute('data-song') === suSong ? 'true' : 'false'); });
+    var nt = document.getElementById('su-song-note'); if (nt) { nt.hidden = suSong < 0; if (suSong >= 0) nt.textContent = SONGS[suSong].world + '. ' + SONGS[suSong].line; }
+    if (suReady) suUi();
+  }
+  function suSongApply(i) {
+    if (!SONGS[i]) return;
+    if (suSong < 0) suSongPrev = suLook;
+    suSong = i;
+    if (!(SETUPS[suCur] && SETUPS[suCur].star !== undefined)) suSetup(suStar());      // the songs are written for the Star rig and the vendor's kit
+    suApplyLook(11, true); [mSpot, mWash, mStrobe, mBlind, mBar].forEach(function (m) { m.color.set(0xffffff); });
+    if (!forceNight) document.getElementById('su-night').click();
+    suSongUi();
+  }
+  (function () {
+    var box = document.getElementById('su-songs'); if (!box) return;
+    SONGS.forEach(function (S, i) { var bn = document.createElement('button'); bn.type = 'button'; bn.setAttribute('data-song', i); bn.setAttribute('aria-pressed', 'false'); bn.textContent = S.name; bn.title = S.world; bn.addEventListener('click', function () { if (suSong === i) suApplyLook(suSongPrev); else suSongApply(i); }); box.appendChild(bn); });
+  })();
+  window.__suUse = function () { var o = {}; Object.keys(SU_LET).forEach(function (tg) { o[tg] = SONGS.filter(function (S) { return !!suCfg(S, tg); }).length; }); return o; };      // in how many of the songs each group of lights is used
+  window.__suSong = function (i) { suSongApply(i); return SONGS.map(function (S) { return S.name; }); };
+  window.__suScr = function () { var g = suGroups[suCur]; return g ? { roles: (g.userData.scr || []).map(function (m) { return m.userData.role || (m.userData.floor ? 'floor' : '?'); }), n: g.userData.rec.n, kit: g.userData.rec.kit, song: suSong } : null; };
+
   function suSetup(i) {
     suCur = i; suGet(i);
+    if (suSong >= 0 && !(SETUPS[i] && SETUPS[i].star !== undefined)) suApplyLook(suSongPrev);      // songs play only on the Star rig
     suGroups.forEach(function (g, k) { if (g) g.visible = k === i; });
     suImm.visible = suImmOn && i >= 0; suImmWalls.visible = !(SETUPS[i] && SETUPS[i].ownWall); suImmFloorS.visible = !!(SETUPS[i] && SETUPS[i].smallFloor); suImmFloor.visible = !suImmFloorS.visible && !(SETUPS[i] && SETUPS[i].noFloor);
     var s = SETUPS[i], card = document.getElementById('su-card');
@@ -2428,6 +2681,7 @@ body {
     rec.head.instanceMatrix.needsUpdate = true; rec.lens.instanceMatrix.needsUpdate = true;
   }
   function suFrame(t, dt) {
+    if (suAt !== null) t = suAt;
     var i, L = LOOKS[suLook], tt = reduce ? 0 : t;
     suTick = (suTick + 1) % 2;
     [L.vis, L.vis2, L.bay].forEach(function (nm, k) { var v = nm && SU_VIS[nm]; if (v && !(k && nm === L.vis) && !(k === 2 && nm === L.vis2)) { v.draw(v.g, v.w, v.h, tt); v.t.needsUpdate = true; } });      // redraw only the visuals this scene is playing
@@ -2440,7 +2694,8 @@ body {
     }
     var g = suGroups[suCur], rec = g && g.userData.rec; if (!rec) return;
     if (suImm.visible) suAim(suImm.userData.rec, L, tt);
-    if (rec.bars && rec.bars.count) {              // light runs up the battens from the floor to the top of the rig
+    var song = suSong >= 0 && rec.kit ? SONGS[suSong] : null;
+    if (!song && rec.bars && rec.bars.count) {              // light runs up the battens from the floor to the top of the rig
       for (i = 0; i < rec.bars.count; i++) {
         var e = !L.chase || reduce ? 1 : L.sweep ? 0.22 + 0.78 * Math.pow(Math.max(0, Math.sin(t * L.chase - rec.barY[i] * 0.45)), 14) : 0.1 + 0.9 * Math.pow(Math.max(0, Math.sin(t * L.chase - rec.barY[i] * 0.75)), 3);
         if (L.rainbow) suCol.setHSL((rec.barA[i] + tt * 0.05) % 1, 1, 0.12 + 0.42 * e); else suCol.setRGB(e, e, e);
@@ -2466,7 +2721,7 @@ body {
         pa.needsUpdate = true;
       }
     }
-    suAim(rec, L, tt);
+    if (song) suSongFrame(g, rec, song, t); else suAim(rec, L, tt);
   }
   // ----- the control bar (9 Dec 2026): four tabs, Design, Lights, Scene and View. A tab opens one panel and shows what is chosen in it; Hide clears every control off the picture -----
   var suLy = { h: true, p: true, m: true }, SU_STAR = {};
@@ -2479,7 +2734,7 @@ body {
     pb = document.querySelector('.setups button[data-setup][aria-pressed="true"]'); pv = document.querySelector('.views button[data-view][aria-pressed="true"]');
     el('su-t-design').textContent = pb ? pb.textContent : 'Empty';
     el('su-t-lights').textContent = star ? (nm.length === 3 ? 'Full rig' : nm.length ? nm.join(' + ') : 'Off') : s ? 'Own lights' : 'None';
-    el('su-t-scene').textContent = forceNight ? LOOKS[suLook].name : 'Daylight';
+    el('su-t-scene').textContent = forceNight ? (suSong >= 0 ? SONGS[suSong].name : LOOKS[suLook].name) : 'Daylight';
     el('su-t-view').textContent = pv ? pv.textContent : 'Free';
     el('su-ly').hidden = !star; el('su-ly-note').hidden = star;
     Array.prototype.forEach.call(document.querySelectorAll('[data-ly]'), function (bn) { bn.setAttribute('aria-pressed', suLy[bn.getAttribute('data-ly')] ? 'true' : 'false'); });
@@ -2776,6 +3031,7 @@ body {
     if (fl.indexOf('n') >= 0 && suImmOn) document.getElementById('su-imm').click();
     if (fl.indexOf('d') >= 0 && forceNight) document.getElementById('su-night').click();
     suSetup(+q[0]); if (VIEWS[q[1]]) goTo(q[1], true);
+    var sq = /[?&]song=(\d+)/.exec(location.search); if (sq && SONGS[+sq[1]]) { suSongApply(+sq[1]); if (suAt === null) suAt = SONGS[+sq[1]].at || 0; }      // song=n: one of the song scenes, frozen at its own moment unless at=seconds is given
     var cq = /[?&]cam=([^&]+)/.exec(location.search); if (cq) { var cv = cq[1].split(',').map(Number); VIEWS.custom = { mode: 'look', pos: new V3(cv[0], cv[1], cv[2]), yaw: rad(cv[3]), pitch: rad(cv[4] || 0), fov: cv[5] || 40 }; goTo('custom', true); }      // cam=x,y,z,yaw,pitch,fov: a camera anywhere, for matching site photos
     if (cm) { var cap = document.createElement('div'); cap.className = 'su-cap'; cap.textContent = decodeURIComponent(cm[1].replace(/\+/g, ' ')); stage.appendChild(cap); }
     var rig = suGroups[+q[0]], grid = null, only = fl.indexOf('t') >= 0, bare = fl.indexOf('x') >= 0;
