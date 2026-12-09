@@ -280,6 +280,9 @@ body {
 #su-pl-warn[hidden] { display: none; }
 @media (max-width: 640px) { #su-play { top: 62px; } }
 @media (min-width: 641px) { #su-play { left: auto; right: 10px; transform: none; width: min(460px, 45%); } }
+
+.su-pl-cue { font-size: 12.5px; gap: 8px; justify-content: flex-start; border-top: 1px solid var(--line, rgba(0,0,0,0.12)); padding-top: 5px; margin-top: 5px; }
+.su-pl-cue span { color: var(--ink-soft); }
 </style>
 
 <div id="stage">
@@ -2549,7 +2552,9 @@ body {
   function sv(v, u, t, i, n, d) { return typeof v === 'function' ? v(u, t, i, n) : v === undefined ? d : v; }
   function sv2(v, t) { return typeof v === 'function' ? v(t) : v; }
   function suSongFrame(g, rec, S, t) {
-    var tt = reduce ? (S.at || 0) : t, i, e, cfg, lv, n = rec.n, wh = 0xffffff, PL = suPlay && suPlay.on && suPlay.tr ? (suPlay.now = suPlayNow()) : null;
+    var tt = reduce ? (S.at || 0) : t, i, e, cfg, lv, n = rec.n, wh = 0xffffff, PL = suPlay && suPlay.on && suPlay.tr ? (suPlay.now = suPlayNow()) : null, SH = PL && suPlay.show ? suShowNow(PL, tt) : null;
+    if (SH) S = SH.S;
+    var rch = SH ? Math.max(0, Math.min(1, (S.house - 0.05) * 2)) : 1; suLight.distance = 13 + 21 * rch;      // in a designed show the light on the band stays on the stage; it only reaches the seats when the look opens up
     (g.userData.scr || []).forEach(function (m) {
       var r = m.userData.role, v = r === 'hex' ? suSongRing : r === 'wall' ? suSongWall : r === 'band' ? suSongBand : null; if (!v || (suMedia[r] && suMedia[r].ok)) return;
       if (m.map !== v.t) { m.map = v.t; m.needsUpdate = true; } m.color.setRGB(1, 1, 1);
@@ -2557,11 +2562,11 @@ body {
     [[suSongRing, S.ring], [suSongWall, S.wall], [suSongBand, S.band]].forEach(function (q, k) {
       if (k && suTick) return; var v = q[0]; if (q[1]) q[1](v.g, v.w, v.h, tt); else sFill(v.g, v.w, v.h, '#020203'); v.t.needsUpdate = true;
     });
-    var st = sv2(S.stage, tt); suLight.color.setRGB(st[0], st[1], st[2]); suLight.intensity = night ? sv2(S.key, tt) * (PL ? 0.4 + 0.6 * PL.e : 1) : 0; suTint = sv2(S.aud, tt) || [0.02, 0.02, 0.025];
-    var hs = S.house === undefined ? 1 : S.house; if (PL) hs *= (0.1 + 1.2 * PL.e) * (PL.steady ? 0.6 + 0.4 * PL.pulse : 1) + (PL.big ? 0.8 * PL.one : 0);      // a recording is playing: the light spilling into the bowl rises and falls with the rig
+    var st = sv2(S.stage, tt); suLight.color.setRGB(st[0], st[1], st[2]); suLight.intensity = night ? sv2(S.key, tt) * (PL && !SH ? 0.4 + 0.6 * PL.e : 1) * (1 + 1.2 * (1 - rch)) : 0; suTint = sv2(S.aud, tt) || [0.02, 0.02, 0.025];
+    var hs = S.house === undefined ? 1 : S.house; if (PL && !SH) hs *= (0.1 + 1.2 * PL.e) * (PL.steady ? 0.6 + 0.4 * PL.pulse : 1) + (PL.big ? 0.8 * PL.one : 0);      // a recording is playing: the light spilling into the bowl rises and falls with the rig
     hemi.intensity = night ? 0.24 * hs : 0.8; sun.intensity = night ? 0.16 * hs : 1.7;      // how much of the bowl is left visible: the dark songs take it right down
     for (i = 0; i < rec.spots.length; i++) {
-      var s = rec.spots[i]; cfg = suCfg(S, s.tg); lv = cfg ? sv(cfg.lv, s.u, tt, s.i, n[s.tg], 1) : 0; if (PL && cfg) lv = suPlayLv(s.tg, lv, PL);
+      var s = rec.spots[i]; cfg = SH ? suShowCfg(SH, s.tg, s, tt, n[s.tg]) : suCfg(S, s.tg); lv = cfg ? sv(cfg.lv, s.u, tt, s.i, n[s.tg], 1) : 0; if (PL && cfg && !SH) lv = suPlayLv(s.tg, lv, PL);
       if (!s.own) s.own = s.sh.clone(); if (s.beam.material !== s.own) s.beam.material = s.own;
       s.beam.visible = night && lv > 0.02;
       if (lv > 0.02) { suCol.set(sv(cfg.c, s.u, tt, s.i, n[s.tg], wh)); s.own.color.copy(suCol); s.own.opacity = (cfg.op === undefined ? 0.11 : cfg.op) * lv; suColB.set(OFF).lerp(suCol, Math.min(1, lv * 1.4)); } else suColB.set(OFF);
@@ -2586,7 +2591,7 @@ body {
     rec.head.instanceMatrix.needsUpdate = true; rec.lens.instanceMatrix.needsUpdate = true;
     function lamp(list, im, dark, opD) {
       for (var k = 0; k < list.length; k++) {
-        var q = list[k], cf = suCfg(S, q.tg), l2 = cf ? sv(cf.lv, q.u, tt, q.i, n[q.tg], 1) : 0; if (PL && cf) l2 = suPlayLv(q.tg, l2, PL);
+        var q = list[k], cf = SH ? suShowCfg(SH, q.tg, q, tt, n[q.tg]) : suCfg(S, q.tg), l2 = cf ? sv(cf.lv, q.u, tt, q.i, n[q.tg], 1) : 0; if (PL && cf && !SH) l2 = suPlayLv(q.tg, l2, PL);
         if (l2 > 0.02) suCol.set(sv(cf.c, q.u, tt, q.i, n[q.tg], wh));
         if (q.beam) { if (!q.own) q.own = q.sh.clone(); if (q.beam.material !== q.own) q.beam.material = q.own; q.beam.visible = night && l2 > 0.02 && cf.op !== 0; if (q.beam.visible) { q.own.color.copy(suCol); q.own.opacity = (cf.op === undefined ? opD : cf.op) * l2; } }
         if (q.gl) { q.gl.visible = night && l2 > 0.03; if (q.gl.visible) { q.gl.material.color.copy(suCol); q.gl.material.opacity = Math.min(1, l2) * 0.8; } }
@@ -3231,15 +3236,15 @@ body {
   // ----- play a song with its recording (9 Dec 2026): the recording plays on this device and the rig follows it. The beats are the ones a
   // causal predictor called about 0.3 s ahead (drafts/tools/export_track.py); the parts, bar lines and loudness come from the song map -----
   var SU_TRACKS = { Aadat: {"name":"Aadat","dur":553.3,"bpm":98.4,"beats":[[0.28,0],[1.18,0],[1.89,4],[2.53,1],[3.15,2],[3.76,3],[4.37,4],[4.97,1],[5.58,2],[6.15,3],[6.78,4],[7.39,0],[7.98,0],[8.56,0],[9.1,0],[9.63,1],[10.16,2],[10.68,3],[11.2,0],[11.74,0],[12.17,1],[12.66,0],[13.2,0],[13.7,0],[14.3,0],[14.9,0],[15.49,0],[15.96,3],[16.55,4],[17.15,1],[17.76,2],[18.36,0],[18.97,0],[19.5,0],[20.21,0],[20.97,0],[21.6,0],[22.21,0],[22.84,0],[23.39,0],[23.96,3],[24.5,4],[25.07,1],[25.6,2],[26.14,0],[26.58,0],[27.11,4],[27.61,1],[28.19,2],[28.78,3],[29.49,4],[30.07,1],[30.64,0],[31.15,3],[31.68,4],[32.17,1],[32.68,0],[33.21,0],[33.72,0],[34.24,4],[34.64,1],[35.15,2],[35.7,3],[36.2,4],[36.75,1],[37.35,0],[37.92,0],[38.49,0],[39.04,4],[39.63,1],[40.23,2],[40.82,0],[41.39,0],[41.99,0],[42.45,1],[43.06,2],[43.71,3],[44.33,4],[44.98,1],[45.61,2],[46.25,3],[46.92,4],[47.56,1],[48.21,2],[48.84,3],[49.49,4],[50.14,1],[50.78,2],[51.42,3],[52.08,4],[52.72,1],[53.34,2],[53.96,3],[54.59,4],[55.2,1],[55.86,2],[56.52,3],[57.16,4],[57.78,1],[58.42,2],[59.05,3],[59.68,4],[60.3,1],[60.94,2],[61.57,3],[62.2,4],[62.82,1],[63.44,2],[64.06,3],[64.69,4],[65.36,1],[66.0,2],[66.62,3],[67.26,4],[67.93,1],[68.57,2],[69.19,3],[69.81,4],[70.47,1],[71.12,2],[71.76,3],[72.34,4],[72.99,1],[73.63,2],[74.26,3],[74.88,4],[75.52,1],[76.2,2],[76.84,3],[77.43,4],[78.04,1],[78.69,2],[79.34,3],[79.96,4],[80.57,1],[81.2,2],[81.84,3],[82.49,4],[83.1,1],[83.74,2],[84.35,3],[84.98,4],[85.61,1],[86.24,2],[86.86,3],[87.46,4],[88.08,1],[88.71,0],[89.34,0],[89.98,0],[90.64,0],[91.27,0],[91.89,0],[92.52,0],[93.15,0],[93.77,2],[94.39,3],[95.01,4],[95.64,1],[96.26,2],[96.89,3],[97.51,4],[98.15,1],[98.79,0],[99.42,0],[100.05,0],[100.69,0],[101.32,0],[101.95,0],[102.38,4],[102.96,1],[103.55,0],[104.15,0],[104.71,0],[105.34,0],[105.88,1],[106.41,2],[106.91,3],[107.52,4],[108.1,1],[108.71,2],[109.27,3],[109.86,4],[110.48,1],[111.11,2],[111.73,3],[112.34,4],[112.96,1],[113.58,2],[114.26,3],[114.9,4],[115.55,1],[116.18,2],[116.78,3],[117.39,4],[117.97,1],[118.54,0],[119.1,0],[119.57,0],[120.09,4],[120.6,1],[121.11,0],[121.75,3],[122.27,0],[122.79,0],[123.28,0],[123.81,0],[124.34,3],[124.86,4],[125.4,1],[125.92,2],[126.43,0],[126.96,0],[127.62,0],[128.2,0],[128.76,0],[129.36,0],[129.95,0],[130.34,1],[130.93,2],[131.54,3],[132.17,4],[132.78,1],[133.4,2],[134.02,3],[134.63,4],[135.25,1],[135.87,2],[136.47,3],[137.09,4],[137.68,1],[138.3,2],[138.92,3],[139.54,4],[140.15,1],[140.76,2],[141.37,3],[141.99,4],[142.58,1],[143.18,2],[143.81,3],[144.43,4],[145.02,1],[145.62,2],[146.22,3],[146.84,4],[147.43,1],[148.03,2],[148.66,3],[149.28,4],[149.86,1],[150.47,2],[151.09,3],[151.72,4],[152.34,1],[152.94,2],[153.54,3],[154.17,4],[154.76,1],[155.36,2],[155.97,3],[156.58,4],[157.19,1],[157.81,2],[158.44,3],[159.07,4],[159.65,1],[160.26,2],[160.88,3],[161.5,4],[162.1,1],[162.71,2],[163.32,3],[163.93,4],[164.53,1],[165.14,2],[165.75,3],[166.37,4],[166.98,1],[167.6,2],[168.22,3],[168.83,4],[169.43,1],[170.04,2],[170.68,3],[171.3,4],[171.91,1],[172.55,2],[173.17,3],[173.79,4],[174.39,1],[175.02,2],[175.65,3],[176.27,4],[176.88,1],[177.5,2],[178.13,3],[178.76,4],[179.34,1],[179.95,2],[180.57,3],[181.19,4],[181.79,1],[182.41,2],[183.02,3],[183.65,4],[184.24,1],[184.84,2],[185.46,3],[186.07,4],[186.67,1],[187.29,2],[187.91,3],[188.52,4],[189.14,1],[189.74,2],[190.35,3],[190.96,4],[191.55,1],[192.15,2],[192.76,3],[193.36,4],[193.96,1],[194.56,2],[195.18,3],[195.78,4],[196.4,1],[197.01,2],[197.63,3],[198.26,4],[198.86,1],[199.47,2],[200.09,3],[200.72,4],[201.29,1],[201.91,2],[202.52,3],[203.14,4],[203.74,1],[204.37,2],[204.98,3],[205.57,4],[206.16,1],[206.76,2],[207.38,3],[207.97,4],[208.6,1],[209.21,2],[209.8,3],[210.39,4],[210.98,1],[211.59,2],[212.21,3],[212.8,4],[213.39,1],[213.97,2],[214.59,3],[215.17,4],[215.77,1],[216.37,2],[216.98,3],[217.6,4],[218.18,1],[218.78,2],[219.38,3],[220.0,4],[220.63,1],[221.23,2],[221.84,3],[222.44,4],[223.05,1],[223.63,2],[224.21,3],[224.81,4],[225.4,1],[226.0,2],[226.58,3],[227.21,4],[227.79,1],[228.4,2],[229.03,3],[229.64,4],[230.23,1],[230.83,2],[231.47,3],[232.08,4],[232.67,1],[233.27,2],[233.88,3],[234.49,4],[235.11,1],[235.7,2],[236.33,3],[236.96,4],[237.55,1],[238.17,2],[238.78,3],[239.38,4],[239.98,1],[240.57,2],[241.2,3],[241.82,4],[242.42,1],[243.01,2],[243.61,3],[244.24,4],[244.85,1],[245.46,2],[246.09,3],[246.72,4],[247.33,1],[247.95,2],[248.55,3],[249.17,4],[249.76,1],[250.37,2],[250.97,3],[251.58,4],[252.2,1],[252.82,2],[253.45,3],[254.06,4],[254.65,1],[255.26,2],[255.9,3],[256.54,4],[257.14,1],[257.74,2],[258.34,3],[258.95,4],[259.55,1],[260.14,2],[260.75,3],[261.36,4],[261.95,1],[262.57,2],[263.17,3],[263.76,4],[264.34,1],[264.94,2],[265.56,3],[266.18,4],[266.77,1],[267.38,2],[268.0,3],[268.6,4],[269.21,1],[269.82,2],[270.44,3],[271.06,4],[271.66,1],[272.28,2],[272.88,3],[273.49,4],[274.11,1],[274.73,2],[275.34,3],[275.93,4],[276.54,1],[277.14,2],[277.76,3],[278.38,4],[278.98,1],[279.6,2],[280.23,3],[280.84,4],[281.42,1],[282.02,2],[282.62,3],[283.23,4],[283.83,1],[284.44,2],[285.05,3],[285.66,4],[286.31,1],[286.97,2],[287.58,3],[288.2,4],[288.83,1],[289.42,2],[290.01,3],[290.6,4],[291.18,0],[291.78,0],[292.41,0],[292.89,0],[293.43,0],[294.0,1],[294.54,2],[295.04,3],[295.55,0],[296.07,0],[296.6,0],[296.98,2],[297.51,0],[297.97,0],[298.52,0],[299.05,1],[299.5,2],[299.94,0],[300.41,0],[300.91,4],[301.38,1],[301.97,2],[302.42,0],[302.9,0],[303.41,4],[303.93,1],[304.47,0],[304.97,0],[305.47,0],[305.96,4],[306.46,1],[306.97,0],[307.46,0],[307.94,0],[308.42,4],[308.9,1],[309.49,0],[310.02,0],[310.53,0],[311.03,4],[311.53,1],[312.04,2],[312.53,0],[313.01,0],[313.49,4],[313.97,1],[314.45,0],[315.05,0],[315.55,0],[316.09,4],[316.66,1],[317.24,2],[317.85,3],[318.48,4],[319.06,1],[319.63,2],[320.24,0],[320.88,4],[321.52,1],[322.26,2],[322.92,3],[323.59,4],[324.17,1],[324.74,2],[325.3,3],[325.82,0],[326.38,0],[326.91,0],[327.47,2],[327.99,3],[328.46,0],[329.03,0],[329.56,0],[330.16,0],[330.8,0],[331.38,0],[332.0,0],[332.42,2],[333.02,3],[333.62,4],[334.28,1],[334.95,2],[335.57,3],[336.18,4],[336.81,1],[337.44,2],[338.1,3],[338.75,4],[339.38,1],[340.0,2],[340.63,3],[341.24,4],[341.83,1],[342.46,2],[343.02,0],[343.56,0],[344.04,0],[344.59,1],[345.08,2],[345.58,0],[346.18,0],[346.77,0],[347.38,0],[348.01,0],[348.69,0],[349.34,0],[349.97,0],[350.58,0],[351.16,0],[351.71,0],[352.31,0],[352.89,2],[353.45,3],[354.0,4],[354.59,1],[355.19,2],[355.84,3],[356.47,4],[357.09,1],[357.71,2],[358.32,3],[358.94,4],[359.53,1],[360.14,2],[360.75,3],[361.37,4],[361.97,1],[362.58,2],[363.18,3],[363.79,4],[364.39,1],[364.99,2],[365.62,3],[366.23,4],[366.83,1],[367.43,2],[368.05,3],[368.66,4],[369.26,1],[369.87,2],[370.48,3],[371.09,4],[371.7,1],[372.33,2],[372.94,3],[373.54,4],[374.12,1],[374.76,2],[375.39,3],[376.01,4],[376.6,1],[377.2,2],[377.81,3],[378.42,4],[379.07,1],[379.67,2],[380.25,3],[380.85,4],[381.44,1],[382.06,2],[382.65,3],[383.26,4],[383.87,1],[384.48,2],[385.12,3],[385.74,4],[386.34,1],[386.97,2],[387.6,3],[388.22,4],[388.85,1],[389.48,2],[390.08,3],[390.69,4],[391.29,1],[391.91,2],[392.52,3],[393.13,4],[393.73,1],[394.36,2],[395.0,3],[395.62,4],[396.24,1],[396.86,2],[397.49,3],[398.11,4],[398.72,1],[399.34,2],[399.94,3],[400.56,4],[401.16,1],[401.78,2],[402.37,3],[402.97,4],[403.6,1],[404.2,2],[404.84,3],[405.46,4],[406.07,1],[406.67,2],[407.31,3],[407.93,4],[408.54,1],[409.16,2],[409.77,3],[410.4,4],[410.99,1],[411.6,2],[412.19,3],[412.8,4],[413.4,1],[413.99,2],[414.61,3],[415.22,4],[415.8,1],[416.43,2],[417.03,3],[417.65,4],[418.24,1],[418.86,2],[419.48,3],[420.07,4],[420.7,1],[421.3,2],[421.91,3],[422.52,4],[423.24,1],[423.84,2],[424.46,3],[425.02,4],[425.55,0],[426.03,0],[426.61,0],[427.24,0],[427.84,0],[428.45,0],[428.84,2],[429.43,3],[430.05,4],[430.66,1],[431.29,2],[431.92,3],[432.53,4],[433.15,1],[433.78,2],[434.4,3],[435.02,4],[435.64,1],[436.27,2],[436.91,3],[437.54,4],[438.16,1],[438.78,2],[439.4,3],[440.03,4],[440.67,0],[441.26,0],[441.88,0],[442.52,0],[443.11,0],[443.53,2],[444.11,3],[444.72,4],[445.34,0],[445.98,0],[446.58,0],[447.22,0],[447.8,0],[448.42,0],[448.81,3],[449.33,4],[449.87,0],[450.44,0],[451.04,0],[451.6,0],[452.14,0],[452.68,0],[453.22,2],[453.72,3],[454.28,4],[454.9,1],[455.54,2],[456.14,3],[456.74,4],[457.36,1],[457.95,2],[458.55,3],[459.17,4],[459.8,1],[460.38,2],[460.98,3],[461.59,4],[462.2,1],[462.79,2],[463.4,3],[464.01,4],[464.61,1],[465.2,2],[465.8,3],[466.39,4],[467.01,1],[467.59,2],[468.17,3],[468.8,4],[469.42,1],[470.01,2],[470.62,3],[471.24,4],[471.83,1],[472.42,2],[473.02,3],[473.63,4],[474.25,1],[474.83,2],[475.43,3],[476.04,4],[476.64,1],[477.24,2],[477.85,3],[478.48,4],[479.08,1],[479.7,2],[480.3,3],[480.92,4],[481.54,1],[482.17,2],[482.78,3],[483.41,4],[484.03,1],[484.66,2],[485.23,3],[485.85,4],[486.46,1],[487.09,2],[487.71,3],[488.32,4],[488.93,1],[489.54,2],[490.16,3],[490.77,4],[491.38,1],[491.97,2],[492.57,3],[493.18,4],[493.8,1],[494.41,2],[495.03,3],[495.64,4],[496.28,1],[496.89,2],[497.51,3],[498.09,4],[498.7,1],[499.29,2],[499.89,3],[500.5,4],[501.1,1],[501.71,2],[502.33,3],[502.93,4],[503.56,1],[504.18,2],[504.8,3],[505.41,4],[506.02,1],[506.63,2],[507.24,3],[507.86,4],[508.48,1],[509.08,2],[509.7,3],[510.32,4],[510.94,1],[511.56,2],[512.18,3],[512.81,4],[513.43,1],[514.06,2],[514.67,3],[515.29,4],[515.9,1],[516.53,2],[517.15,3],[517.79,4],[518.41,1],[519.02,2],[519.64,3],[520.26,4],[520.87,1],[521.51,2],[522.11,3],[522.73,4],[523.36,1],[523.97,2],[524.57,3],[525.19,4],[525.79,1],[526.4,2],[527.0,3],[527.63,4],[528.25,1],[528.85,2],[529.46,3],[530.07,4],[530.7,1],[531.28,2],[531.89,3],[532.49,4],[533.11,1],[533.72,2],[534.41,0],[535.05,0],[535.67,0],[536.34,0],[536.96,0],[537.6,0],[538.2,0],[538.73,2],[539.3,3],[539.93,4],[540.39,1],[540.91,0],[541.41,0],[541.95,3],[542.48,4],[543.0,1],[543.55,0],[544.13,0],[544.71,0],[545.29,4],[545.87,1],[546.49,2],[547.11,3],[547.72,4],[548.36,1],[548.98,2],[549.55,0],[550.09,0],[550.7,0],[551.43,0],[552.07,0],[552.68,0],[553.25,0]],"bars":[0.01,2.58,4.93,7.1,9.51,12.16,14.72,17.23,19.81,22.51,25.04,27.64,29.95,32.24,34.61,36.8,39.66,42.44,44.98,47.58,50.14,52.7,55.23,57.79,60.32,62.85,65.42,67.95,70.5,73.0,75.57,78.06,80.57,83.11,85.61,87.98,90.3,92.96,95.63,98.01,100.4,103.07,105.75,108.13,110.51,113.07,115.57,118.11,120.64,123.02,125.41,127.85,130.33,132.79,135.26,137.7,140.14,142.58,145.01,147.43,149.86,152.31,154.75,157.21,159.65,162.08,164.53,166.99,169.44,171.93,174.4,176.88,179.33,181.79,184.22,186.7,189.13,191.54,193.96,196.4,198.86,201.3,203.76,206.16,208.6,211.0,213.38,215.78,218.18,220.61,223.03,225.4,227.81,230.23,232.67,235.1,237.56,239.99,242.4,244.86,247.33,249.75,252.21,254.66,257.12,259.53,261.96,264.34,266.79,269.23,271.67,274.12,276.53,279.0,281.41,283.85,286.36,288.84,291.35,293.89,296.42,298.95,301.48,303.97,306.49,309.03,311.54,314.1,316.64,319.15,321.64,324.18,326.72,329.27,331.76,334.31,336.84,339.37,341.91,344.49,347.07,349.61,352.12,354.6,357.09,359.52,361.98,364.38,366.83,369.27,371.72,374.15,376.59,379.04,381.45,383.88,386.36,388.87,391.29,393.75,396.25,398.71,401.16,403.59,406.11,408.54,410.98,413.38,415.8,418.26,420.7,423.23,425.72,428.18,430.68,433.17,435.65,438.15,440.49,442.88,445.19,447.58,450.07,452.5,454.96,457.35,459.79,462.19,464.59,466.99,469.41,471.83,474.23,476.64,479.11,481.57,484.01,486.48,488.93,491.36,493.81,496.28,498.68,501.12,503.58,506.02,508.47,510.94,513.44,515.91,518.41,520.89,523.34,525.78,528.24,530.66,532.98,535.39,537.96,540.49,543.15,545.84,548.43,551.03],"parts":[[0.01,"A","quiet",0,1],[22.51,"A","quiet",0,10],[44.98,"B","quiet",1,19],[65.42,"C","medium",1,27],[83.11,"D","quiet",0,34],[105.75,"E","quiet",0,43],[127.85,"F","loud",1,52],[279.0,"G","loud",0,114],[301.48,"H","medium",0,123],[316.64,"H","medium",0,129],[334.31,"I","medium",0,136],[352.12,"F","loud",1,143],[371.72,"J","loud",1,151],[413.38,"K","peak",0,168],[423.23,"L","medium",0,172],[438.15,"M","medium",0,178],[454.96,"F","peak",1,185],[525.78,"N","loud",0,214],[540.49,"O","quiet",0,220]],"lvStep":0.5,"lv":[12,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,18,29,13,0,0,0,2,3,3,0,0,16,18,13,17,25,30,24,0,0,0,0,0,0,17,34,24,23,12,3,4,1,0,0,0,3,10,0,0,0,19,26,20,29,32,16,6,0,0,11,27,9,4,11,8,0,5,24,26,25,19,0,0,0,0,0,0,0,0,0,7,37,35,28,26,35,40,33,26,20,42,63,56,47,39,31,23,14,6,2,25,51,55,56,49,42,35,29,24,20,34,56,62,56,46,39,32,21,17,35,53,61,66,63,59,60,66,69,66,64,68,68,64,61,56,61,65,65,59,57,65,67,65,66,67,65,65,63,62,61,61,62,59,56,49,51,62,57,47,42,36,0,0,0,0,0,24,23,21,23,33,35,31,22,26,33,29,27,25,20,8,9,21,21,19,25,28,26,26,29,26,26,35,38,36,20,25,42,37,22,11,20,26,23,15,3,13,26,28,23,13,16,22,20,22,25,30,33,31,29,27,28,26,23,20,14,23,31,29,26,27,31,32,38,33,28,30,34,36,32,29,29,28,25,25,47,60,66,83,79,75,75,78,81,78,72,72,80,80,79,77,72,71,69,67,70,75,78,81,78,75,77,78,79,78,75,78,82,83,80,74,74,77,72,73,81,77,72,66,69,78,75,70,71,73,75,75,72,73,77,74,69,65,67,74,80,76,72,69,70,72,70,73,74,77,79,76,79,80,76,75,76,77,74,75,77,79,73,73,80,77,74,73,78,83,78,78,73,75,81,77,76,77,81,84,79,80,80,77,81,82,81,80,80,83,86,84,80,84,88,84,81,80,79,83,85,83,75,75,82,82,78,80,83,81,78,80,82,79,79,80,78,80,84,85,83,78,82,86,81,80,81,83,85,84,84,85,86,88,87,87,89,90,92,89,85,80,83,89,87,88,87,87,91,88,87,89,90,88,82,86,90,92,90,87,90,92,92,88,87,87,85,85,88,88,88,91,93,95,95,95,96,93,93,90,89,89,90,91,90,90,91,93,93,88,85,87,89,88,88,89,91,94,97,96,94,93,91,92,92,91,90,92,95,98,97,97,97,96,93,93,89,88,89,89,88,87,89,92,96,94,91,91,91,91,90,91,94,95,97,99,98,97,97,97,95,97,94,93,94,95,96,96,96,94,94,96,96,98,99,96,93,93,97,97,96,97,94,95,97,91,90,91,93,96,95,93,91,92,93,93,89,89,92,91,90,91,91,93,95,97,96,96,96,93,92,93,94,95,93,89,83,76,76,78,79,78,75,76,80,82,77,73,74,78,81,80,77,75,80,81,75,68,68,76,79,78,77,74,77,79,73,65,62,71,70,60,54,49,63,76,67,61,59,68,74,70,64,55,62,68,66,65,66,75,81,81,81,84,86,83,81,72,61,61,63,61,56,53,63,70,67,65,58,60,64,60,57,57,71,81,75,69,65,65,73,76,69,56,59,75,81,77,72,73,72,67,61,63,73,75,72,69,62,58,61,59,51,51,59,66,67,59,51,50,58,63,58,59,69,80,86,82,78,71,70,72,69,62,61,71,75,73,68,66,66,61,54,46,43,57,74,75,65,68,77,77,79,78,77,79,82,80,77,84,90,91,95,97,98,97,96,91,86,86,86,86,80,80,87,87,87,83,78,77,73,73,73,77,83,79,74,77,82,82,77,76,82,86,83,83,82,84,91,89,84,82,84,88,88,89,92,91,87,81,77,80,89,90,88,89,85,86,88,89,89,81,84,94,93,90,85,84,88,84,80,86,92,89,86,87,87,89,88,83,81,80,93,99,93,89,91,89,81,78,84,89,93,96,94,90,90,92,90,91,98,99,99,99,99,99,99,99,99,99,99,96,93,99,99,99,99,99,94,78,63,56,62,67,67,66,69,68,70,74,70,64,62,67,69,60,54,59,65,64,55,50,60,71,71,65,58,60,67,67,59,53,66,86,99,93,79,84,89,81,64,56,74,85,81,77,73,75,80,77,72,53,41,55,59,47,44,60,59,60,80,92,99,99,99,96,96,97,98,96,94,90,94,99,99,99,99,96,95,94,90,93,99,99,99,99,97,97,97,96,96,94,98,99,99,99,97,95,92,96,99,97,96,96,95,91,90,88,87,89,93,93,92,92,91,91,89,88,92,96,94,92,91,90,88,88,90,91,93,94,94,97,99,99,99,97,96,95,95,99,98,94,92,94,94,91,89,88,91,95,94,92,91,92,94,90,85,84,88,91,89,86,85,88,91,89,84,84,91,94,93,89,88,90,88,86,88,94,97,96,94,90,90,92,91,89,87,86,89,90,90,92,90,88,86,87,88,92,93,88,87,91,93,91,89,87,87,91,96,97,95,93,95,95,93,94,93,94,97,94,87,80,75,74,76,78,77,73,76,81,82,77,69,66,72,75,74,83,85,82,77,64,56,48,53,62,65,71,73,77,73,64,56,46,46,50,41,34,28,25,29,29,34]} };
-  var suPlay = { on: false, tr: null, au: null, hud: null, now: null, name: '' };
+  var suPlay = { on: false, tr: null, au: null, hud: null, now: null, name: '', show: null };
   function suPlayNow() {
     var tr = suPlay.tr, au = suPlay.au, t = au.currentTime, B = tr.beats, pt = tr.parts, bs = tr.bars, k = 0, bar = 0, i, lo = 0, hi = B.length - 1, md;
     for (i = 0; i < pt.length; i++) if (pt[i][0] <= t) k = i;
     for (i = 0; i < bs.length; i++) { if (bs[i] <= t) bar = i + 1; else break; }
     while (lo < hi) { md = (lo + hi + 1) >> 1; if (B[md][0] <= t) lo = md; else hi = md - 1; }
     var since = B[lo][0] <= t ? t - B[lo][0] : 9, num = B[lo][1], steady = !!pt[k][3], x = t / tr.lvStep, j = Math.max(0, Math.min(tr.lv.length - 2, Math.floor(x)));
-    var e = Math.max(0, Math.min(1, (tr.lv[j] + (tr.lv[j + 1] - tr.lv[j]) * Math.min(1, x - j)) / 99)), going = !au.paused && !au.ended, en = pt[k][2];
-    return { t: t, part: pt[k][1], energy: en, steady: steady, e: e, num: since < 0.7 ? num : 0, bar: bar, going: going, big: en === 'loud' || en === 'peak', peak: en === 'peak',
+    var e = Math.max(0, Math.min(1, (tr.lv[j] + (tr.lv[j + 1] - tr.lv[j]) * Math.min(1, x - j)) / 99)), going = !au.paused && !au.ended, en = pt[k][2], b0 = bar ? bs[bar - 1] : 0, b1 = bar < bs.length ? bs[bar] : b0 + 2.4;
+    return { t: t, bph: Math.max(0, Math.min(1, (t - b0) / Math.max(0.5, b1 - b0))), part: pt[k][1], energy: en, steady: steady, e: e, num: since < 0.7 ? num : 0, bar: bar, going: going, big: en === 'loud' || en === 'peak', peak: en === 'peak',
       pulse: !going || !steady ? 0 : reduce ? 0.6 : since < 0.7 ? Math.exp(-since / 0.13) : 0,
       one: !going || !steady || reduce ? 0 : num === 1 && since < 1.2 ? Math.exp(-since / 0.28) : 0 };
   }
@@ -3252,23 +3257,141 @@ body {
     return lv * (0.15 + 0.85 * P.e);                                                                         // no steady beat: follow the loudness only
   }
   function suPlayStop() {
-    if (!suPlay.on) return; suPlay.on = false; suPlay.now = null;
+    if (!suPlay.on) return; suPlay.on = false; suPlay.now = null; suLight.distance = 34;
     if (suPlay.au) suPlay.au.pause(); if (suPlay.hud) suPlay.hud.hidden = true;
   }
+  // ----- a designed show for a song that plays with its recording (9 Dec 2026). Dark is the resting state; each part of the song map
+  // brings fixtures in or takes them away. A show is a set of looks and a cue list; cues cross-fade, and the loud steady blocks are cut
+  // into 8-bar phrases whose look is chosen from how loud each phrase is. Beats and bar lines come from the play track. -----
+  var SH_AMB = 0xff9a3c, SH_TUN = 0xffd2a0, SH_BLU = 0x1838ff, SH_STL = 0x8fbcff, SH_WHT = 0xffffff, SH_P64 = 0xffb45e;
+  var SH_PT = [new V3(-2.3, suY + 1.9, 0.3), new V3(2.3, suY + 1.9, 0.3), new V3(0, suY + 2.0, 0.6)];      // two seated players and the singers, where the figures sit in the model: stand-in places until the stage plot is known
+  var suShowR = { A: null, B: null, x: 1, P: null, fl: 0, prog: 0, cue: 0, S: null }, shB = new V3(), shC1 = new T.Color(), shC2 = new T.Color(), shOut = { lv: 0, c: 0, aim: null, op: undefined };
+  function shOnly(list, lvl) { return function (u, t, i) { return list.indexOf(i) >= 0 ? (lvl || 1) : 0; }; }
+  function shKeyAim(map) { return function (s, tt, A) { var p = SH_PT[map[s.i] === undefined ? 2 : map[s.i]]; A.set(p.x - s.hp.x, p.y - s.hp.y, p.z - s.hp.z); }; }
+  function shRamp(a, b) { return function () { return a + (b - a) * Math.max(0, Math.min(1, suShowR.prog)); }; }
+  function shPose(k, s, A) {                         // where a moving beam points: 0 fanned out high, 1 straight up, 2 out over the seats, 3 crossing left and right
+    var c = Math.cos(s.rad), sn = Math.sin(s.rad), w = s.i % 2 ? 1 : -1;
+    if (k === 0) A.set(c * 0.9, 0.5 + 0.14 * w, sn * 0.9); else if (k === 1) A.set(c * 0.16, 1, sn * 0.16); else if (k === 2) A.set(c, -0.08 + 0.09 * w, sn); else A.set(c * 0.75 - sn * 0.6 * w, 0.4, sn * 0.75 + c * 0.6 * w);
+  }
+  function shMove(seq, every) {                      // the beams change pose on a bar line, every so many bars, and take a third of a bar to get there
+    return function (s, tt, A) {
+      var P = suPlay.now; if (!P || reduce || !P.steady) { shPose(seq[0], s, A); return; }
+      var nb = Math.floor(Math.max(0, P.bar - 1) / every), L = seq.length, x = Math.min(1, (((Math.max(0, P.bar - 1) % every) + P.bph) / every) / 0.3); x = x * x * (3 - 2 * x);
+      shPose(seq[(nb + L - 1) % L], s, shB); shPose(seq[nb % L], s, A); A.multiplyScalar(x).addScaledVector(shB, 1 - x); A.y += 0.04 * Math.sin(tt * 1.3 + s.ph);
+    };
+  }
+  function shSearch(s, tt, A) { var c = Math.cos(s.rad), sn = Math.sin(s.rad); A.set(c, 0.55 + 0.3 * Math.sin(tt * 0.31 + s.ph), sn).applyAxisAngle(suUpV, 0.9 * Math.sin(tt * 0.17 + s.i * 0.7)); }
+  var shFour = { key: { c: SH_TUN, lv: shOnly([0, 6, 3, 9]), aim: shKeyAim({ 0: 0, 6: 1 }), op: 0.09 } };
+  var SH_LOOKS = {
+    black: { key: 0, house: 0.02, L: {}, scr: ['off', 0] },
+    solo1: { key: 0.2, house: 0.02, L: { key: { c: SH_TUN, lv: shOnly([0]), aim: shKeyAim({ 0: 0 }), op: 0.11 } }, scr: ['off', 0] },
+    solo2: { key: 0.28, house: 0.02, L: { key: { c: SH_TUN, lv: shOnly([0, 6]), aim: shKeyAim({ 0: 0, 6: 1 }), op: 0.11 }, pitpar: { c: SH_BLU, lv: 0.16 } }, scr: ['line', 0.55] },
+    glow: { key: 0.42, house: 0.03, L: { key: shFour.key, pitpar: { c: SH_BLU, lv: 0.28 }, foot: { c: SH_AMB, lv: sFx.breathe(1.1, 0.45), b: 'p', lo: 0.6 } }, scr: ['embers', 0.65] },
+    blue: { key: 0.6, house: 0.04, stage: [0.55, 0.65, 1], L: { key: shFour.key, W: { c: SH_BLU, lv: 0.55, b: 'p', lo: 0.75 }, ring: { c: SH_STL, lv: 0.5, aim: 'up', op: 0.08 }, foot: { c: SH_AMB, lv: 0.75, b: 'p', lo: 0.45 } }, scr: ['embers', 0.9] },
+    hush: { key: 0.28, house: 0.02, L: { key: { c: SH_TUN, lv: shOnly([0, 6]), aim: shKeyAim({ 0: 0, 6: 1 }), op: 0.1 }, pitpar: { c: SH_BLU, lv: 0.14 } }, scr: ['embers', 0.35] },
+    build: { key: 0.5, house: 0.03, stage: [0.6, 0.7, 1], L: { key: shFour.key, W: { c: SH_BLU, lv: 0.3 }, M: { c: SH_STL, lv: shRamp(0.04, 0.85), aim: 'up', op: 0.09 }, X: { c: SH_AMB, lv: function (u, t, i, n) { return (0.15 + 0.85 * suShowR.prog) * sFx.chase(2, 3 + 6 * suShowR.prog, 3, 0.05)(u, t); } } }, scr: ['embers', 1] },
+    drive: { key: 1.15, house: 0.06, L: { K: { c: SH_TUN, lv: 0.9, op: 0.07 }, W: { c: SH_AMB, lv: 0.95, b: 'p', lo: 0.5 }, B: { c: SH_AMB, lv: 0.85, aim: 'fan', op: 0.1, b: 'p', lo: 0.7 }, F: { c: SH_AMB, lv: 0.5, aim: 'up', op: 0.07 }, X: { c: SH_WHT, lv: sFx.chase(3, 4, 3, 0.1), b: 'p', lo: 0.4 } }, scr: ['burst', 0.75] },
+    lift: { key: 1.35, house: 0.08, hh: 0.22, L: { K: { c: SH_TUN, lv: 1, op: 0.07 }, W: { c: SH_AMB, lv: 1, b: 'p', lo: 0.5 }, B: { c: SH_TUN, lv: 1, aim: shMove([0, 1, 0, 3], 2), op: 0.12, b: 'p', lo: 0.75 }, M: { c: SH_AMB, lv: 0.8, aim: 'fan', op: 0.09, b: 'p', lo: 0.6 }, F: { c: SH_WHT, lv: 0.7, aim: 'crown', op: 0.08 }, C: { c: SH_AMB, lv: 0.8, b: '1' }, T: { c: SH_P64, lv: 0.7, b: '1' }, X: { c: SH_WHT, lv: sFx.chase(4, 5, 3, 0.15), b: 'p', lo: 0.4 } }, scr: ['burst', 1] },
+    full: { key: 1.6, house: 0.12, hh: 0.6, L: { K: { c: SH_TUN, lv: 1, op: 0.07 }, W: { c: SH_AMB, lv: 1, b: 'p', lo: 0.5 }, B: { c: SH_WHT, lv: 1, aim: shMove([2, 0, 2, 1], 2), op: 0.13, b: 'p', lo: 0.8 }, M: { c: SH_AMB, lv: 1, aim: shMove([0, 2], 2), op: 0.1 }, F: { c: SH_WHT, lv: 0.9, aim: 'crown', op: 0.09 }, C: { c: SH_AMB, lv: 1, b: '1' }, S: { c: SH_WHT, lv: 1, b: '1' }, T: { c: SH_P64, lv: 1, b: '1' }, A: { c: SH_TUN, lv: 0.9, b: '1' }, X: { c: SH_WHT, lv: 1, b: 'p', lo: 0.3 } }, scr: ['burst', 1.2] },
+    breakl: { key: 0.65, house: 0.04, stage: [0.6, 0.7, 1], L: { key: shFour.key, W: { c: SH_BLU, lv: 0.4 }, B: { c: SH_WHT, lv: 0.5, aim: 'up', op: 0.08 } }, scr: ['embers', 0.5] },
+    bridge: { key: 0.4, house: 0.03, stage: [0.5, 0.6, 1], L: { key: { c: SH_TUN, lv: shOnly([3]), aim: shKeyAim({}), op: 0.11 }, W: { c: SH_BLU, lv: 0.35, dyn: 0.5 }, B: { c: SH_STL, lv: 0.4, aim: shSearch, op: 0.07 } }, scr: ['rain', 0.55] },
+    bridge2: { key: 0.5, house: 0.03, stage: [0.5, 0.6, 1], L: { key: { c: SH_TUN, lv: shOnly([3, 9]), aim: shKeyAim({}), op: 0.11 }, W: { c: SH_BLU, lv: 0.45, dyn: 0.5 }, B: { c: SH_STL, lv: 0.5, aim: shSearch, op: 0.08 }, M: { c: SH_STL, lv: shRamp(0.05, 0.6), aim: 'up', op: 0.08 } }, scr: ['rain', 0.85] },
+    solo: { key: 1.1, house: 0.05, stage: [0.7, 0.8, 1], L: { key: { c: SH_WHT, lv: shOnly([6, 7]), aim: shKeyAim({ 6: 1, 7: 1 }), op: 0.14 }, W: { c: SH_BLU, lv: 0.9, b: 'p', lo: 0.55 }, B: { c: SH_STL, lv: 1, aim: 'signal', op: 0.11, b: 'p', lo: 0.7 }, M: { c: SH_WHT, lv: 0.7, aim: shMove([1, 0], 1), op: 0.09 }, X: { c: SH_STL, lv: sFx.sparkle(5, 6) } }, scr: ['rain', 1.1] },
+    peak: { key: 1.7, house: 0.5, L: { K: { c: SH_TUN, lv: 1, op: 0.07 }, W: { c: SH_TUN, lv: 1, dyn: 0.4 }, B: { c: SH_WHT, lv: 1, aim: 'out', op: 0.13 }, M: { c: SH_WHT, lv: 1, aim: 'up', op: 0.1 }, S: { c: SH_WHT, lv: 0.9, dyn: 0.6 }, C: { c: SH_AMB, lv: 1, dyn: 0.5 }, T: { c: SH_P64, lv: 1, dyn: 0.5 }, A: { c: SH_TUN, lv: 0.7 } }, scr: ['white', 1] },
+    ending: { key: 1.0, house: 0.06, L: { K: { c: SH_TUN, lv: 0.8, op: 0.07 }, W: { c: SH_AMB, lv: shRamp(0.7, 0.25) }, B: { c: SH_TUN, lv: shRamp(0.85, 0.4), aim: 'crown', op: 0.1 }, F: { c: SH_WHT, lv: 0.6, aim: 'crown', op: 0.08 } }, scr: ['burst', 0.6] },
+    last: { key: 0.2, house: 0.02, L: { key: { c: SH_TUN, lv: shOnly([0]), aim: shKeyAim({ 0: 0 }), op: 0.11 } }, scr: ['line', 0.35] }
+  };
+  var SH_NAMES = { black: 'Blackout', solo1: 'One face light', solo2: 'Second player joins', glow: 'Stage edge glows', blue: 'Blue wash, pillars of light', hush: 'Pull back', build: 'Build', drive: 'Band in: drive', lift: 'Chorus: beams move', full: 'Chorus: full rig', breakl: 'Break', bridge: 'Bridge: searchlights', bridge2: 'Bridge rising', solo: 'Solo: cold and sharp', peak: 'Big hits', ending: 'Ending', last: 'Last note' };
+  // which look each part of the map gets ('*' = cut into 8-bar phrases by loudness), how long the fade in takes, and whether a blackout and a white hit lead into it
+  var SH_PLANS = { Aadat: [['solo1', 0.5], ['solo2', 4], ['glow', 4], ['blue', 3], ['hush', 2.5], ['build', 3], ['*', 0.06, 1], ['breakl', 2], ['bridge', 3], ['bridge', 3], ['bridge2', 3], ['*', 0.06, 1], ['solo', 0.15], ['peak', 0.1, 0, 1], ['solo1', 1.2], ['build', 2.5], ['*', 0.06, 1, 0, 1], ['ending', 1.5], ['last', 3]] };
+  function suShowBuild(name) {
+    var tr = SU_TRACKS[name], plan = SH_PLANS[name]; if (!tr || !plan) return null;
+    var cues = [], hits = [], pt = tr.parts, bs = tr.bars, lvAt = function (a, b) { var i0 = Math.floor(a / tr.lvStep), i1 = Math.max(i0 + 1, Math.floor(b / tr.lvStep)), s = 0, i; for (i = i0; i < i1; i++) s += tr.lv[Math.min(tr.lv.length - 1, i)]; return s / (i1 - i0); };
+    plan.forEach(function (q, p) {
+      if (!pt[p]) return; var t0 = pt[p][0], t1 = pt[p + 1] ? pt[p + 1][0] : tr.dur;
+      if (q[2]) { cues.push({ t: t0 - 0.9, look: 'black', fade: 0.12 }); hits.push(t0); } if (q[3]) hits.push(t0);
+      if (q[0] !== '*') { cues.push({ t: t0, look: q[0], fade: q[1] }); return; }
+      var b0 = pt[p][4] - 1, ph = [], b; for (b = b0; b < bs.length && bs[b] < t1 - 1; b += 8) ph.push({ t: b === b0 ? t0 : bs[b], lv: lvAt(bs[b], Math.min(t1, bs[Math.min(bs.length - 1, b + 8)])) });
+      var sorted = ph.map(function (x) { return x.lv; }).sort(function (a, c) { return a - c; }), lo = sorted[Math.floor(sorted.length / 3)], hi = sorted[Math.floor(2 * sorted.length / 3)];
+      ph.forEach(function (x, k) { var lk = ph.length < 3 ? 'lift' : x.lv >= hi ? 'full' : x.lv >= lo ? 'lift' : 'drive'; if (q[4]) lk = ph.length >= 3 && x.lv < lo ? 'lift' : 'full'; cues.push({ t: x.t, look: lk, fade: k ? 0.5 : q[1] }); });
+    });
+    cues.push({ t: tr.dur - 5, look: 'black', fade: 3 });
+    cues.sort(function (a, c) { return a.t - c.t; });
+    return { name: name, looks: SH_LOOKS, cues: cues, hits: hits };
+  }
+  function suShowNow(P, tt) {
+    var sh = suPlay.show, cs = sh.cues, k = 0, i, R = suShowR; for (i = 0; i < cs.length; i++) { if (cs[i].t <= P.t) k = i; else break; }
+    var cu = cs[k], nx = cs[k + 1], B = sh.looks[cu.look], A = k ? sh.looks[cs[k - 1].look] : sh.looks.black, x = Math.max(0, Math.min(1, (P.t - cu.t) / (cu.fade || 0.01))), fl = 0, d;
+    if (P.going && !reduce) for (i = 0; i < sh.hits.length; i++) { d = P.t - sh.hits[i]; if (d >= 0 && d < 1.6) fl = Math.max(fl, Math.exp(-d / 0.3)); }
+    R.A = A; R.B = B; R.x = x; R.P = P; R.fl = fl; R.prog = nx ? (P.t - cu.t) / (nx.t - cu.t) : 1; R.cue = k; R.name = cu.look;
+    var S = R.S || (R.S = { name: sh.name, ring: function (g, w, h, t) { suShowScr(g, w, h, t, 6); }, wall: function (g, w, h, t) { suShowScr(g, w, h, t, 1); }, band: function (g, w, h, t) { suShowScr(g, w, h, t, 0); } });
+    var sa = A.stage || [1, 0.84, 0.62], sb = B.stage || [1, 0.84, 0.62], y = 1 - x;
+    S.stage = [sa[0] * y + sb[0] * x, sa[1] * y + sb[1] * x, sa[2] * y + sb[2] * x];
+    S.key = ((A.key || 0) * y + (B.key || 0) * x) * (0.8 + 0.2 * P.e) + 0.7 * fl;
+    S.house = (A.house || 0) * y + (B.house || 0) * x + ((A.hh || 0) * y + (B.hh || 0) * x) * P.one + 0.4 * fl;
+    S.aud = null;
+    return R;
+  }
+  function shOne(Lk, tg, e, tt, nn, P, o) {          // one look's wish for one light: level and colour
+    var cfg = Lk.L[tg]; if (cfg === undefined) cfg = Lk.L[SU_LET[tg]]; o.cfg = cfg || null; if (!cfg) { o.lv = 0; return; }
+    var lv = sv(cfg.lv, e.u, tt, e.i, nn, 1), lo;
+    if (cfg.b === 'p') { lo = cfg.lo === undefined ? 0.45 : cfg.lo; lv *= P.steady ? lo + (1 - lo) * P.pulse : 0.6 + 0.4 * P.e; } else if (cfg.b === '1') lv *= P.steady ? P.one : 0;
+    if (cfg.dyn) lv *= 1 - cfg.dyn + cfg.dyn * P.e;
+    o.lv = lv;
+  }
+  var shA = { lv: 0, cfg: null }, shBb = { lv: 0, cfg: null };
+  function suShowCfg(R, tg, e, tt, nn) {             // both looks of the running cross-fade, blended, in the shape the song scenes already use
+    shOne(R.A, tg, e, tt, nn, R.P, shA); shOne(R.B, tg, e, tt, nn, R.P, shBb);
+    var wa = shA.lv * (1 - R.x), wb = shBb.lv * R.x, lv = wa + wb, dom = wb >= wa ? shBb.cfg || shA.cfg : shA.cfg || shBb.cfg;
+    if (SU_LET[tg] === 'S' && R.fl > lv) { lv = R.fl; if (!dom) dom = { c: SH_WHT }; }
+    if (lv < 0.004 || !dom) return undefined;
+    if (shA.cfg && shBb.cfg && wa > 0.001 && wb > 0.001) { shC1.set(sv(shA.cfg.c, e.u, tt, e.i, nn, 0xffffff)); shC2.set(sv(shBb.cfg.c, e.u, tt, e.i, nn, 0xffffff)); shOut.c = shC1.lerp(shC2, wb / (wa + wb)).getHex(); } else shOut.c = sv(dom.c, e.u, tt, e.i, nn, 0xffffff);
+    shOut.lv = lv; shOut.aim = dom.aim; shOut.op = dom.op;
+    return shOut;
+  }
+  function sAad(g, w, h, t, m, faces, P, al) {       // the screen pictures for the show: a line of light, embers, a sunburst, cold rain, full white
+    var pu = P ? P.pulse : 0, hy = h * 0.62, i, q, hh;
+    if (m === 'white') { g.globalAlpha = Math.min(1, al * (0.75 + 0.25 * pu)); var gw = g.createLinearGradient(0, 0, 0, h); gw.addColorStop(0, '#fff6e6'); gw.addColorStop(1, '#ffb060'); g.fillStyle = gw; g.fillRect(0, 0, w, h); return; }
+    if (m === 'rain') {
+      for (i = 0; i < 46 * faces; i++) { hh = suHash(i * 3.7); var x = suHash(i + 11) * w, y = ((t * (0.25 + 0.6 * hh) + suHash(i + 5)) % 1) * h * 1.4 - h * 0.3; g.globalAlpha = Math.min(1, al * (0.25 + 0.6 * hh) * (0.7 + 0.3 * pu)); g.fillStyle = i % 4 ? '#8fbcff' : '#ffffff'; g.fillRect(x, y, Math.max(1.5, w * 0.0012), h * (0.12 + 0.3 * hh)); }
+      return;
+    }
+    g.globalAlpha = Math.min(1, al); var gl = g.createLinearGradient(0, hy - h * 0.16, 0, hy + h * 0.16); gl.addColorStop(0, 'rgba(255,150,50,0)'); gl.addColorStop(0.5, m === 'line' ? 'rgba(255,170,80,0.9)' : 'rgba(255,205,130,1)'); gl.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = gl; g.fillRect(0, hy - h * 0.16, w, h * 0.32);
+    if (m === 'line') return;
+    for (i = 0; i < 40 * faces; i++) { hh = suHash(i * 1.9 + 2); var up = (t * (0.03 + 0.05 * hh) + suHash(i + 7)) % 1, ex = suHash(i + 3) * w + 6 * Math.sin(t * 0.7 + i), sz = 1.2 + 2.2 * hh; g.globalAlpha = Math.min(1, al * (1 - up) * (0.5 + 0.5 * Math.sin(t * 3 * hh + i))); g.fillStyle = i % 3 ? '#ffb060' : '#ffe0b0'; g.fillRect(ex, hy - up * hy, sz, sz); }
+    if (m !== 'burst') return;
+    var fw = w / faces, n = 14; g.globalCompositeOperation = 'lighter';
+    for (q = 0; q < faces; q++) {
+      var cx = (q + 0.5) * fw; g.save(); g.beginPath(); g.rect(q * fw, 0, fw, h); g.clip();
+      for (i = 0; i < n; i++) { var an = Math.PI * ((i + (t * 0.06) % 1) / n), len = h * (1.1 + 0.9 * suHash(i + q * 5)) * (0.75 + 0.25 * pu), dx = Math.cos(an), dy = -Math.sin(an); g.globalAlpha = Math.min(1, al * (0.2 + 0.25 * suHash(i * 2 + q))); g.fillStyle = i % 3 ? '#ff9a3c' : '#ffd9a0'; g.beginPath(); g.moveTo(cx, hy); g.lineTo(cx + len * Math.cos(an - 0.04), hy - len * Math.sin(an - 0.04)); g.lineTo(cx + len * Math.cos(an + 0.04), hy - len * Math.sin(an + 0.04)); g.closePath(); g.fill(); }
+      var rr = h * 0.3 * (1 + 0.35 * pu), rg = g.createRadialGradient(cx, hy, 0, cx, hy, rr); rg.addColorStop(0, 'rgba(255,240,215,1)'); rg.addColorStop(1, 'rgba(255,160,60,0)'); g.globalAlpha = Math.min(1, al); g.fillStyle = rg; g.fillRect(cx - rr, hy - rr, 2 * rr, 2 * rr); g.restore();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  function suShowScr(g, w, h, t, faces) {
+    var R = suShowR, k, L, sc, al; sFill(g, w, h, '#000000'); if (!R.B) return;
+    for (k = 0; k < 2; k++) {
+      L = k ? R.B : R.A; al = k ? R.x : 1 - R.x; sc = L && L.scr; if (!sc || sc[0] === 'off' || al * sc[1] < 0.01) continue;
+      if (faces) sAad(g, w, h, t, sc[0], faces, R.P, al * sc[1]);
+      else { g.globalAlpha = Math.min(1, al * sc[1] * (0.35 + 0.65 * (R.P ? R.P.pulse : 0))); g.fillStyle = sc[0] === 'rain' ? '#8fbcff' : sc[0] === 'white' ? '#fff0da' : '#ff9a3c'; g.fillRect(0, 0, w, h); }      // the stage band: one colour that beats
+    }
+    g.globalAlpha = 1; if (R.fl > 0.02) { g.globalAlpha = Math.min(1, R.fl * 0.8); g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+  }
+  window.__suShow = function (name) { var sh = suShowBuild(name || 'Aadat'); return sh ? { cues: sh.cues.map(function (c) { return [Math.round(c.t * 10) / 10, c.look, c.fade]; }), hits: sh.hits, names: SH_NAMES } : null; };
   (function () {
     var box = document.getElementById('su-play-box'); if (!box) return;
     var hud = document.createElement('div'), au = new Audio(), url = '', drag = false, el = function (id) { return document.getElementById(id); };
     hud.id = 'su-play'; hud.hidden = true; hud.setAttribute('role', 'group'); hud.setAttribute('aria-label', 'Song playing');
     hud.innerHTML = '<div class="su-pl-row"><button type="button" id="su-pl-go">Play</button><b id="su-pl-name"></b><span id="su-pl-time"></span><button type="button" id="su-pl-x">Close</button></div>' +
       '<input type="range" id="su-pl-seek" min="0" max="1000" value="0" aria-label="Place in the song">' +
-      '<div class="su-pl-row su-pl-info"><span id="su-pl-part"></span><span id="su-pl-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><p id="su-pl-warn" hidden></p>';
+      '<div class="su-pl-row su-pl-info"><span id="su-pl-part"></span><span id="su-pl-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><div class="su-pl-row su-pl-cue"><span>Lighting</span><b id="su-pl-cue"></b></div><p id="su-pl-warn" hidden></p>';
     document.body.appendChild(hud); suPlay.hud = hud; suPlay.au = au; au.preload = 'auto';
     function mmss(s) { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); }
     function warn(tx) { var w = el('su-pl-warn'); w.hidden = !tx; w.textContent = tx || ''; }
     function load(name, file) {
       var tr = SU_TRACKS[name], idx = -1; SONGS.forEach(function (S, i) { if (S.name === name) idx = i; }); if (!tr || idx < 0 || !file) return;
       if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); warn('');
-      suPlay.tr = tr; suPlay.name = name; au.src = url; au.load();
+      suPlay.tr = tr; suPlay.name = name; suPlay.show = suShowBuild(name); au.src = url; au.load();
       suSongApply(idx); suPlay.on = true; hud.hidden = false; el('su-pl-name').textContent = name; if (suUiOpen) suUiOpen('');
       var pr = au.play(); if (pr && pr.catch) pr.catch(function () {});
     }
@@ -3295,9 +3418,11 @@ body {
       el('su-pl-time').textContent = mmss(P.t) + ' / ' + mmss(d);
       if (!drag) seek.value = Math.round(1000 * P.t / d);
       el('su-pl-part').textContent = 'Part ' + P.part + ' \u00b7 ' + P.energy + ' \u00b7 bar ' + P.bar + ' \u00b7 ' + (P.steady ? 'steady beat' : 'no steady beat, following loudness');
+      el('su-pl-cue').textContent = suPlay.show ? 'Cue ' + (suShowR.cue + 1) + ' of ' + suPlay.show.cues.length + ' \u00b7 ' + (SH_NAMES[suShowR.name] || '') : 'following loudness only';
       for (k = 0; k < 4; k++) dots[k].className = P.going && P.steady && P.num === k + 1 && P.pulse > 0.2 ? 'on' : '';
     })();
     window.__suPlay = function (name, file, o) { o = o || {}; au.muted = !!o.muted; load(name, file); if (o.at !== undefined) au.currentTime = o.at; return true; };
+    window.__suShowState = function () { return { cue: suShowR.cue, look: suShowR.name, x: suShowR.x, fl: suShowR.fl, prog: suShowR.prog, house: suShowR.S && suShowR.S.house, key: suShowR.S && suShowR.S.key }; };
     window.__suPlayState = function () { var P = suPlay.on && suPlay.tr ? suPlayNow() : null; return { on: suPlay.on, name: suPlay.name, paused: au.paused, dur: au.duration, err: au.error ? au.error.code : 0, now: P, warn: el('su-pl-warn').textContent }; };
     window.__suPlayAudio = au;
   })();
