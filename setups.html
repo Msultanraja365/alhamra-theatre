@@ -157,13 +157,49 @@ body {
 .su-card p { margin: 0; font-size: 13px; line-height: 1.45; }
 .su-card summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--glaze); }
 .su-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); display: flex; flex-direction: column; gap: 3px; }
-.setups button[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: var(--on-lamp); }
 @media (max-width: 520px) { .su-card h2 { font-size: 18px; } .su-card p { font-size: 12.5px; } }
-#v-forecourt, #v-rim, #v-plan, #v-lines, #v-spin { display: none; }
-.looks button[aria-pressed="true"] { background: var(--glaze); border-color: var(--glaze); color: var(--on-lamp); }
-#su-imm[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: var(--on-lamp); }
-#su-sight { font-size: 12px; line-height: 1.4; color: var(--ink); border-top: 1px solid var(--plate-line); padding-top: 6px; }
-#v-aerial { display: none; }
+.plate { max-height: calc(100% - 120px); overflow: auto; }
+
+/* the control bar: four tabs along the bottom, each showing what is chosen and opening one panel above the bar */
+.su-ui { width: min(580px, 100%); display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+.su-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; background: var(--plate); border: 1px solid var(--plate-line); border-top: 4px solid var(--tile); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.su-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 9px 12px 10px; background: none; border: 0; border-right: 1px solid var(--plate-line); color: var(--ink); cursor: pointer; text-align: left; }
+.su-tab small { font: 600 10px/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.su-tab b { font: 600 13px/1.2 var(--body); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.su-tab:hover { background: rgba(127, 140, 180, 0.14); }
+.su-tab[aria-expanded="true"] { background: var(--tile); color: var(--on-tile); }
+.su-tab[aria-expanded="true"] small { color: var(--on-tile); opacity: 0.82; }
+.su-tab:focus-visible, #su-clean:focus-visible, #su-show:focus-visible, .su-sw:focus-visible, .su-chips button:focus-visible { outline: 2px solid var(--glaze); outline-offset: -2px; }
+#su-clean { padding: 0 14px; background: none; border: 0; color: var(--ink-soft); font: 600 12px/1 var(--body); cursor: pointer; }
+#su-clean:hover { color: var(--ink); }
+#su-show { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 16px; padding: 11px 13px; background: var(--plate); border: 1px solid var(--plate-line); color: var(--ink); font: 600 13px/1 var(--body); cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.su-panel { display: flex; flex-direction: column; gap: 10px; max-height: min(48vh, 420px); overflow: auto; padding: 14px; background: var(--plate); border: 1px solid var(--plate-line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.su-panel h3 { margin: 0; font: 600 10px/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.su-panel p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.su-panel .hint { background: none; border: 0; padding: 0; }
+#su-ly { display: flex; flex-direction: column; gap: 10px; }
+.su-chips, .su-chips.views { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+.su-chips button { font: 500 13px/1 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--plate-line); padding: 10px 12px; cursor: pointer; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.su-chips button:hover { border-color: var(--glaze); }
+.su-chips button[aria-pressed="true"] { background: var(--tile); border-color: var(--tile); color: var(--on-tile); }
+.su-chips.su-small button { font-size: 12px; padding: 8px 10px; }
+.su-sw { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 10px 12px; background: transparent; border: 1px solid var(--plate-line); color: var(--ink); cursor: pointer; text-align: left; font: 600 13px/1.3 var(--body); }
+.su-sw:hover { border-color: var(--glaze); }
+.su-sw small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: var(--ink-soft); }
+.su-sw i { position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px; background: rgba(127, 140, 180, 0.42); transition: background 0.15s; }
+.su-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; transition: left 0.15s; }
+.su-sw[aria-pressed="true"] i { background: var(--lamp); }
+.su-sw[aria-pressed="true"] i::after { left: 21px; }
+.su-clean .plate, .su-clean .dock, .su-clean .pad { display: none !important; }
+.pad { bottom: 96px; }
+.su-open .pad { display: none; }
+@media (max-width: 520px) {
+  .dock { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: 8px; }
+  .su-tab { padding: 8px 6px 9px 8px; } .su-tab b { font-size: 11.5px; letter-spacing: -0.01em; } .su-tab small { font-size: 9.5px; } #su-clean { padding: 0 9px; font-size: 11.5px; }
+  .su-panel { padding: 12px; max-height: 52vh; }
+  #su-show { bottom: 8px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .su-sw i, .su-sw i::after { transition: none; } }
 
 /* the title box folds away to one small button, so a phone screen is left for the model */
 #su-hide { float: right; margin: 0 0 6px 10px; font: 600 12px/1 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--plate-line); padding: 8px 10px; cursor: pointer; }
@@ -174,7 +210,7 @@ body {
 .plate.su-min #su-hide { float: none; margin: 0; background: var(--plate); padding: 11px 13px; font-size: 13px; }
 
 /* picture mode: nothing but the model */
-.su-shot .plate, .su-shot .dock, .su-shot .pad, .su-shot #fail { display: none !important; }
+.su-shot .plate, .su-shot .dock, .su-shot .pad, .su-shot #fail, .su-shot #su-show { display: none !important; }
 .su-cap { position: absolute; left: 24px; bottom: 24px; max-width: 78%; background: rgba(12, 14, 22, 0.8); color: #ffffff; font: 600 21px/1.35 var(--body); padding: 12px 16px; }
 </style>
 
@@ -189,7 +225,6 @@ body {
       <h2><span id="su-name"></span><small id="su-sub"></small></h2>
       <p id="su-pitch"></p>
       <details id="su-more"><summary>What is in it</summary><ul id="su-pts"></ul></details>
-      <p id="su-sight" hidden></p>
     </div>
     <details>
       <summary>About these sketches</summary>
@@ -200,39 +235,35 @@ body {
         <dt>Drum</dt><dd>67 m across, 14.5 m high</dd>
         <dt>Arena</dt><dd>hexagon about 29 m corner to corner; today's stage stands 1.2 m (4 ft) above a pit 1.2 m wide</dd>
       </dl>
-      <p>Ways to stage the Grand Mehfil round one circular stage, in the style of big tours and EDM shows, drawn to scale in the venue. Every truss is fixed and bolted truss to truss; only light and video move. Star 6-high is the working design and the one this page opens on. It uses straight truss only: six upright 50 ft towers, one six-sided screen six blocks high and turned 30 degrees against the stage, with a pillar at the middle of each side and none at the corners, which is how the vendor can build it, plus a screen on the back wall and a band of screen round the round stage, at the sizes of the spec sheet. Hexagon Star is the same rig with the screen four blocks high. Hexagon is the first version, with the pillars at the corners of the stage and the screen parallel to its edges; the vendor cannot join pillars at the corners, so it is kept for comparison. Arches, Arches A, Arches B and the Ribs dome are earlier ideas that need curved truss, kept for comparison. Use Scene to try eleven lighting states on any rig, starting with Festive, Sleek and Minimal; the Arches rig has the most to show, with lasers, hard beams on the singers, jets and sparks. Surround adds about 360 m2 more screen to any of them: a floor of screen round the stage, two walls behind it and a ribbon right round the rim. Double-click any seat to judge a setup from there. These are sketches to choose from, not engineered designs: weights, tower bases, wind on the screens and the motors all need a structural engineer and the rigging vendor before anything is built.</p>
+      <p>The stage design for the Grand Mehfil, drawn to scale in the venue. Star 6-high is the working design. It uses straight truss only: six upright 50 ft towers and one six-sided screen six blocks high, turned 30 degrees against the stage, with a pillar at the middle of each side, which is how the vendor can build it, plus a screen on the back wall and a band of screen round the round stage, at the sizes of the spec sheet. Every truss is fixed; only light and video move.</p><p>The bar at the bottom has four tabs. Design picks what is built; the earlier ideas are kept there for comparison. Lights switches the three layers of the Full rig on and off: Halo on top of the truss, Prism at the six open corners, Moat on the floor and in the pit. Scene tries eleven lighting states, or daylight. View jumps to a seat and runs the sightline test; double-click any seat to stand there. Hide clears the controls off the picture.</p><p>Extra screens, under Design, adds a ribbon of screen round the rim and, on the earlier ideas, a floor and walls of screen. It is not in the spec sheet. These are sketches, not engineered designs: weights, tower bases, wind on the screens and the load on the truss all need a structural engineer and the rigging vendor before anything is built.</p>
       <p>Plan positions follow the architect's ground floor plan on ArchNet: the round wall, the arena hexagon and its slightly off-centre position, the arcade, the two stair masses, the back-of-house blocks and the forecourt fan with its columns. Press Plan lines to see those lines traced over the model. Heights follow the section and elevation. The stage height, the pit round it, the walkway beside it and the back wall's height were measured on site in November 2026. The seating rows, the height of each step, the four entrances cut into the seating and the back wall's openings are read from photographs and a 2024 drone video, so they are approximate.</p>
     </details>
   </div>
 
   <div class="dock">
-    <div class="views setups" role="group" aria-label="Setup ideas">
-      <span class="rowlabel">Setup</span>
-      <button type="button" data-setup="33" aria-pressed="false">Star 6-high</button>
-      <button type="button" data-setup="29" aria-pressed="false">Hexagon Star</button>
-      <button type="button" data-setup="20" aria-pressed="false">Hexagon</button>
-      <button type="button" data-setup="2" aria-pressed="false">Arches</button>
-      <button type="button" data-setup="6" aria-pressed="false">Arches A</button>
-      <button type="button" data-setup="7" aria-pressed="false">Arches B</button>
-      <button type="button" data-setup="5" aria-pressed="false">Ribs dome</button>
-      <button type="button" data-setup="-1" aria-pressed="false">Empty</button>
-      <button type="button" id="su-night" aria-pressed="true">Night</button>
-      <button type="button" id="su-sightbtn" aria-pressed="false">Sightlines</button>
+        <div class="su-ui" id="su-ui">
+    <div class="su-panel setups" id="su-p-design" role="group" aria-label="Design" hidden>
+    <h3>Working design</h3><div class="su-chips"><button type="button" data-setup="star" aria-pressed="false">Star 6-high</button></div>
+    <h3>Earlier ideas, kept for comparison</h3><div class="su-chips su-small"><button type="button" data-setup="29" aria-pressed="false">Hexagon Star</button><button type="button" data-setup="20" aria-pressed="false">Hexagon</button><button type="button" data-setup="2" aria-pressed="false">Arches</button><button type="button" data-setup="6" aria-pressed="false">Arches A</button><button type="button" data-setup="7" aria-pressed="false">Arches B</button><button type="button" data-setup="5" aria-pressed="false">Ribs dome</button><button type="button" data-setup="-1" aria-pressed="false">Empty</button></div>
+    <button type="button" class="su-sw" id="su-imm" aria-pressed="false"><span>Extra screens<small>A ribbon of screen round the rim. Not in the spec sheet.</small></span><i></i></button>
     </div>
-    <div class="views looks" role="group" aria-label="Lighting looks">
-      <span class="rowlabel">Scene</span>
-      <button type="button" data-look="0" aria-pressed="false">Festive</button>
-      <button type="button" data-look="1" aria-pressed="false">Sleek</button>
-      <button type="button" data-look="2" aria-pressed="false">Minimal</button>
-      <button type="button" data-look="3" aria-pressed="false">Arrival</button>
-      <button type="button" data-look="4" aria-pressed="false">Cathedral</button>
-      <button type="button" data-look="5" aria-pressed="false">Beams</button>
-      <button type="button" data-look="6" aria-pressed="false">Pulse</button>
-      <button type="button" data-look="7" aria-pressed="false">Lasers</button>
-      <button type="button" data-look="8" aria-pressed="false">Eclipse</button>
-      <button type="button" data-look="9" aria-pressed="false">Hit</button>
-      <button type="button" data-look="10" aria-pressed="false">Finale</button>
-      <button type="button" id="su-imm" aria-pressed="true">Surround</button>
+    <div class="su-panel" id="su-p-lights" role="group" aria-label="Lights" hidden>
+    <div id="su-ly"><h3>Full rig, in three layers</h3>
+    <button type="button" class="su-sw" data-ly="h" aria-pressed="true"><span>Halo<small>On top of the truss: key light, washes, beams, strobes, blinders</small></span><i></i></button>
+    <button type="button" class="su-sw" data-ly="p" aria-pressed="true"><span>Prism<small>The six open corners: pixel battens, corner beams, floor pods</small></span><i></i></button>
+    <button type="button" class="su-sw" data-ly="m" aria-pressed="true"><span>Moat<small>The floor and the pit: a curtain of beams round the stage</small></span><i></i></button>
+    </div><p id="su-ly-note" hidden>The earlier ideas carry their own lights. Pick Star 6-high under Design to switch the layers of the Full rig.</p>
+    </div>
+    <div class="su-panel looks" id="su-p-scene" role="group" aria-label="Scene" hidden>
+    <h3>Lighting scene</h3><div class="su-chips"><button type="button" data-look="0" aria-pressed="false">Festive</button><button type="button" data-look="1" aria-pressed="false">Sleek</button><button type="button" data-look="2" aria-pressed="false">Minimal</button><button type="button" data-look="3" aria-pressed="false">Arrival</button><button type="button" data-look="4" aria-pressed="false">Cathedral</button><button type="button" data-look="5" aria-pressed="false">Beams</button><button type="button" data-look="6" aria-pressed="false">Pulse</button><button type="button" data-look="7" aria-pressed="false">Lasers</button><button type="button" data-look="8" aria-pressed="false">Eclipse</button><button type="button" data-look="9" aria-pressed="false">Hit</button><button type="button" data-look="10" aria-pressed="false">Finale</button></div>
+    <button type="button" class="su-sw" id="su-night" aria-pressed="true"><span>Night<small>Switch off to see the rig in daylight</small></span><i></i></button>
+    </div>
+    <div class="su-panel" id="su-p-view" role="group" aria-label="View" hidden>
+    <h3>Look from</h3><div class="su-chips views"><button type="button" data-view="front" aria-pressed="false">Front row</button><button type="button" data-view="mid" aria-pressed="false">Mid seats</button><button type="button" data-view="top" aria-pressed="false">Top row</button><button type="button" data-view="over" aria-pressed="false">From above</button></div>
+    <button type="button" class="su-sw" id="su-sightbtn" aria-pressed="false"><span>Sightline test<small>Marks sample seats: green sees every performer</small></span><i></i></button>
+    <p id="su-sight" hidden></p>
+    </div>
+    <div class="su-bar" role="toolbar" aria-label="Controls"><button type="button" class="su-tab" data-tab="design" aria-expanded="false" aria-controls="su-p-design"><small>Design</small><b id="su-t-design"></b></button><button type="button" class="su-tab" data-tab="lights" aria-expanded="false" aria-controls="su-p-lights"><small>Lights</small><b id="su-t-lights"></b></button><button type="button" class="su-tab" data-tab="scene" aria-expanded="false" aria-controls="su-p-scene"><small>Scene</small><b id="su-t-scene"></b></button><button type="button" class="su-tab" data-tab="view" aria-expanded="false" aria-controls="su-p-view"><small>View</small><b id="su-t-view"></b></button><button type="button" id="su-clean" title="Hide the controls">Hide</button></div>
     </div>
     <div class="views ideas" role="group" aria-label="Show ideas" hidden>
       <span class="rowlabel">Ideas</span>
@@ -244,7 +275,7 @@ body {
       <button type="button" id="i-laari" data-idea="laari" aria-pressed="false">Chase</button>
       <button type="button" id="i-gulpashi" data-idea="gulpashi" aria-pressed="false">Petals</button>
     </div>
-    <div class="views" role="group" aria-label="Viewpoints">
+    <div class="views" role="group" aria-label="Viewpoints" hidden>
       <span class="rowlabel">View</span>
       <button type="button" id="v-aerial" data-view="aerial" aria-pressed="true">Aerial</button>
       <button type="button" id="v-forecourt" data-view="forecourt" aria-pressed="false">Forecourt</button>
@@ -252,10 +283,6 @@ body {
       <button type="button" id="v-seats" data-view="seats" aria-pressed="false">Seats</button>
       <button type="button" id="v-arena" data-view="arena" aria-pressed="false">Arena floor</button>
       <button type="button" id="v-plan" data-view="plan" aria-pressed="false">Plan</button>
-      <button type="button" id="v-front" data-view="front" aria-pressed="false">Front row</button>
-      <button type="button" id="v-mid" data-view="mid" aria-pressed="false">Mid seats</button>
-      <button type="button" id="v-top" data-view="top" aria-pressed="false">Top row</button>
-      <button type="button" id="v-over" data-view="over" aria-pressed="false">From above</button>
       <button type="button" id="v-spin" aria-pressed="false">Spin</button>
       <button type="button" id="v-lines" aria-pressed="false">Plan lines</button>
     </div>
@@ -263,6 +290,7 @@ body {
   </div>
   <div class="pad" id="pad" role="group" aria-label="Walk: push up to go forward, sideways to turn"><i></i></div>
 
+  <button type="button" id="su-show" hidden>Show controls</button>
   <div id="fail" hidden>This model needs WebGL, which this browser or device has switched off.</div>
 </div>
 
@@ -1314,19 +1342,21 @@ body {
   // ----- lights: each kind is its own shape, clamped under a chord (or standing on one) -----
   function suFx() { return { spot: [], wash: [], strobe: [], bar: [], blind: [] }; }
   function suRingPts(r, y, n, off) { var pts = [], i; for (i = 0; i < n; i++) { var a = (i + (off || 0.5)) / n * Math.PI * 2; pts.push(new V3(r * Math.cos(a), y, r * Math.sin(a))); } return pts; }
-  function suAddSpots(fx, pts, kind, up, len) { pts.forEach(function (p, i) { fx.spot.push({ p: p, kind: kind, up: !!up, len: len || 26, ph: i * 1.7 + p.x }); }); }
-  function suAddWash(fx, pts, aim) { pts.forEach(function (p) { fx.wash.push({ p: p, aim: aim ? aim(p) : null }); }); }
-  function suAddStrobes(fx, pts, out) { pts.forEach(function (p) { fx.strobe.push({ p: p, out: out }); }); }
-  function suAddBlind(fx, pts) { pts.forEach(function (p) { fx.blind.push({ p: p }); }); }
-  function suAddTo(fx, pts, to, up, sway) { pts.forEach(function (p, i) { var t2 = typeof to === 'function' ? to(p, i) : to; fx.spot.push({ p: p, kind: 'to', to: t2, up: !!up, len: Math.max(6, p.distanceTo(t2)), sway: sway || 0, ph: i * 1.7 + p.x }); }); }      // a beam that always points at one place, whatever the scene
+  function suAddSpots(fx, pts, kind, up, len) { pts.forEach(function (p, i) { fx.spot.push({ tg: fx.tg, p: p, kind: kind, up: !!up, len: len || 26, ph: i * 1.7 + p.x }); }); }
+  function suAddWash(fx, pts, aim) { pts.forEach(function (p) { fx.wash.push({ tg: fx.tg, p: p, aim: aim ? aim(p) : null }); }); }
+  function suAddStrobes(fx, pts, out) { pts.forEach(function (p) { fx.strobe.push({ tg: fx.tg, p: p, out: out }); }); }
+  function suAddBlind(fx, pts) { pts.forEach(function (p) { fx.blind.push({ tg: fx.tg, p: p }); }); }
+  function suAddTo(fx, pts, to, up, sway) { pts.forEach(function (p, i) { var t2 = typeof to === 'function' ? to(p, i) : to; fx.spot.push({ tg: fx.tg, p: p, kind: 'to', to: t2, up: !!up, len: Math.max(6, p.distanceTo(t2)), sway: sway || 0, ph: i * 1.7 + p.x }); }); }      // a beam that always points at one place, whatever the scene
   function suRim(dr, deg, y) { return P(R + dr, deg, y); }      // a point on the venue's rim wall (suPoly has its own P and R, so it calls this)
   function suAddGlow(fx, p, w, h) { fx.bar.push({ p: p, d: suUpV, w: w / 0.08, h: h }); }      // a block of light, such as one LED unit in an archway
-  function suAddBars(fx, p1, p2, n) { var d = p2.clone().sub(p1).normalize(), i; for (i = 0; i < n; i++) fx.bar.push({ p: p1.clone().lerp(p2, (i + 0.5) / n), d: d }); }
+  function suAddBars(fx, p1, p2, n) { var d = p2.clone().sub(p1).normalize(), i; for (i = 0; i < n; i++) fx.bar.push({ tg: fx.tg, p: p1.clone().lerp(p2, (i + 0.5) / n), d: d }); }
   function suInst(g, geo, mat, n) { var im = new T.InstancedMesh(geo, mat, Math.max(1, n)); im.count = n; im.visible = n > 0; g.add(im); return im; }      // an empty set is never drawn: it has no colours of its own and would break the shared material
   function suSet(im, i, pos, quat, sx, sy, sz) { suO.position.copy(pos); if (quat) suO.quaternion.copy(quat); else suO.quaternion.set(0, 0, 0, 1); suO.scale.set(sx || 1, sy || 1, sz || 1); suO.updateMatrix(); im.setMatrixAt(i, suO.matrix); }
   var suTick = 0, suQ = new T.Quaternion(), suP = new V3(), suWhite = new T.Color(1, 1, 1), suCol = new T.Color();
   function suFixBuild(g, fx) {
     var rec = { spots: [], head: null, lens: null }, i;
+    g.userData.fxn = { beamsFixed: fx.spot.filter(function (q) { return q.kind === 'to'; }).length, spots: fx.spot.filter(function (q) { return q.kind !== 'to'; }).length, kinds: fx.spot.reduce(function (m, q) { m[q.kind] = (m[q.kind] || 0) + 1; return m; }, {}), wash: fx.wash.length, strobe: fx.strobe.length, bar: fx.bar.length, blind: fx.blind.length };      // counts, for the fixture lists
+    g.userData.fxl = [['spot', fx.spot], ['wash', fx.wash], ['strobe', fx.strobe], ['bar', fx.bar], ['blind', fx.blind]].map(function (e) { return e[1].map(function (q) { return [e[0], q.tg || '', +q.p.x.toFixed(2), +(q.p.y - suY).toFixed(2), +q.p.z.toFixed(2), q.d ? +Math.abs(q.d.y).toFixed(1) : 0]; }); }).reduce(function (m, e) { return m.concat(e); }, []);      // every fixture: type, group, x, height above the stage floor, z, upright
     // moving-head spots: clamp and base on the chord, a yoke, a barrel that points, a lens that glows
     var nS = fx.spot.length, base = suInst(g, new T.BoxGeometry(0.34, 0.12, 0.3), suDark, nS), yoke = suInst(g, new T.BoxGeometry(0.4, 0.3, 0.1), suDark, nS);
     rec.head = suInst(g, new T.CylinderGeometry(0.13, 0.11, 0.4, 10), suDark, nS); rec.lens = suInst(g, new T.CylinderGeometry(0.115, 0.115, 0.03, 12), mSpot, nS);
@@ -1810,23 +1840,27 @@ body {
     // ----- LIGHTING CONCEPTS (8 Dec 2026): four ways to light the Hexagon, each built round one idea -----
     if (FXS) {
       var yTop = yO + 0.25, apex = new V3(0, suY + 27, 0);
-      var tw = function (kk, dr, y, da) { return PA(RC + (dr || 0), 60 * kk + (da || 0), suY + y); };
-      var keyN = FXS === 'halo' ? [0.2, 0.4, 0.6, 0.8] : [0.3, 0.7];
-      suAddSpots(fx, sidePts(RO, yTop, keyN, -0.25), 'in', true);      // key light on the performers from all six sides, standing on the truss above the screen
+      var MID = !!o.mid, yTr = yO + 0.55;      // MID: towers at the middle of each side, with the line array hanging in front of each one
+      var tw = function (kk, dr, y, da) { return PA(RC + (dr || 0), 60 * kk + TOFF + (da || 0), suY + y); };
+      var twBars = function (kk) { if (!MID) { suAddBars(fx, tw(kk, 0.36, 9.7), tw(kk, 0.36, 15.0), 5); return; } [-2.6, 2.6].forEach(function (da) { suAddBars(fx, tw(kk, 0, yTr - suY + 0.3, da), tw(kk, 0, 15.0, da), 4); }); };      // a mid-side tower's outer face is behind its line array, so the battens go on its two sides
+      var keyN = FXS === 'halo' || FXS === 'combo' ? [0.2, 0.4, 0.6, 0.8] : [0.3, 0.7];
+      fx.tg = 'key';
+      var LYc = o.ly === undefined ? 'hpm' : o.ly, hasH = LYc.indexOf('h') >= 0, hasP = LYc.indexOf('p') >= 0, hasM = LYc.indexOf('m') >= 0;      // the Full rig's three layers, each of which the page can switch off
+      if (FXS !== 'combo' || hasH) suAddSpots(fx, sidePts(RO, yTop, keyN, -0.25), 'in', true);      // key light on the performers from all six sides, standing on the truss above the screen
       if (FXS === 'cage') {      // beams draw the dome that the curved truss could not
         for (k = 0; k < 6; k++) {
           suAddTo(fx, [tw(k, 0, HEAD + 0.25, -1.4), tw(k, 0, HEAD + 0.25, 1.4), tw(k, -0.22, HEAD + 0.25)], apex, true);      // three on each tower head, all meeting at one point 90 ft up
-          suAddTo(fx, [PA(RC - 1.7, 60 * k - 5, suY + 0.02), PA(RC - 1.7, 60 * k + 5, suY + 0.02)], apex, true);              // two at each tower foot, so every rib of light starts at the floor
+          suAddTo(fx, [PA(RC - 1.7, 60 * k + TOFF - 5, suY + 0.02), PA(RC - 1.7, 60 * k + TOFF + 5, suY + 0.02)], apex, true);              // two at each tower foot, so every rib of light starts at the floor
           [11.6, 13.6].forEach(function (h) { suAddTo(fx, [tw(k, -0.5, h, 2.2)], tw(k + 1, -0.5, h + 0.45, -2.2), true); });   // tower to tower: two hexagons of light in the air above the screen
-          suAddBars(fx, tw(k, 0.36, 9.7), tw(k, 0.36, 15.0), 5);
+          twBars(k);
         }
-        suAddSpots(fx, sidePts(RO, yTop, [0.2, 0.5, 0.8], 0.25), 'out', true);
+        suAddSpots(fx, sidePts(RO, yTop, MID ? [0.18, 0.36, 0.64, 0.82] : [0.2, 0.5, 0.8], 0.25), 'out', true);
       } else if (FXS === 'halo') {      // everything on the one truss: the workhorse
-        suAddWash(fx, sidePts(RO, yTop, [0.3, 0.5, 0.7], -0.25), function (pp) { return new V3(-pp.x * 0.75, suY + 1.2 - pp.y - 0.3, -pp.z * 0.75); });
-        suAddSpots(fx, sidePts(RO, yTop, [0.1, 0.3, 0.5, 0.7, 0.9], 0.25), 'out', true);
+        suAddWash(fx, sidePts(RO, yTop, MID ? [0.12, 0.3, 0.7, 0.88] : [0.3, 0.5, 0.7], -0.25), function (pp) { return new V3(-pp.x * 0.75, suY + 1.2 - pp.y - 0.3, -pp.z * 0.75); });
+        suAddSpots(fx, sidePts(RO, yTop, MID ? [0.08, 0.24, 0.4, 0.6, 0.76, 0.92] : [0.1, 0.3, 0.5, 0.7, 0.9], 0.25), 'out', true);
         suAddStrobes(fx, sidePts(RO, yTop + 0.16, [0.2, 0.8], 0.25), true);
-        suAddBlind(fx, sidePts(RO, yTop, [0.4, 0.6], 0.3));
-        for (k = 0; k < 6; k++) { suAddBars(fx, polyPt(RO, (k + 0.06) / 6, yTop + 0.2, 0.36), polyPt(RO, (k + 0.94) / 6, yTop + 0.2, 0.36), 9); suAddBars(fx, tw(k, 0.36, 9.7), tw(k, 0.36, 15.0), 5); }
+        suAddBlind(fx, sidePts(RO, yTop, MID ? [0.32, 0.68] : [0.4, 0.6], 0.3));
+        for (k = 0; k < 6; k++) { suAddBars(fx, polyPt(RO, (k + 0.06) / 6, yTop + 0.2, 0.36), polyPt(RO, (k + 0.94) / 6, yTop + 0.2, 0.36), 9); twBars(k); }
       } else if (FXS === 'moat') {      // light from the pit: fixtures hidden 4 ft below the stage, a curtain of beams between the stage and the seats
         var apP = (STAGE_A + ARENA_A) / 2, rcP = apP / CS, yPit = suY - FLOOR + 0.3;
         for (k = 0; k < 6; k++) {
@@ -1834,7 +1868,7 @@ body {
             [0.1, 0.23, 0.37, 0.5, 0.63, 0.77, 0.9].forEach(function (f) { var a1 = PA(rcP, 60 * k, yPit), b1 = PA(rcP, 60 * k + 60, yPit), pp = a1.lerp(b1, f); suAddTo(fx, [pp], new V3(pp.x * 0.93, suY + 30, pp.z * 0.93), true); });
             suAddWash(fx, [0.3, 0.7].map(function (f) { return PA(rcP, 60 * k, yPit).lerp(PA(rcP, 60 * k + 60, yPit), f); }), function (pp) { return new V3(-pp.x * 0.5, 7, -pp.z * 0.5); });
           }
-          suAddTo(fx, [PA(RC - 1.7, 60 * k - 5, suY + 0.02), PA(RC - 1.7, 60 * k + 5, suY + 0.02)], function (pp) { return new V3(pp.x, suY + 30, pp.z); }, true);
+          suAddTo(fx, [PA(RC - 1.7, 60 * k + TOFF - 5, suY + 0.02), PA(RC - 1.7, 60 * k + TOFF + 5, suY + 0.02)], function (pp) { return new V3(pp.x, suY + 30, pp.z); }, true);
         }
         suAddSpots(fx, suRingPts(5.7, suY + 0.02, 12), 'sky', true);
       } else if (FXS === 'bowl') {      // light the building and the audience: the far side of the bowl is everyone's backdrop
@@ -1842,12 +1876,54 @@ body {
         var rimP = []; for (k = 0; k < 24; k++) rimP.push(suRim(-0.55, 15 * k + 7.5, H_TOP + 0.14)); suAddSpots(fx, rimP, 'rim', true, 38);
         for (k = 0; k < 6; k++) {
           [-1, 1].forEach(function (sg) {      // from each tower, above the screen, washes that paint the two banks of seats beside it
-            suAddTo(fx, [tw(k, 0.5, 11.2, sg * 2.2)], PA(21, 60 * k + sg * 24, suY + 6.0), true);
-            suAddTo(fx, [tw(k, 0.5, 12.8, sg * 2.2)], PA(27, 60 * k + sg * 20, suY + 9.0), true);
+            suAddTo(fx, [tw(k, MID ? 0.2 : 0.5, 11.2, sg * (MID ? 5.5 : 2.2))], PA(21, 60 * k + TOFF + sg * 24, suY + 6.0), true);
+            suAddTo(fx, [tw(k, MID ? 0.2 : 0.5, 12.8, sg * (MID ? 5.5 : 2.2))], PA(27, 60 * k + TOFF + sg * 20, suY + 9.0), true);
           });
-          suAddBars(fx, polyPt(RO, (k + 0.06) / 6, yTop + 0.2, 0.36), polyPt(RO, (k + 0.94) / 6, yTop + 0.2, 0.36), 9); suAddBars(fx, tw(k, 0.36, 9.7), tw(k, 0.36, 15.0), 5);
+          suAddBars(fx, polyPt(RO, (k + 0.06) / 6, yTop + 0.2, 0.36), polyPt(RO, (k + 0.94) / 6, yTop + 0.2, 0.36), 9); twBars(k);
         }
         suAddSpots(fx, sidePts(RO, yTop, [0.25, 0.75], 0.25), 'out', true);
+      } else if (FXS === 'combo') {      // the working rig (9 Dec 2026): Halo as the base, Prism at the six open corners, Moat in the pit. Where two ideas put the same lamp in the same place it is there once
+        // HALO, on top of the truss. Inner chord: key and wash. Outer chord: beams, strobes, blinders, a line of battens
+        if (hasH) {
+        fx.tg = 'wash'; suAddWash(fx, sidePts(RO, yTop, [0.12, 0.3, 0.7, 0.88], -0.25), function (pp) { return new V3(-pp.x * 0.75, suY + 1.2 - pp.y - 0.3, -pp.z * 0.75); });
+        fx.tg = 'beam'; suAddSpots(fx, sidePts(RO, yTop, [0.24, 0.4, 0.6, 0.76], 0.25), 'out', true);
+        fx.tg = 'strobe'; suAddStrobes(fx, sidePts(RO, yTop + 0.16, [0.165, 0.835], 0.25), true);
+        fx.tg = 'blind'; suAddBlind(fx, sidePts(RO, yTop, [0.32, 0.68], 0.3));
+        for (k = 0; k < 6; k++) { fx.tg = 'trussbar'; suAddBars(fx, polyPt(RO, (k + 0.06) / 6, yTop + 0.2, 0.36), polyPt(RO, (k + 0.94) / 6, yTop + 0.2, 0.36), 9); fx.tg = 'towerbar'; twBars(k); }
+        }
+        if (hasP) {
+        // PRISM, at the six open corners: a blade of battens down each one, a pod of beams and a blinder above it, a pod of beams on the floor below it
+        var rScC = (RO * CS + 0.3) / CS, yStC = yO - 0.34, ySbC = yStC - (o.rows || 4) * 0.5;
+        for (k = 0; k < 6; k++) {
+          var caC = OFFA + 60 * k;
+          fx.tg = 'cornerbar'; [-0.7, 0.7].forEach(function (da) { suAddBars(fx, PA(rScC + 0.1, caC + da, ySbC), PA(rScC + 0.1, caC + da, yStC), Math.max(2, Math.round((yStC - ySbC) / 1.0))); });
+          fx.tg = 'cornerblind'; suAddBlind(fx, [PA(RO + 0.32, caC, yTop)]);
+          fx.tg = 'floorpod'; if (Math.abs(caC - 90) > 1) suAddTo(fx, [-4, 0, 4].map(function (d) { return PA(STAGE_A - 0.45, caC + d, suY + 0.02); }), (function (cc) { return function (pp, ii) { return PA(rScC + 1.0, cc + (ii - 1) * 9, suY + 30); }; })(caC), true);
+        }
+        fx.tg = 'cornerbeam'; suAddSpots(fx, sidePts(RO, yTop, [0.035, 0.09, 0.91, 0.965], 0.25), 'out', true);
+        }
+        if (hasM) {
+        // MOAT, in the pit on the five audience sides, plus beams at the tower feet and round the round stage
+        var apC = (STAGE_A + ARENA_A) / 2, rcC = apC / CS, yPitC = suY - FLOOR + 0.3;
+        for (k = 0; k < 6; k++) {
+          if (k !== 1) {
+            fx.tg = 'pitbeam'; [0.1, 0.23, 0.37, 0.5, 0.63, 0.77, 0.9].forEach(function (f) { var pp = PA(rcC, 60 * k, yPitC).lerp(PA(rcC, 60 * k + 60, yPitC), f); suAddTo(fx, [pp], new V3(pp.x * 0.93, suY + 30, pp.z * 0.93), true); });
+            fx.tg = 'pitwash'; suAddWash(fx, [0.3, 0.7].map(function (f) { return PA(rcC, 60 * k, yPitC).lerp(PA(rcC, 60 * k + 60, yPitC), f); }), function (pp) { return new V3(-pp.x * 0.5, 7, -pp.z * 0.5); });
+          }
+          fx.tg = 'towerfoot'; suAddTo(fx, [PA(RC - 1.7, 60 * k + TOFF - 5, suY + 0.02), PA(RC - 1.7, 60 * k + TOFF + 5, suY + 0.02)], function (pp) { return new V3(pp.x, suY + 30, pp.z); }, true);
+        }
+        fx.tg = 'ring'; suAddSpots(fx, suRingPts(5.7, suY + 0.02, 12), 'sky', true);
+        }
+      } else if (FXS === 'prism') {      // the six open corners of the turned screen (9 Dec 2026): a blade of light down each corner, a pod of beams on the truss above it, a pod on the floor below it
+        var rSc = (RO * CS + 0.3) / CS, ySt = yO - 0.34, ySb = ySt - (o.rows || 4) * 0.5;
+        for (k = 0; k < 6; k++) {
+          var ca = OFFA + 60 * k;      // the way this corner points: at the middle of a bank, or at the back wall
+          [-0.7, 0.7].forEach(function (da) { suAddBars(fx, PA(rSc + 0.1, ca + da, ySb), PA(rSc + 0.1, ca + da, ySt), Math.max(2, Math.round((ySt - ySb) / 1.0))); });      // pixel battens standing the height of the screen: they also cover the join between two faces
+          suAddBlind(fx, [PA(RO + 0.32, ca, yTop)]);
+          if (Math.abs(ca - 90) > 1) suAddTo(fx, [-4, 0, 4].map(function (d) { return PA(STAGE_A - 0.45, ca + d, suY + 0.02); }), (function (cc) { return function (pp, ii) { return PA(rSc + 1.0, cc + (ii - 1) * 9, suY + 30); }; })(ca), true);      // floor pod at the platform edge under the corner; none against the back wall
+        }
+        suAddSpots(fx, sidePts(RO, yTop, [0.035, 0.09, 0.91, 0.965], 0.25), 'out', true);      // four beams on the truss either side of every corner
+        suAddStrobes(fx, sidePts(RO, yTop + 0.16, [0.06, 0.94], 0.25), true);
       }
     }
     // the crown: lasers and the hard column of light on the singers. With towers there is no crown, so one straight stick lies across the inner screen's truss.
@@ -2085,13 +2161,39 @@ body {
       pts: ['Truss and pillars as Hexagon Star: six upright pillars 50 ft tall, one at the middle of each side, 27 ft from the centre of the stage; the hexagon turned 30 degrees against the stage', 'Hexagon screen: six faces of 20 by 6 blocks (500 mm, 128 px a block), each 2,560 by 768 px, 32.8 ft wide and 9.8 ft high, joined at the corners with no gap; 720 blocks in all, 240 more than the 4-high screen', 'Its lower edge hangs 22 ft above the stage floor, as before, and its top edge 31.8 ft', 'Back wall screen and the band round the round stage as Hexagon. No screen on the floor', 'Line arrays hang from short arms on the pillars with their tops at 44 ft', 'Sightline test: no seat has a performer hidden by a screen or a light. A seat in the top rows can read about 580 sq ft of screen on average, against about 445 sq ft with the 4-high screen', 'Pillars stand where they do in Hexagon Star, so the pillar test is the same: 9% of seats in the middle third of each bank, 48% at the ends, 35% of all seats have a pillar between them and at least one performer', 'To ask the vendor: every beam carries half as much screen again, in weight and in wind, and each half of a face hangs out about 16 ft from its pillar. Also whether the truss, now about 33 ft up, clears the bottom of the line arrays, and whether each screen can pass in one piece in front of its pillar', 'Nothing here is engineered'] },
     // six separate screens (8 Dec 2026): one screen centred on each side of the Hexagon Star, corners open. Pictures by number: 34 = 16 by 6 blocks, 35 = 14 by 6
     { name: 'HEXAGON STAR SIX SCREENS', sub: '16 by 6', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, scols: 16, mid: true, turn: true }); }, pitch: 'Six separate screens.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true },
-    { name: 'HEXAGON STAR SIX SCREENS', sub: '14 by 6', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, scols: 14, mid: true, turn: true }); }, pitch: 'Six separate screens.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true }
+    { name: 'HEXAGON STAR SIX SCREENS', sub: '14 by 6', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, scols: 14, mid: true, turn: true }); }, pitch: 'Six separate screens.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true },
+    // lighting ideas on Star 6-high (9 Dec 2026): pictures by number, 36 Halo, 37 Prism, 38 Cage of light, 39 Moat, 40 The Bowl
+    { name: 'HALO', sub: 'Lighting idea 1 on Star 6-high', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, mid: true, turn: true, fxset: 'halo' }); }, pitch: 'Everything on the one truss.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true },
+    { name: 'PRISM', sub: 'Lighting idea 2 on Star 6-high', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, mid: true, turn: true, fxset: 'prism' }); }, pitch: 'The six open corners.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true },
+    { name: 'CAGE OF LIGHT', sub: 'Lighting idea 3 on Star 6-high', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, mid: true, turn: true, fxset: 'cage' }); }, pitch: 'Beams draw the dome.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true },
+    { name: 'MOAT', sub: 'Lighting idea 4 on Star 6-high', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, mid: true, turn: true, fxset: 'moat' }); }, pitch: 'Light from the pit.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true },
+    { name: 'THE BOWL', sub: 'Lighting idea 5 on Star 6-high', make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, mid: true, turn: true, fxset: 'bowl' }); }, pitch: 'Light the building and the audience.', pts: ['Sketch only'], ownWall: true, noFloor: true, sketch: true }
   ];
+  // STAR 6-HIGH with the Full rig (9 Dec 2026), the working design. The rig is three layers, Halo, Prism and Moat, and the page can switch each one off:
+  // 41 = all three, 42 to 47 = the other mixes, 48 = no show lights. Counts are those of the fixture list sent that day.
+  function suStarEntry(ly) {
+    var nm = [], pts = ['Straight truss only: six upright pillars 50 ft tall, one at the middle of each side of a hexagon of truss turned 30 degrees against the stage',
+      'Screen: six faces of 20 by 6 blocks, each 32.8 ft wide and 9.8 ft high, joined at the corners with no gap, from 22 ft to 31.8 ft above the stage floor; a 16 by 6 block screen on the back wall; a band of screen round the round stage'];
+    if (ly.indexOf('h') >= 0) { nm.push('Halo'); pts.push('Halo, on top of the truss about 34 ft up: 24 key spots, 24 washes, 24 beams, 12 strobes, 12 blinders and 54 pixel battens, with 48 more battens up the sides of the towers'); }
+    if (ly.indexOf('p') >= 0) { nm.push('Prism'); pts.push('Prism, the six open corners: 36 pixel battens down the corners of the screen, 24 beams and 6 blinders on the truss above them, 15 beams on the stage floor below'); }
+    if (ly.indexOf('m') >= 0) { nm.push('Moat'); pts.push('Moat, the floor and the pit: 35 beams and 10 washes in the pit on the five audience sides, 12 beams at the tower feet, 12 round the round stage'); }
+    pts.push(nm.length === 3 ? 'All three: 146 moving heads, 34 washes, 12 strobes, 18 blinders and 162 pixel battens, about 380 kg of lights on each side of the truss. No extra truss' : 'Switch the layers on and off under Lights');
+    pts.push('Sightline test with all three layers: no seat has a performer hidden by a screen or a light', 'Nothing here is engineered: the vendor and a structural engineer must confirm what the truss and towers can carry');
+    return { name: 'STAR 6-HIGH', sub: nm.length === 3 ? 'Full rig' : nm.length ? nm.join(' + ') : 'No show lights', star: ly === '-' ? '' : ly, ownWall: true, noFloor: true,
+      make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, mid: true, turn: true, fxset: 'combo', ly: ly }); },
+      pitch: 'The working design: one six-sided screen six blocks high on straight truss, lit by the Full rig. Light comes from three heights, above the screen, down its corners, and from the floor and the pit, so each song can lead with a different layer.', pts: pts };
+  }
+  ['hpm', 'h', 'p', 'm', 'hp', 'hm', 'pm', '-'].forEach(function (ly) { SETUPS.push(suStarEntry(ly)); });
   var suWant = (/[?&]shot=(\d+)/.exec(location.search) || [])[1];
-  SETUPS.forEach(function (s, i) { if (s.sketch && +suWant !== i) { suGroups.push(null); return; } var g = s.make(); g.visible = false; scene.add(g); suGroups.push(g); });
+  SETUPS.forEach(function () { suGroups.push(null); });
+  function suGet(i) {      // a setup is built the first time it is asked for, so the page opens fast and only holds what has been looked at
+    if (!(i >= 0) || !SETUPS[i]) return null;
+    if (!suGroups[i]) { var n0 = suScreens.length, g = SETUPS[i].make(), k; g.visible = false; scene.add(g); suGroups[i] = g; for (k = n0; k < suScreens.length; k++) suScreens[k].userData.par = k - n0; if (suReady) suApplyLook(suLook); }
+    return suGroups[i];
+  }
 
   // ----- surround: screen on the floor, behind the stage and round the rim, so the whole bowl is inside the picture -----
-  var suImmOn = true, suImm = new T.Group(), suImmWalls = new T.Group(), suImmFloor = new T.Group(), suImmFloorS = new T.Group(); suImm.visible = false; suImm.add(suImmWalls); suImm.add(suImmFloor); suImm.add(suImmFloorS); suImmFloorS.visible = false; scene.add(suImm);
+  var suImmOn = false, suImm = new T.Group(), suImmWalls = new T.Group(), suImmFloor = new T.Group(), suImmFloorS = new T.Group(); suImm.visible = false; suImm.add(suImmWalls); suImm.add(suImmFloor); suImm.add(suImmFloorS); suImmFloorS.visible = false; scene.add(suImm);
   (function () {
     suReg = suScreensSur;
     var mem = suMembers(), fm = new T.MeshBasicMaterial({ map: texDance, fog: false, toneMapped: false }); fm.userData.floor = true; suReg.push(fm);
@@ -2144,7 +2246,7 @@ body {
     bSpot.color.set(L.spot); bSpot.opacity = L.spotOp; bSpot2.color.set(L.spot2 || L.spot); bSpot2.opacity = L.spotOp; bWash.color.set(L.wash); bWash.opacity = L.washOp;
     suFloorMode = L.floor || 'rays'; bColumn.color.set(L.columnCol || 0xffffff);
     [[suScreens, L.screen], [suScreensSur, L.sur]].forEach(function (q) {
-      q[0].forEach(function (m, k) { m.color.setRGB(q[1][0], q[1][1], q[1][2]); m.map = m.userData.floor ? suFloorVis.t : SU_VIS[k % 2 && L.vis2 ? L.vis2 : L.vis].t; m.needsUpdate = true; });
+      q[0].forEach(function (m, k) { m.color.setRGB(q[1][0], q[1][1], q[1][2]); m.map = m.userData.floor ? suFloorVis.t : SU_VIS[(m.userData.par === undefined ? k : m.userData.par) % 2 && L.vis2 ? L.vis2 : L.vis].t; m.needsUpdate = true; });
     });
     suCol.set(L.spot === OFF ? 0xff2020 : L.spot); suFloorPal[0] = '#' + suCol.getHexString(); suCol.set(L.wash === OFF ? 0x400000 : L.wash); suFloorPal[1] = '#' + suCol.getHexString();
     bLaser.color.set(L.laser || 0xffffff); bLaser.opacity = L.laser ? L.laserOp : 0; bColumn.opacity = L.column || 0;
@@ -2155,11 +2257,11 @@ body {
   Array.prototype.forEach.call(document.querySelectorAll('.looks button[data-look]'), function (bn) { bn.addEventListener('click', function () { suApplyLook(+bn.getAttribute('data-look')); }); });
 
   function suSetup(i) {
-    suCur = i;
+    suCur = i; suGet(i);
     suGroups.forEach(function (g, k) { if (g) g.visible = k === i; });
     suImm.visible = suImmOn && i >= 0; suImmWalls.visible = !(SETUPS[i] && SETUPS[i].ownWall); suImmFloorS.visible = !!(SETUPS[i] && SETUPS[i].smallFloor); suImmFloor.visible = !suImmFloorS.visible && !(SETUPS[i] && SETUPS[i].noFloor);
     var s = SETUPS[i], card = document.getElementById('su-card');
-    Array.prototype.forEach.call(document.querySelectorAll('.setups button[data-setup]'), function (bn) { bn.setAttribute('aria-pressed', +bn.getAttribute('data-setup') === i ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.setups button[data-setup]'), function (bn) { var ds = bn.getAttribute('data-setup'); bn.setAttribute('aria-pressed', (ds === 'star' ? !!(s && s.star !== undefined) : +ds === i) ? 'true' : 'false'); });
     card.hidden = !s;
     if (s) {
       document.getElementById('su-name').textContent = s.name; document.getElementById('su-sub').textContent = s.sub;      /* Mothership, Crown, Pillars and Stack are switched off at the user's request: their code stays, and build.py holds the buttons */ document.getElementById('su-pitch').textContent = s.pitch;
@@ -2168,8 +2270,9 @@ body {
     }
     if (suReady) applyIdeas();
     if (suSightOn) suSightShow(true);
+    suUi();
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.setups button[data-setup]'), function (bn) { bn.addEventListener('click', function () { suSetup(+bn.getAttribute('data-setup')); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.setups button[data-setup]'), function (bn) { bn.addEventListener('click', function () { var ds = bn.getAttribute('data-setup'); suSetup(ds === 'star' ? suStar() : +ds); }); });
   document.getElementById('su-night').addEventListener('click', function () {
     forceNight = !forceNight; this.setAttribute('aria-pressed', forceNight ? 'true' : 'false'); applyIdeas();
   });
@@ -2177,7 +2280,7 @@ body {
   // ----- sightlines: from seats all over the bowl, is the line to each performer's head and chest clear? -----
   var SU_BANKS = ['north-east', 'north', 'north-west', 'south-west', 'south', 'south-east'], suSightPts = null, suSightOn = false;
   function suSight(i, dense) {      // dense: every row and 33 places along it, pillars only (no ray casting), to map the narrow shadows of the towers
-    var g = suGroups[i], solid = [], lattice = [], rc = new T.Raycaster(), eye = new V3(), dir = new V3(), seats = [], bands = {};
+    var g = suGet(i), solid = [], lattice = [], rc = new T.Raycaster(), eye = new V3(), dir = new V3(), seats = [], bands = {};
     if (!g) return null;
     scene.updateMatrixWorld(true);
     [g, suImm.visible ? suImm : null].forEach(function (root) {
@@ -2245,14 +2348,14 @@ body {
     var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     suSightPts = new T.Points(geo, new T.PointsMaterial({ size: 3.2, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, fog: false })); suSightPts.frustumCulled = false; scene.add(suSightPts);
     var n = res.seats.length, low = res.seats.filter(function (s) { return s.read < 15; }).length;
-    el.textContent = 'Sightlines from ' + n + ' sample seats: ' + Math.round(100 * (n - bad - part) / n) + '% see every performer clear of screens and lights (green), ' + Math.round(100 * part / n) + '% lose one to three of the nine (amber), ' + Math.round(100 * bad / n) + '% lose more (red). Truss alone is not counted as blocking. Screens: ' + Math.round(100 * (n - low) / n) + '% of seats can read at least 15 m2 of the rig\'s screen head-on.';
+    el.textContent = 'Sightlines from ' + n + ' sample seats: ' + Math.round(100 * (n - bad - part) / n) + '% see every performer clear of screens and lights (green), ' + Math.round(100 * part / n) + '% lose one to three of the nine (amber), ' + Math.round(100 * bad / n) + '% lose more (red). Truss alone is not counted as blocking. Screens: ' + Math.round(100 * (n - low) / n) + '% of seats can read at least 160 sq ft of the rig\'s screen head-on.';
   }
   document.getElementById('su-sightbtn').addEventListener('click', function () { suSightShow(!suSightOn); });
-  window.__suSight = suSight;
+  window.__suSight = suSight; window.__suFxn = function (i) { return suGet(i) && suGroups[i].userData.fxn; };
+  window.__suFxl = function (i) { return suGet(i) && suGroups[i].userData.fxl; };
   function suInit() {
     suReady = true;
-    if (window.matchMedia && window.matchMedia('(min-width: 760px)').matches) document.getElementById('su-more').open = true;
-    suApplyLook(2); suSetup(33);      // opens on Star 6-high, the working design and the rig of spec sheet Rev G, in the Minimal scene (asked for on 8 Dec 2026)
+    suApplyLook(2); suSetup(suStar());      // opens on Star 6-high with the Full rig, the working design, in the Minimal scene
   }
   function suAim(rec, L, tt) {                   // every moving head and its beam point where the scene sends them
     for (var i = 0; i < rec.spots.length; i++) {
@@ -2316,6 +2419,37 @@ body {
     }
     suAim(rec, L, tt);
   }
+  // ----- the control bar (9 Dec 2026): four tabs, Design, Lights, Scene and View. A tab opens one panel and shows what is chosen in it; Hide clears every control off the picture -----
+  var suLy = { h: true, p: true, m: true }, SU_STAR = {};
+  SETUPS.forEach(function (s, i) { if (s.star !== undefined) SU_STAR[s.star] = i; });
+  function suStar() { return SU_STAR[(suLy.h ? 'h' : '') + (suLy.p ? 'p' : '') + (suLy.m ? 'm' : '')]; }
+  function suUi() {
+    var s = SETUPS[suCur], star = !!(s && s.star !== undefined), el = function (id) { return document.getElementById(id); }, nm = [], pb, pv;
+    if (!el('su-t-design')) return;
+    if (suLy.h) nm.push('Halo'); if (suLy.p) nm.push('Prism'); if (suLy.m) nm.push('Moat');
+    pb = document.querySelector('.setups button[data-setup][aria-pressed="true"]'); pv = document.querySelector('.views button[data-view][aria-pressed="true"]');
+    el('su-t-design').textContent = pb ? pb.textContent : 'Empty';
+    el('su-t-lights').textContent = star ? (nm.length === 3 ? 'Full rig' : nm.length ? nm.join(' + ') : 'Off') : s ? 'Own lights' : 'None';
+    el('su-t-scene').textContent = forceNight ? LOOKS[suLook].name : 'Daylight';
+    el('su-t-view').textContent = pv ? pv.textContent : 'Free';
+    el('su-ly').hidden = !star; el('su-ly-note').hidden = star;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ly]'), function (bn) { bn.setAttribute('aria-pressed', suLy[bn.getAttribute('data-ly')] ? 'true' : 'false'); });
+  }
+  (function () {
+    var ui = document.getElementById('su-ui'); if (!ui) return;
+    var tabs = Array.prototype.slice.call(ui.querySelectorAll('[data-tab]')), hint = document.getElementById('hint'), pv = document.getElementById('su-p-view');
+    if (hint && pv) pv.appendChild(hint);
+    function open(name) {
+      tabs.forEach(function (t) { var on = t.getAttribute('data-tab') === name; t.setAttribute('aria-expanded', on ? 'true' : 'false'); document.getElementById('su-p-' + t.getAttribute('data-tab')).hidden = !on; });
+      stage.classList.toggle('su-open', !!name);
+    }
+    tabs.forEach(function (t) { t.addEventListener('click', function () { open(t.getAttribute('aria-expanded') === 'true' ? '' : t.getAttribute('data-tab')); }); });
+    Array.prototype.forEach.call(ui.querySelectorAll('[data-ly]'), function (bn) { bn.addEventListener('click', function () { var k = bn.getAttribute('data-ly'); suLy[k] = !suLy[k]; if (SETUPS[suCur] && SETUPS[suCur].star !== undefined) suSetup(suStar()); else suUi(); }); });
+    document.getElementById('su-clean').addEventListener('click', function () { open(''); stage.classList.add('su-clean'); document.getElementById('su-show').hidden = false; });
+    document.getElementById('su-show').addEventListener('click', function () { stage.classList.remove('su-clean'); this.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(''); });
+    ['click', 'dblclick', 'pointerup'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(suUi, 0); }); });
+  })();
   // ----- the title box: Hide folds it to one button, Show info brings it back; it starts folded on a phone and remembers the choice on this device -----
   (function () {
     var pl = document.getElementById('su-plate'), bn = document.getElementById('su-hide'); if (!pl || !bn) return;
@@ -2569,6 +2703,7 @@ body {
   VIEWS.mid = suTall ? { mode: 'look', pos: new V3(0, 11.4, 31), yaw: rad(90), pitch: rad(-13), fov: 84 } : { mode: 'look', pos: new V3(0, 8.4, 23.5), yaw: rad(90), pitch: rad(-7), fov: 64 };
   VIEWS.front = { mode: 'look', pos: new V3(0, WALK + LOW_RISE + 1.15, ARENA_A + 1.25), yaw: rad(90), pitch: rad(6), fov: 78 };
   VIEWS.top = { mode: 'look', pos: new V3(0, 12.15, ARENA_A + 17.6), yaw: rad(90), pitch: rad(-17), fov: 52 };
+  if (suTall) { VIEWS.top.fov = 86; VIEWS.top.pitch = rad(-12); VIEWS.front.fov = 98; }      // on an upright phone the seat views open wider, so the whole rig is in the picture
   VIEWS.frontup = { mode: 'look', pos: new V3(0, WALK + LOW_RISE + 1.15, ARENA_A + 1.25), yaw: rad(90), pitch: rad(14), fov: 80 };
   VIEWS.over = { mode: 'orbit', target: new V3(0, FLOOR + 5, 0), r: 46, az: rad(AXIS - 22), el: rad(57), fov: 42 };
   VIEWS.hero = { mode: 'orbit', target: new V3(0, FLOOR + 6, 0), r: 24, az: rad(AXIS + 45), el: rad(10), fov: 52 };
