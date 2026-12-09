@@ -213,6 +213,53 @@ body {
 .su-shot .plate, .su-shot .dock, .su-shot .pad, .su-shot #fail, .su-shot #su-show { display: none !important; }
 .su-cap { position: absolute; left: 24px; bottom: 24px; max-width: 78%; background: rgba(12, 14, 22, 0.8); color: #ffffff; font: 600 21px/1.35 var(--body); padding: 12px 16px; }
 #su-song-note { font-size: 12.5px; line-height: 1.45; color: var(--ink); border-left: 3px solid var(--tile); padding-left: 9px; }
+
+/* the card for playing your own file on a screen */
+.su-mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.su-panel .su-mhead h3 { font: 600 15px/1.2 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink); }
+#su-m-close { font: 600 12px/1 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--plate-line); padding: 8px 10px; cursor: pointer; }
+#su-m-close:hover { border-color: var(--glaze); }
+#su-m-close:focus-visible { outline: 2px solid var(--glaze); outline-offset: 2px; }
+.su-panel #su-m-state { color: var(--ink); }
+.su-file { position: relative; display: inline-flex; align-items: center; font: 600 13px/1 var(--body); padding: 11px 14px; background: var(--tile); border: 1px solid var(--tile); color: var(--on-tile); cursor: pointer; }
+.su-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.su-file:focus-within { outline: 2px solid var(--glaze); outline-offset: 2px; }
+#su-m-opts, #su-m-lay { display: flex; flex-direction: column; gap: 10px; }
+.su-mmore summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--glaze); }
+.su-mmore p { margin-top: 8px; }
+
+/* edit mode: the bar and the title box step aside, one card of controls takes their place */
+.su-edit .su-bar, .su-edit .su-panel:not(#su-ed), .su-edit .plate, .su-edit .pad { display: none !important; }
+#su-ed { max-height: min(46vh, 430px); }
+.su-edcol { display: flex; flex-direction: column; gap: 10px; }
+.su-btn { font: 600 12.5px/1 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--plate-line); padding: 11px 12px; cursor: pointer; }
+.su-btn:hover { border-color: var(--glaze); }
+.su-btn:disabled { opacity: 0.38; cursor: default; }
+.su-btn:focus-visible, .su-seg button:focus-visible, .su-edlist button:focus-visible { outline: 2px solid var(--glaze); outline-offset: -2px; }
+.su-btn.su-prim, .su-chips button.su-prim { background: var(--tile); border-color: var(--tile); color: var(--on-tile); }
+.su-chips button.su-warn { border-color: #b3261e; color: #b3261e; }
+.su-edtop { display: flex; align-items: center; gap: 6px; }
+.su-edtop b { margin-right: auto; font: 600 11px/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.su-edhead { display: flex; align-items: center; gap: 8px; }
+.su-edhead > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.su-edhead b { font: 600 15px/1.2 var(--body); color: var(--ink); }
+.su-edhead small { font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
+.su-edhead .su-btn { font-size: 18px; padding: 8px 13px; }
+.su-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--plate-line); }
+.su-seg button { font: 600 12.5px/1.15 var(--body); padding: 10px 6px; background: transparent; border: 0; border-right: 1px solid var(--plate-line); color: var(--ink); cursor: pointer; }
+.su-seg button:last-child { border-right: 0; }
+.su-seg button[aria-pressed="true"] { background: var(--tile); color: var(--on-tile); }
+.su-edrow, .su-edrow3, .su-edsl { display: grid; gap: 6px; align-items: center; font-size: 12.5px; color: var(--ink-soft); }
+.su-edrow { grid-template-columns: 84px 1fr; } .su-edrow3 { grid-template-columns: 84px 1fr 1fr; } .su-edsl { grid-template-columns: 84px 1fr 92px; }
+.su-edsl input { width: 100%; height: 30px; accent-color: var(--tile); }
+.su-edsl output { font-weight: 600; color: var(--ink); text-align: right; font-size: 12px; }
+.su-edlist { display: flex; flex-direction: column; gap: 6px; }
+.su-edlist button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; background: transparent; border: 1px solid var(--plate-line); color: var(--ink); cursor: pointer; font: 600 13px/1.2 var(--body); }
+.su-edlist button:hover { border-color: var(--glaze); }
+.su-edlist small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: var(--ink-soft); }
+.su-edlist i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #101216; }
+.su-panel .su-over, .su-edlist small.su-over { color: #b3261e; font-weight: 600; }
+#su-ed-hint p { color: var(--ink); font-size: 13.5px; }
 </style>
 
 <div id="stage">
@@ -249,6 +296,7 @@ body {
     <button type="button" class="su-sw" id="su-imm" aria-pressed="false"><span>Extra screens<small>A ribbon of screen round the rim. Not in the spec sheet.</small></span><i></i></button>
     </div>
     <div class="su-panel" id="su-p-lights" role="group" aria-label="Lights" hidden>
+    <button type="button" class="su-btn su-prim" id="su-ed-go">Edit the rig</button><p>Move, aim, add or remove any light, within the vendor's list. Your changes are saved on this device.</p>
     <div id="su-ly"><h3>Full rig, in three layers</h3>
     <button type="button" class="su-sw" data-ly="h" aria-pressed="true"><span>Truss<small>On top of the hexagon: profiles, pars, COB, beams, blinders, pixel bars</small></span><i></i></button>
     <button type="button" class="su-sw" data-ly="p" aria-pressed="true"><span>Towers and corners<small>Pixel bars, light on the seats, PAR 64 bars, corner blinders</small></span><i></i></button>
@@ -257,6 +305,7 @@ body {
     </div>
     <div class="su-panel looks" id="su-p-scene" role="group" aria-label="Scene" hidden>
     <h3>Songs</h3><div class="su-chips su-small" id="su-songs"></div><p id="su-song-note" hidden></p>
+    <h3>Your own content on the screens</h3><div class="su-chips su-small"><button type="button" data-media="hex" aria-pressed="false">Hexagon</button><button type="button" data-media="wall" aria-pressed="false">Back wall</button><button type="button" data-media="band" aria-pressed="false">Stage band</button></div><p>Pick a screen here, or tap it in the model, to play your own video or picture on it.</p>
     <h3>General scenes</h3><div class="su-chips su-small"><button type="button" data-look="0" aria-pressed="false">Festive</button><button type="button" data-look="1" aria-pressed="false">Sleek</button><button type="button" data-look="2" aria-pressed="false">Minimal</button><button type="button" data-look="3" aria-pressed="false">Arrival</button><button type="button" data-look="4" aria-pressed="false">Cathedral</button><button type="button" data-look="5" aria-pressed="false">Beams</button><button type="button" data-look="6" aria-pressed="false">Pulse</button><button type="button" data-look="7" aria-pressed="false">Lasers</button><button type="button" data-look="8" aria-pressed="false">Eclipse</button><button type="button" data-look="9" aria-pressed="false">Hit</button><button type="button" data-look="10" aria-pressed="false">Finale</button></div>
     <button type="button" class="su-sw" id="su-night" aria-pressed="true"><span>Night<small>Switch off to see the rig in daylight</small></span><i></i></button>
     </div>
@@ -1369,7 +1418,7 @@ body {
       var sg = s.up ? 1 : -1; suP.set(s.p.x, s.p.y + sg * 0.07, s.p.z); suSet(base, k, suP); suP.y = s.p.y + sg * 0.28; suSet(yoke, k, suP, null, 1, 1, 1);
       var hp = new V3(s.p.x, s.p.y + sg * 0.42, s.p.z), L = s.len, geo = new T.ConeGeometry(L * (L > 30 ? 0.014 : s.up ? 0.024 : 0.035), L, 12, 1, true); geo.translate(0, -L / 2, 0);      // long throws and floor units are drawn as tighter beams
       var bm = new T.Mesh(geo, k % 2 ? bSpot2 : bSpot); bm.position.copy(hp); bm.raycast = function () {}; g.add(bm); suAllBeams.push(bm);
-      rec.spots.push({ hp: hp, kind: s.kind, ph: s.ph, beam: bm, rad: Math.atan2(s.p.z, s.p.x), to: s.to || null, sway: s.sway || 0, sh: bm.material, own: null });
+      rec.spots.push({ hp: hp, kind: s.kind, ph: s.ph, beam: bm, rad: Math.atan2(s.p.z, s.p.x), to: s.to || null, sway: s.sway || 0, fix: s.fix || null, sh: bm.material, own: null });
     });
     // LED washes: a short fat head with a wide soft beam on the stage
     var wbeams = [], nW = fx.wash.length, wb = suInst(g, new T.BoxGeometry(0.3, 0.1, 0.3), suDark, nW), wh = suInst(g, new T.CylinderGeometry(0.19, 0.17, 0.26, 12), suDark, nW), wl = suInst(g, new T.CylinderGeometry(0.165, 0.165, 0.03, 12), mWash, nW);
@@ -1383,6 +1432,7 @@ body {
     // strobes: a wide flat lamp; blinders: a two-cell box facing the seats
     var nT = fx.strobe.length, sb = suInst(g, new T.BoxGeometry(0.56, 0.2, 0.28), suDark, nT), sf = suInst(g, new T.BoxGeometry(0.5, 0.03, 0.2), mStrobe, nT);
     fx.strobe.forEach(function (s, k) {
+      if (s.dir) { suEdBasis(s.dir, suQ); suP.set(s.p.x, s.p.y - 0.16, s.p.z); suSet(sb, k, suP, suQ); suP.addScaledVector(suA.copy(s.dir).normalize(), 0.15); suSet(sf, k, suP, suQ.multiply(suEdQx)); return; }      // turned by hand in edit mode
       var ang = -Math.atan2(s.p.z, s.p.x) + Math.PI / 2; suQ.setFromAxisAngle(suUpV, ang);
       suP.set(s.p.x, s.p.y - 0.16, s.p.z); suSet(sb, k, suP, suQ);
       if (s.out) { suA.set(Math.cos(Math.atan2(s.p.z, s.p.x)), 0, Math.sin(Math.atan2(s.p.z, s.p.x))); suP.addScaledVector(suA, 0.15); suQ.setFromUnitVectors(suUpV, suA).multiply(new T.Quaternion().setFromAxisAngle(suUpV, Math.PI / 2)); suSet(sf, k, suP, suQ); }
@@ -1390,6 +1440,7 @@ body {
     });
     var nB = fx.blind.length, bb = suInst(g, new T.BoxGeometry(0.5, 0.3, 0.2), suDark, nB), bf = suInst(g, new T.BoxGeometry(0.42, 0.22, 0.03), mBlind, nB);
     fx.blind.forEach(function (s, k) {
+      if (s.dir) { suEdBasis(s.dir, suQ); suP.set(s.p.x, s.p.y + 0.2, s.p.z); suSet(bb, k, suP, suQ); suP.addScaledVector(suA.copy(s.dir).normalize(), 0.11); suSet(bf, k, suP, suQ); return; }
       var a = Math.atan2(s.p.z, s.p.x); suQ.setFromAxisAngle(suUpV, -a + Math.PI / 2); suP.set(s.p.x, s.p.y + 0.2, s.p.z); suSet(bb, k, suP, suQ);
       suP.x += 0.11 * Math.cos(a); suP.z += 0.11 * Math.sin(a); suSet(bf, k, suP, suQ);
     });
@@ -1398,13 +1449,13 @@ body {
     fx.bar.forEach(function (s, k) { suQ.setFromUnitVectors(suUpV, s.d); suSet(pb, k, s.p, suQ, s.w || 1, s.h || 1, s.w || 1); pb.setColorAt(k, suWhite); });
     rec.bars = pb; rec.barY = fx.bar.map(function (s) { return s.p.y - suY; }); rec.barA = fx.bar.map(function (s) { return Math.atan2(s.p.z, s.p.x) / 6.2832 + 0.5; });
     // for the song scenes: every fixture knows its group, its place round the ring and its number within the group, and every lens carries its own colour (white until a song sets it)
-    var cnt = {}, tag = function (q, o2) { var t = q.tg || 'foot', i0 = cnt[t] || 0; cnt[t] = i0 + 1; o2 = o2 || {}; o2.tg = t; o2.u = suU(q.p, fx.offa); o2.i = i0; return o2; };
+    var cnt = {}, tag = function (q, o2) { var t = q.tg || 'foot', i0 = cnt[t] || 0; cnt[t] = i0 + 1; o2 = o2 || {}; o2.tg = t; o2.u = suU(q.p, fx.offa); o2.i = i0; o2.id = q.id; return o2; };
     fx.spot.forEach(function (q, k) { tag(q, rec.spots[k]); });
     rec.wash = fx.wash.map(function (q, k) { return tag(q, { beam: wbeams[k] || null, sh: bWash, own: null }); }); rec.strobe = fx.strobe.map(function (q) { return tag(q); }); rec.blind = fx.blind.map(function (q) { return tag(q); }); rec.bar = fx.bar.map(function (q) { return tag(q); });
     rec.n = cnt; rec.kit = !!fx.kit; rec.wl = wl; rec.sf = sf; rec.bf = bf;
     [[rec.lens, nS], [wl, nW], [sf, nT], [bf, nB]].forEach(function (q) { for (var k = 0; k < q[1]; k++) q[0].setColorAt(k, suWhite); });
     if (fx.kit) {      // a soft glow on every blinder and PAR 64, shown only when a song lights it
-      var glow = function (q, e, sz, dy, out) { var sp = new T.Sprite(new T.SpriteMaterial({ map: suGlowT(), color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })), a = Math.atan2(q.p.z, q.p.x); sp.position.set(q.p.x + out * Math.cos(a), q.p.y + dy, q.p.z + out * Math.sin(a)); sp.scale.set(sz, sz, 1); sp.visible = false; sp.raycast = function () {}; g.add(sp); e.gl = sp; };
+      var glow = function (q, e, sz, dy, out) { var sp = new T.Sprite(new T.SpriteMaterial({ map: suGlowT(), color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })), a = Math.atan2(q.p.z, q.p.x), dv = q.dir ? suA.copy(q.dir).normalize() : suA.set(Math.cos(a), 0, Math.sin(a)); sp.position.set(q.p.x + out * dv.x, q.p.y + dy + out * dv.y, q.p.z + out * dv.z); sp.scale.set(sz, sz, 1); sp.visible = false; sp.raycast = function () {}; g.add(sp); e.gl = sp; };
       fx.blind.forEach(function (q, k) { glow(q, rec.blind[k], 1.7, 0.2, 0.2); }); fx.strobe.forEach(function (q, k) { glow(q, rec.strobe[k], 2.0, -0.16, 0.25); }); fx.wash.forEach(function (q, k) { if (q.tg === 'p64') glow(q, rec.wash[k], 0.75, -0.3, 0.1); });
     }
     return rec;
@@ -1413,7 +1464,7 @@ body {
     var deck = new T.Mesh(new T.CylinderGeometry(r, r, 0.6, 64), suDark); deck.position.y = suY + 0.3; deck.receiveShadow = true; g.add(deck);
     var fm = new T.MeshBasicMaterial({ map: texFloor, fog: false, toneMapped: false }); fm.userData.floor = true; suScreens.push(fm);
     var fl = new T.Mesh(new T.CircleGeometry(r - 0.05, 64), fm); fl.rotation.x = -Math.PI / 2; fl.position.y = suY + 0.61; g.add(fl);
-    suBand(g, r + 0.02, suY + 0.3, 0.5, texNeon, 3); suScreens[suScreens.length - 1].userData.role = 'band';
+    suBand(g, r + 0.02, suY + 0.3, 0.5, texNeon, 3); (function (bu) { bu.role = 'band'; bu.span = 3; bu.bl = [Math.max(8, Math.round(2 * Math.PI * (r + 0.02) / 0.5)), 1]; bu.faces = 6; bu.seam = 0.5; })(suScreens[suScreens.length - 1].userData);
     var top = suY + 0.62;
     if (!suTargets.length) [[-0.65, 1.1, 1], [0.65, 1.1, 1], [-2.3, 0.3, 0], [2.3, 0.3, 0], [0, -0.5, 0], [-1.3, -2.7, 0], [-2.9, -1.7, 1], [2.9, -1.7, 1], [1.2, -3.5, 0]].forEach(function (q) { var hy = top + (q[2] ? 1.5 : 0.85); suTargets.push(new V3(q[0], hy, q[1]), new V3(q[0], hy - 0.55, q[1])); });
     [[-0.65, 1.1], [0.65, 1.1]].forEach(function (q) { person(g, q[0], top, q[1], false, mKurta); });
@@ -1435,7 +1486,7 @@ body {
   function suSubs(g, r, deg, n) {                // subs stacked on the floor, facing out
     var p0 = PA(r, deg, 0); for (var i = 0; i < n; i++) { var s = suBox(g, 0.719, 0.55, 1.34, p0.x, suY + 0.275 + i * 0.55, p0.z, mSpk, rad(deg)); var gr = new T.Mesh(new T.BoxGeometry(0.02, 0.49, 1.28), mGrille); gr.position.set(0.361, 0, 0); s.add(gr); }
   }
-  function suFinish(g, mem, fx) { suBuild(g, mem); g.userData.rec = suFixBuild(g, fx); return g; }
+  function suFinish(g, mem, fx) { suBuild(g, mem); if (fx.kit) { suEdTag(fx); g.userData.fxBase = fx; suEdBuild(g); } else g.userData.rec = suFixBuild(g, fx); return g; }      // the vendor-kit rig keeps its list of lights, so edit mode can change it and draw it again
 
   // 1. MOTHERSHIP: three rings in a shallow saucer, joined by twelve spokes, on six towers
   function suMothership() {
@@ -1777,7 +1828,7 @@ body {
         if (r1 - r0 > 0.12) suLineT(mem, PA(r0, 60 * j + d, q[1]), PA(r1, 60 * j + d, q[1]), 0.3);
       });
     });
-    var nHex0 = suScreens.length; polyScreen(RO, yO, CO, o.rows || 4, texType, W === 'bighex' ? 6 : 4, o.scols); for (var qHex = nHex0; qHex < suScreens.length; qHex++) suScreens[qHex].userData.role = 'hex';
+    var nHex0 = suScreens.length; polyScreen(RO, yO, CO, o.rows || 4, texType, W === 'bighex' ? 6 : 4, o.scols); for (var qHex = nHex0; qHex < suScreens.length; qHex++) { var hu = suScreens[qHex].userData, hsc = !!(o.scols && o.scols < CO); hu.role = 'hex'; hu.span = hsc ? 1 : (W === 'bighex' ? 6 : 4); hu.bl = [hsc ? o.scols : CO * n, o.rows || 4]; hu.faces = hsc ? 1 : n; hu.seam = hsc ? 0 : ((((OFFA - 90) / 360) % 1) + 1) % 1; }
     if (o.both) {      // 21 whole panels a side fit just inside the outer layer; u runs the other way round so pictures and words read correctly from inside
       var cIn = o.spec ? 19 : 21, aIn = cIn * 0.5 / (2 * Math.tan(Math.PI / n)), rIn = aIn / CS, yTi = yO - 0.34;
       suSurface(g, function (u, v) { var p = polyPt(rIn, 1 - u, 0, 0); p.y = yTi - 2.0 + 2.0 * v; return p; }, cIn * n, 4, texNeon, 6, true);
@@ -1833,7 +1884,7 @@ body {
       }
     }
     if (o.wall) {
-      suSurface(g, function (u, v) { return new V3(-4 + 8 * u, suY + 0.06 + 3 * v, -(ARENA_A - 0.2)); }, 16, 6, texType, 0.8, true).userData.role = 'wall';      // 16 by 6 blocks, centred between the wall's two doorways (sized from the user's site video)
+      suSurface(g, function (u, v) { return new V3(-4 + 8 * u, suY + 0.06 + 3 * v, -(ARENA_A - 0.2)); }, 16, 6, texType, 0.8, true).userData.role = 'wall'; (function (wu) { wu.span = 0.8; wu.bl = [16, 6]; wu.faces = 1; wu.seam = 0; })(suScreens[suScreens.length - 1].userData);      // 16 by 6 blocks, centred between the wall's two doorways (sized from the user's site video)
       suBox(g, 8.1, 0.06, 0.5, 0, suY + 0.03, -(ARENA_A - 0.3), suSteel);
     }
     // SOUND: six line arrays, one over the middle of each side between the frame legs, on a short gantry that lifts it above the screen; subs and fills as before
@@ -2015,7 +2066,7 @@ body {
     cg.setAttribute('position', new T.BufferAttribute(new Float32Array(NC * 3), 3)); cg.setAttribute('color', new T.BufferAttribute(cc, 3));
     ex.confetti = new T.Points(cg, new T.PointsMaterial({ size: 0.3, vertexColors: true, transparent: true, depthWrite: false, fog: false })); ex.confetti.frustumCulled = false; ex.NC = NC; g.add(ex.confetti);
     g.userData.ex = ex;
-    fx.kit = FXS === 'kit'; fx.offa = OFFA; return suFinish(g, mem, fx);
+    fx.kit = FXS === 'kit'; fx.offa = OFFA; fx.ly = LYc || 'hpm'; return suFinish(g, mem, fx);
   }
   // 3e. MINIMAL (4 Dec 2026). The user found twelve towers too many for a show in the round: "too many trusses, too many hindrances".
   // The fewest pieces of truss that still carry screen, light and sound; every piece upright or level.
@@ -2479,7 +2530,7 @@ body {
   function suSongFrame(g, rec, S, t) {
     var tt = reduce ? (S.at || 0) : t, i, e, cfg, lv, n = rec.n, wh = 0xffffff;
     (g.userData.scr || []).forEach(function (m) {
-      var r = m.userData.role, v = r === 'hex' ? suSongRing : r === 'wall' ? suSongWall : r === 'band' ? suSongBand : null; if (!v) return;
+      var r = m.userData.role, v = r === 'hex' ? suSongRing : r === 'wall' ? suSongWall : r === 'band' ? suSongBand : null; if (!v || (suMedia[r] && suMedia[r].ok)) return;
       if (m.map !== v.t) { m.map = v.t; m.needsUpdate = true; } m.color.setRGB(1, 1, 1);
     });
     [[suSongRing, S.ring], [suSongWall, S.wall], [suSongBand, S.band]].forEach(function (q, k) {
@@ -2494,7 +2545,8 @@ body {
       if (lv > 0.02) { suCol.set(sv(cfg.c, s.u, tt, s.i, n[s.tg], wh)); s.own.color.copy(suCol); s.own.opacity = (cfg.op === undefined ? 0.11 : cfg.op) * lv; suColB.set(OFF).lerp(suCol, Math.min(1, lv * 1.4)); } else suColB.set(OFF);
       rec.lens.setColorAt(i, suColB);
       var c = Math.cos(s.rad), sn = Math.sin(s.rad), sw = tt * 0.5 + s.ph, am = cfg && cfg.aim;
-      if (typeof am === 'function') am(s, tt, suA);
+      if (s.fix) suA.copy(s.fix);
+      else if (typeof am === 'function') am(s, tt, suA);
       else if (am === 'down') suA.set(0, -1, 0);
       else if (am === 'up') suA.set(c * 0.02, 1, sn * 0.02);
       else if (am === 'crown') suA.set(-c * 0.1, 1, -sn * 0.1);
@@ -2558,7 +2610,7 @@ body {
   window.__suScr = function () { var g = suGroups[suCur]; return g ? { roles: (g.userData.scr || []).map(function (m) { return m.userData.role || (m.userData.floor ? 'floor' : '?'); }), n: g.userData.rec.n, kit: g.userData.rec.kit, song: suSong } : null; };
 
   function suSetup(i) {
-    suCur = i; suGet(i);
+    suCur = i; var gE = suGet(i); if (gE && gE.userData.fxBase && gE.userData.fxv !== suEdVer) suEdBuild(gE);      // a rig drawn before the last edit is drawn again
     if (suSong >= 0 && !(SETUPS[i] && SETUPS[i].star !== undefined)) suApplyLook(suSongPrev);      // songs play only on the Star rig
     suGroups.forEach(function (g, k) { if (g) g.visible = k === i; });
     suImm.visible = suImmOn && i >= 0; suImmWalls.visible = !(SETUPS[i] && SETUPS[i].ownWall); suImmFloorS.visible = !!(SETUPS[i] && SETUPS[i].smallFloor); suImmFloor.visible = !suImmFloorS.visible && !(SETUPS[i] && SETUPS[i].noFloor);
@@ -2662,7 +2714,8 @@ body {
   function suAim(rec, L, tt) {                   // every moving head and its beam point where the scene sends them
     for (var i = 0; i < rec.spots.length; i++) {
       var s = rec.spots[i], c = Math.cos(s.rad), sn = Math.sin(s.rad), sw = tt * 0.5 + s.ph;
-      if (s.to) { suA.copy(s.to).sub(s.hp); if (s.sway) suA.applyAxisAngle(suUpV, s.sway * Math.sin(sw)); }
+      if (s.fix) suA.copy(s.fix);      // locked in one direction in edit mode
+      else if (s.to) { suA.copy(s.to).sub(s.hp); if (s.sway) suA.applyAxisAngle(suUpV, s.sway * Math.sin(sw)); }
       else if (s.kind === 'rim') {                      // lights on the rim throw in over the audience from behind
         if (L.mode === 'sky') suA.set(-c * 0.5, 0.9, -sn * 0.5).applyAxisAngle(suUpV, 0.3 * Math.sin(sw * 0.7));
         else if (L.mode === 'fan') suA.set(-c, -0.22 + 0.2 * Math.sin(sw), -sn).applyAxisAngle(suUpV, 0.45 * Math.sin(sw * 0.6));
@@ -2683,7 +2736,7 @@ body {
   function suFrame(t, dt) {
     if (suAt !== null) t = suAt;
     var i, L = LOOKS[suLook], tt = reduce ? 0 : t;
-    suTick = (suTick + 1) % 2;
+    suTick = (suTick + 1) % 2; suMediaFrame();
     [L.vis, L.vis2, L.bay].forEach(function (nm, k) { var v = nm && SU_VIS[nm]; if (v && !(k && nm === L.vis) && !(k === 2 && nm === L.vis2)) { v.draw(v.g, v.w, v.h, tt); v.t.needsUpdate = true; } });      // redraw only the visuals this scene is playing
     if (suTick === 0) { suFloorVis.draw(suFloorVis.g, 512, 512, tt); suFloorVis.t.needsUpdate = true; }
     for (i = 0; i < suAnim.length; i++) suAnim[i](t);
@@ -2733,7 +2786,7 @@ body {
     if (suLy.h) nm.push('Truss'); if (suLy.p) nm.push('Towers'); if (suLy.m) nm.push('Floor');
     pb = document.querySelector('.setups button[data-setup][aria-pressed="true"]'); pv = document.querySelector('.views button[data-view][aria-pressed="true"]');
     el('su-t-design').textContent = pb ? pb.textContent : 'Empty';
-    el('su-t-lights').textContent = star ? (nm.length === 3 ? 'Full rig' : nm.length ? nm.join(' + ') : 'Off') : s ? 'Own lights' : 'None';
+    el('su-t-lights').textContent = star ? (nm.length === 3 ? 'Full rig' : nm.length ? nm.join(' + ') : 'Off') + (suEdDirty() ? ', edited' : '') : s ? 'Own lights' : 'None';
     el('su-t-scene').textContent = forceNight ? (suSong >= 0 ? SONGS[suSong].name : LOOKS[suLook].name) : 'Daylight';
     el('su-t-view').textContent = pv ? pv.textContent : 'Free';
     el('su-ly').hidden = !star; el('su-ly-note').hidden = star;
@@ -2744,15 +2797,412 @@ body {
     var tabs = Array.prototype.slice.call(ui.querySelectorAll('[data-tab]')), hint = document.getElementById('hint'), pv = document.getElementById('su-p-view');
     if (hint && pv) pv.appendChild(hint);
     function open(name) {
+      var mp = document.getElementById('su-p-media'); if (mp && !mp.hidden) { mp.hidden = true; suMediaRole = ''; }
       tabs.forEach(function (t) { var on = t.getAttribute('data-tab') === name; t.setAttribute('aria-expanded', on ? 'true' : 'false'); document.getElementById('su-p-' + t.getAttribute('data-tab')).hidden = !on; });
       stage.classList.toggle('su-open', !!name);
     }
+    suUiOpen = open;
     tabs.forEach(function (t) { t.addEventListener('click', function () { open(t.getAttribute('aria-expanded') === 'true' ? '' : t.getAttribute('data-tab')); }); });
     Array.prototype.forEach.call(ui.querySelectorAll('[data-ly]'), function (bn) { bn.addEventListener('click', function () { var k = bn.getAttribute('data-ly'); suLy[k] = !suLy[k]; if (SETUPS[suCur] && SETUPS[suCur].star !== undefined) suSetup(suStar()); else suUi(); }); });
     document.getElementById('su-clean').addEventListener('click', function () { open(''); stage.classList.add('su-clean'); document.getElementById('su-show').hidden = false; });
     document.getElementById('su-show').addEventListener('click', function () { stage.classList.remove('su-clean'); this.hidden = true; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(''); });
     ['click', 'dblclick', 'pointerup'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(suUi, 0); }); });
+  })();
+  // ----- edit mode, the data (9 Dec 2026): the Full rig is built from a list of lights, and the user's changes are kept as a short list of edits on top of it (deleted, moved or re-aimed, added). The edits live in this browser's storage and are applied every time the rig is built, in every scene and song -----
+  var SU_ARR = ['spot', 'wash', 'strobe', 'bar', 'blind'];
+  // the vendor's own list (9 Dec 2026): name, how many he has, the colour of its dot in edit mode
+  var SU_STOCK = { beam: ['LED beam 300 W', 100, '#5fd0ff'], profile: ['Profile 400 W', 16, '#ffffff'], par: ['LED par can', 120, '#ff7d4d'], cob: ['COB 300 W', 100, '#ffe27a'], p64: ['PAR 64', 150, '#ffb03a'], blind2: ['2-eye colour blinder', 50, '#c592ff'], blind4: ['4-eye white blinder', 20, '#cfe0ff'], bar: ['Pixel bar', 100, '#6dffa8'] };
+  var SU_TYS = ['beam', 'par', 'cob', 'profile', 'blind2', 'blind4', 'bar', 'p64'], SU_TGDEF = { beam: 'beam', profile: 'key', par: 'par', cob: 'cob', p64: 'p64', blind2: 'colour', blind4: 'white', bar: 'trussbar' };
+  // every group of lights: what it is on the vendor's list, its plain name, its layer, and which straight line it slides along (a truss side, a pit side, or none)
+  var SU_TG = {
+    key: ['profile', 'Key light on the truss', 'h', 'truss'], par: ['par', 'Truss pars', 'h', 'truss'], cob: ['cob', 'Truss COB', 'h', 'truss'], beam: ['beam', 'Truss beams', 'h', 'truss'], white: ['blind4', 'Truss white blinders', 'h', 'truss'], colour: ['blind2', 'Truss colour blinders', 'h', 'truss'], trussbar: ['bar', 'Truss pixel bars', 'h', 'truss'],
+    cornerbar: ['bar', 'Corner pixel bars', 'p', ''], cornerwhite: ['blind4', 'Corner white blinders', 'p', ''], cornercolour: ['blind2', 'Corner colour blinders', 'p', ''], towerbar: ['bar', 'Tower pixel bars', 'p', ''], audpar: ['par', 'Pars on the seats', 'p', ''], audcob: ['cob', 'COB on the seats', 'p', ''], p64: ['p64', 'PAR 64 bars', 'p', ''], headcolour: ['blind2', 'Tower-head blinders', 'p', ''], towerpar: ['par', 'Tower-foot pars', 'p', ''],
+    pitbeam: ['beam', 'Pit beams', 'm', 'pit'], pitpar: ['par', 'Pit pars', 'm', 'pit'], pitcolour: ['blind2', 'Pit blinders', 'm', 'pit'], floorbeam: ['beam', 'Floor beams', 'm', ''], ring: ['beam', 'Beams round the stage', 'm', ''], foot: ['bar', 'Pixel bars round the stage', '*', ''] };
+  var suEd = { del: {}, mod: {}, add: [], n: 0 }, suEdVer = 0, suEdOn = false, suEdSel = null, suEdAll = false, suEdTool = '', suEdUndo = [], suEdRedo = [], suEdM4 = new T.Matrix4(), suEdQx = new T.Quaternion().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2);
+  var suEdDraw = function () {}, suEdMarks = function () {}, suEdTap = function () {};
+  try { var suEdS = JSON.parse(localStorage.getItem('su-rig-edits') || 'null'); if (suEdS && suEdS.del && suEdS.mod && suEdS.add) suEd = suEdS; } catch (err) {}
+  function suEdDirty() { return suEd.add.length > 0 || Object.keys(suEd.del).length > 0 || Object.keys(suEd.mod).length > 0; }
+  function suEdV(a) { return new V3(a[0], a[1], a[2]); }
+  function suEdArr(v) { return [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]; }
+  function suEdTag(fx) { var c = {}; SU_ARR.forEach(function (ar) { fx[ar].forEach(function (q) { var t = q.tg || 'foot'; q.tg = t; c[t] = c[t] || 0; q.id = t + '#' + c[t]++; }); }); }      // every light gets a name that stays the same whichever layers are switched on
+  function suEdTy(it) { return it.ty || (SU_TG[it.tg] || SU_TG.foot)[0]; }
+  function suEdBasis(d, q) { var z = new V3().copy(d).normalize(), x = new V3().crossVectors(suUpV, z); if (x.lengthSq() < 1e-6) x.set(1, 0, 0); x.normalize(); return q.setFromRotationMatrix(suEdM4.makeBasis(x, new V3().crossVectors(z, x), z)); }      // a turn that faces a box along d and keeps it level
+  function suEdDef(ty, p) {      // the way a new light points until it is aimed: blinders out at the seats, PAR 64 out and a little down, the rest at the performers
+    var r = Math.hypot(p.x, p.z), o = r > 0.05 ? new V3(p.x / r, 0, p.z / r) : new V3(1, 0, 0);
+    if (ty === 'blind2' || ty === 'blind4') return o; if (ty === 'p64') return o.setY(-0.35).normalize();
+    o.set(-p.x, suY + 1.5 - p.y - 0.3, -p.z); return o.lengthSq() < 1e-6 ? o.set(0, -1, 0) : o.normalize();
+  }
+  function suEdItem(a) {      // a light the user added, in the builder's own terms
+    var ty = a.ty, p = suEdV(a.p), d = a.a ? suEdV(a.a) : null, q = { tg: a.tg, id: a.id, ty: ty, p: p, added: true };
+    if (ty === 'beam' || ty === 'profile') { q.kind = ty === 'profile' ? 'in' : a.tg === 'beam' ? 'out' : 'sky'; q.up = true; q.len = 26; q.ph = p.x * 1.3 + p.z; if (d) q.fix = d; return ['spot', q]; }
+    if (ty === 'par' || ty === 'cob' || ty === 'p64') { q.aim = d || suEdDef(ty, p); q.sc = ty === 'par' ? 0.62 : ty === 'cob' ? 0.8 : 0.5; q.nb = ty !== 'par'; return ['wash', q]; }
+    if (ty === 'blind4') { q.out = true; q.dir = d || suEdDef(ty, p); return ['strobe', q]; }
+    if (ty === 'blind2') { q.dir = d || suEdDef(ty, p); return ['blind', q]; }
+    q.d = d || new V3(0, 1, 0); return ['bar', q];
+  }
+  function suEdApply(base) {      // the rig as first drawn, with the user's edits on top
+    var fx = suFx(), ly = base.ly || 'hpm'; fx.kit = base.kit; fx.offa = base.offa;
+    SU_ARR.forEach(function (ar) { base[ar].forEach(function (q) {
+      if (suEd.del[q.id]) return; var m = suEd.mod[q.id], c = q;
+      if (m) {
+        c = Object.assign({}, q); c.moved = true;
+        if (m.p) { c.p = suEdV(m.p); if (c.to) c.len = Math.max(6, c.p.distanceTo(c.to)); }
+        if (m.a) { var d = suEdV(m.a); if (ar === 'spot') c.fix = d; else if (ar === 'wash') c.aim = d; else if (ar === 'bar') c.d = d; else c.dir = d; }
+      }
+      c.ar = ar; fx[ar].push(c);
+    }); });
+    suEd.add.forEach(function (a) { var G = SU_TG[a.tg]; if (!SU_STOCK[a.ty] || (G && G[2] !== '*' && ly.indexOf(G[2]) < 0)) return; var it = suEdItem(a); it[1].ar = it[0]; fx[it[0]].push(it[1]); });
+    return fx;
+  }
+  function suEdBuild(g) {      // draw (or draw again) every light of this rig
+    var old = g.userData.fxg, rec0 = g.userData.rec;
+    if (old) {
+      suAllBeams = suAllBeams.filter(function (b) { return b.parent !== old; });
+      old.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.isSprite && o.material) o.material.dispose(); });
+      if (rec0) [rec0.spots, rec0.wash].forEach(function (l) { l.forEach(function (e) { if (e.own) e.own.dispose(); }); });
+      g.remove(old);
+    }
+    var fg = new T.Group(), fx = suEdApply(g.userData.fxBase); g.add(fg); g.userData.fxg = fg; g.userData.fxNow = fx;
+    g.userData.rec = suFixBuild(fg, fx); g.userData.fxn = fg.userData.fxn; g.userData.fxl = fg.userData.fxl; g.userData.fxv = suEdVer;
+  }
+  function suEdItems() { var g = suGroups[suCur], fx = g && g.userData.fxNow, out = []; if (fx) SU_ARR.forEach(function (ar) { fx[ar].forEach(function (q) { out.push(q); }); }); return out; }
+  function suEdAddRec(id) { for (var i = 0; i < suEd.add.length; i++) if (suEd.add[i].id === id) return suEd.add[i]; return null; }
+  function suEdSet(it, key, v) {      // key: 'p' where it is, 'a' which way it points. No value puts that back as first drawn
+    var a = it.added ? suEdAddRec(it.id) : (suEd.mod[it.id] = suEd.mod[it.id] || {}); if (!a) return;
+    if (v) a[key] = v; else if (it.added) a[key] = null; else delete a[key];
+    if (!it.added && !a.p && !a.a) delete suEd.mod[it.id];
+  }
+  function suEdSnap() { suEdUndo.push(JSON.stringify(suEd)); if (suEdUndo.length > 100) suEdUndo.shift(); suEdRedo.length = 0; }
+  function suEdCommit() {
+    suEdVer++; try { localStorage.setItem('su-rig-edits', JSON.stringify(suEd)); } catch (err) {}
+    var g = suGroups[suCur]; if (g && g.userData.fxBase) suEdBuild(g);
+    suEdMarks(); suEdDraw();
+  }
+  // which way a light points now, or nothing for a moving light that follows the scene
+  function suEdDir(it) {
+    var d = it.ar === 'spot' ? (it.fix || null) : it.ar === 'wash' ? (it.aim || new V3(-it.p.x * 0.75, suY + 1.2 - it.p.y, -it.p.z * 0.75)) : it.ar === 'bar' ? it.d : it.dir || (it.ar === 'strobe' && !it.out ? new V3(0, -1, 0) : suEdDef('blind2', it.p));
+    return d ? d.clone().normalize() : null;
+  }
+  // two frames at a light. Along its truss or pit side (for sliding it), and straight at the middle of the stage (for turning it)
+  function suEdFrame(it, side) {
+    var p = it.p, G = SU_TG[it.tg], fr = side && G ? G[3] : '', r = Math.hypot(p.x, p.z), g = suGroups[suCur], offa = (g && g.userData.fxBase && g.userData.fxBase.offa) || 0;
+    if (fr && r > 0.05) { var off = fr === 'truss' ? offa + 30 : 30, th = (off + 60 * Math.round((Math.atan2(-p.z, p.x) * 57.29578 - off) / 60)) / 57.29578; return { r: new V3(Math.cos(th), 0, -Math.sin(th)), t: new V3(-Math.sin(th), 0, -Math.cos(th)) }; }
+    var rx = r > 0.05 ? p.x / r : 1, rz = r > 0.05 ? p.z / r : 0; return { r: new V3(rx, 0, rz), t: new V3(rz, 0, -rx) };
+  }
+  function suEdDirPT(it, pan, tilt) { var f = suEdFrame(it, false), sp = Math.sin(tilt), v = new V3(); v.addScaledVector(f.r, -Math.cos(pan) * sp).addScaledVector(f.t, Math.sin(pan) * sp); v.y = -Math.cos(tilt); return v.normalize(); }      // turn 0 faces the middle of the stage; tilt 0 is straight down, 90 level, 180 straight up
+  function suEdPT(it, d) { var f = suEdFrame(it, false), tilt = Math.acos(Math.max(-1, Math.min(1, -d.y))), flat = Math.hypot(d.x, d.z) > 0.002; return { pan: flat ? Math.atan2(d.dot(f.t), -d.dot(f.r)) : 0, tilt: tilt }; }
+  function suEdFt(m) { var n = Math.round(Math.abs(m) / 0.0254), f = Math.floor(n / 12), i = n % 12; return f ? f + ' ft' + (i ? ' ' + i + ' in' : '') : i + ' in'; }
+  window.__suEd = function () { var it = suEdItems(), by = {}; it.forEach(function (q) { var t = suEdTy(q); by[t] = (by[t] || 0) + 1; }); return { on: suEdOn, sel: suEdSel, all: suEdAll, tool: suEdTool, n: it.length, by: by, del: Object.keys(suEd.del).length, mod: Object.keys(suEd.mod).length, add: suEd.add.length, undo: suEdUndo.length, redo: suEdRedo.length }; };
+  window.__suEdItem = function (id) { var o = null; suEdItems().forEach(function (q) { if (q.id === id) { var d = suEdDir(q); o = { id: q.id, tg: q.tg, ty: suEdTy(q), ar: q.ar, p: suEdArr(q.p), d: d ? suEdArr(d) : null }; } }); return o; };
+  // ----- your own content on the screens (9 Dec 2026): tap a screen in the model, or a button under Scene, and pick a video or picture from this device. It plays on that screen in every scene and song, in place of the stand-in artwork. The file never leaves the device: it is read straight from disk, and a copy is kept in the browser's own storage so it is still there after a reload -----
+  var suMedia = {}, SU_MEDIA = { hex: 'Hexagon screen', wall: 'Back wall screen', band: 'Stage band' }, suMediaRole = '', suMediaDraw = function () {}, suUiOpen;
+  function suMediaInfo(role) { var g = suGroups[suCur], out = null; ((g && g.userData.scr) || []).forEach(function (m) { if (!out && m.userData.role === role) out = m.userData; }); return out; }      // that screen in the design on show
+  function suMediaFrame() {
+    var g = suGroups[suCur]; if (!g) return;
+    (g.userData.scr || []).forEach(function (m) {
+      var ud = m.userData, U = ud.role && suMedia[ud.role]; if (!U || !U.ok || !ud.bl) return;
+      if (m.map !== U.t) { m.map = U.t; m.needsUpdate = true; } m.color.setRGB(1, 1, 1);
+      // once round: the file runs the whole length of the screen, its two ends meeting at the back. Repeated: one copy on every face
+      var tiles = U.lay === 'tile' ? (ud.faces || 1) : 1, span = ud.span || 1, A = ud.bl[0] / ud.bl[1] / tiles, rx = tiles / span, ry = 1, ox = tiles === 1 && ud.seam ? ud.seam : 0, oy = 0, c;
+      if (U.fit !== 'stretch') { if (U.a < A) { ry = U.a / A; oy = (1 - ry) / 2; } else if (tiles === 1 && !ud.seam && U.a > A) { c = A / U.a; rx *= c; ox = (1 - c) / 2; } }      // fill: keep the file's own proportions and crop what does not fit
+      U.t.repeat.set(rx, ry); U.t.offset.set(ox, oy);
+    });
+  }
+  function suMediaDb(fn) { try { if (!window.indexedDB) return; var rq = indexedDB.open('su-media', 1); rq.onupgradeneeded = function () { rq.result.createObjectStore('files'); }; rq.onsuccess = function () { fn(rq.result); }; } catch (err) {} }
+  function suMediaSave(role) {
+    var U = suMedia[role];
+    suMediaDb(function (db) { try {
+      var tx = db.transaction('files', 'readwrite'), st = tx.objectStore('files');
+      if (U) st.put({ file: U.file, name: U.name, type: U.file.type || '', fit: U.fit, lay: U.lay }, role); else st.delete(role);
+      tx.oncomplete = function () { db.close(); if (U) { U.saved = true; suMediaDraw(); } }; tx.onerror = tx.onabort = function () { db.close(); };
+    } catch (err) {} });
+  }
+  function suMediaLoad() {
+    suMediaDb(function (db) { try {
+      var tx = db.transaction('files', 'readonly'), st = tx.objectStore('files');
+      Object.keys(SU_MEDIA).forEach(function (role) { var rq = st.get(role); rq.onsuccess = function () { var d = rq.result; if (!d || !d.file || suMedia[role]) return; suMediaSet(role, d.file, { name: d.name, type: d.type, fit: d.fit, lay: d.lay, keep: false }); suMedia[role].saved = true; }; });
+      tx.oncomplete = function () { db.close(); };
+    } catch (err) {} });
+  }
+  function suMediaDrop(role, quiet) {
+    var U = suMedia[role]; if (!U) return; delete suMedia[role];
+    if (U.v) { try { U.v.pause(); U.v.removeAttribute('src'); U.v.load(); } catch (err) {} }
+    if (U.t) U.t.dispose(); try { URL.revokeObjectURL(U.url); } catch (err) {}
+    if (!quiet) { if (suSong < 0 && suReady) suApplyLook(suLook); suMediaSave(role); suMediaDraw(); }      // the scene's own picture comes back
+  }
+  function suMediaSet(role, file, o) {
+    o = o || {}; suMediaDrop(role, true);
+    var name = o.name || file.name || 'file', type = file.type || o.type || '';
+    var U = { role: role, name: name, file: file, url: URL.createObjectURL(file), fit: o.fit || 'fill', lay: o.lay || 'once', ok: false, err: false, saved: false, a: 1, w: 0, h: 0, v: null, t: null };
+    suMedia[role] = U;
+    function ready(tx, w, h) {
+      if (suMedia[role] !== U || !w || !h) { tx.dispose(); return; }
+      tx.encoding = T.sRGBEncoding; tx.wrapS = T.RepeatWrapping; tx.wrapT = T.ClampToEdgeWrapping; tx.anisotropy = Math.min(8, maxAniso);
+      U.t = tx; U.w = w; U.h = h; U.a = w / h; U.ok = true; suMediaDraw();
+    }
+    function fail() { if (suMedia[role] !== U || U.ok) return; U.err = true; suMediaDraw(); }
+    if (/^image\//.test(type) || (!type && /\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(name))) {
+      var im = new Image(); im.onload = function () { var tx = new T.Texture(im); tx.needsUpdate = true; ready(tx, im.naturalWidth, im.naturalHeight); }; im.onerror = fail; im.src = U.url;
+    } else {
+      var v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; U.v = v;
+      v.addEventListener('loadeddata', function () { if (U.ok) return; var tx = new T.VideoTexture(v); tx.minFilter = T.LinearFilter; tx.magFilter = T.LinearFilter; tx.generateMipmaps = false; ready(tx, v.videoWidth, v.videoHeight); });
+      v.addEventListener('error', fail);
+      v.src = U.url; suMediaKick();
+    }
+    if (o.keep !== false) suMediaSave(role);
+    suMediaDraw(); return U;
+  }
+  function suMediaKick() { Object.keys(suMedia).forEach(function (r) { var v = suMedia[r].v; if (v && v.paused) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (err) {} } }); }      // a phone may hold a video back until the screen is touched
+  function suMediaRestart() { Object.keys(suMedia).forEach(function (r) { var v = suMedia[r].v; if (v) { try { v.currentTime = 0; } catch (err) {} } }); suMediaKick(); }      // every video back to its first frame together, so three files made to run together line up
+  window.__suMedia = function (role, file, o) { if (file) suMediaSet(role, file, o); else suMediaDrop(role); };
+  window.__suMediaState = function () { var o = {}; Object.keys(suMedia).forEach(function (r) { var U = suMedia[r]; o[r] = { name: U.name, ok: U.ok, err: U.err, saved: U.saved, w: U.w, h: U.h, fit: U.fit, lay: U.lay, rep: U.t ? [U.t.repeat.x, U.t.repeat.y, U.t.offset.x, U.t.offset.y] : null, t: U.v ? U.v.currentTime : null, paused: U.v ? U.v.paused : null }; }); o.open = suMediaRole; return o; };
+  (function () {
+    var ui = document.getElementById('su-ui'), bar = ui && ui.querySelector('.su-bar'); if (!ui || !bar || /[?&]shot=/.test(location.search)) return;
+    var pn = document.createElement('div'); pn.className = 'su-panel'; pn.id = 'su-p-media'; pn.hidden = true; pn.setAttribute('role', 'group'); pn.setAttribute('aria-label', 'Your own content on a screen');
+    pn.innerHTML = '<div class="su-mhead"><h3 id="su-m-title"></h3><button type="button" id="su-m-close">Close</button></div>' +
+      '<p id="su-m-state" aria-live="polite"></p>' +
+      '<div class="su-chips"><label class="su-file"><input type="file" id="su-m-file" accept="video/*,image/*"><span id="su-m-pick"></span></label><button type="button" id="su-m-again">Play from the start</button><button type="button" id="su-m-remove">Remove</button></div>' +
+      '<div id="su-m-opts"><h3>How it fits</h3><div class="su-chips su-small"><button type="button" data-fit="fill" aria-pressed="false">Fill, cropped</button><button type="button" data-fit="stretch" aria-pressed="false">Stretch to fit</button></div>' +
+      '<div id="su-m-lay"><h3>How it runs</h3><div class="su-chips su-small"><button type="button" data-lay="once" aria-pressed="false">Once, all the way round</button><button type="button" data-lay="tile" aria-pressed="false">Repeated on each side</button></div></div></div>' +
+      '<details class="su-mmore"><summary>Sizes and privacy</summary><p id="su-m-size"></p><p>The file stays on this device and is remembered here. It is not sent anywhere, so people who open the link on another device will not see it. Sound is off.</p></details>';
+    ui.insertBefore(pn, bar);
+    function el(id) { return document.getElementById(id); }
+    function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function draw() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-media]'), function (bn) { var U = suMedia[bn.getAttribute('data-media')]; bn.setAttribute('aria-pressed', U && U.ok ? 'true' : 'false'); });
+      var role = suMediaRole; if (!role) return;
+      var U = suMedia[role], ud = suMediaInfo(role), isVid = !!(U && U.v);
+      el('su-m-title').textContent = SU_MEDIA[role];
+      el('su-m-state').textContent = !U ? 'Nothing of yours is on this screen yet. It shows the picture that comes with the scene.' : U.err ? 'This file would not play here. MP4 video (H.264) and JPG or PNG pictures work on every phone and computer.' : !U.ok ? 'Loading ' + U.name + ' ...' : (isVid ? 'Playing ' : 'Showing ') + U.name + ' (' + num(U.w) + ' x ' + num(U.h) + ' pixels).';
+      el('su-m-pick').textContent = U ? 'Choose another file' : 'Choose a video or picture';
+      el('su-m-again').hidden = !isVid || !U.ok; el('su-m-remove').hidden = !U; el('su-m-opts').hidden = !U || !U.ok; el('su-m-lay').hidden = !ud || !(ud.faces > 1);
+      Array.prototype.forEach.call(pn.querySelectorAll('[data-fit]'), function (bn) { bn.setAttribute('aria-pressed', U && U.fit === bn.getAttribute('data-fit') ? 'true' : 'false'); });
+      Array.prototype.forEach.call(pn.querySelectorAll('[data-lay]'), function (bn) { bn.setAttribute('aria-pressed', U && U.lay === bn.getAttribute('data-lay') ? 'true' : 'false'); });
+      var s = '';
+      if (!ud) s = 'The design on show has no such screen. Pick Star 6-high under Design to see it.';
+      else {
+        var w = ud.bl[0] * 128, h = ud.bl[1] * 128, k = Math.ceil(w / 3840), sw = Math.round(w / k / 2) * 2, sh = Math.max(2, Math.round(h / k / 2) * 2);
+        s = 'Real size: ' + num(w) + ' x ' + num(h) + ' pixels (' + ud.bl[0] + ' x ' + ud.bl[1] + ' blocks' + (role === 'hex' && ud.faces > 1 ? ', ' + ud.bl[0] / ud.faces + ' on each side' : '') + ').';
+        if (k > 1) s += ' A video that wide will not play in a browser, so for this model use a copy scaled down to about ' + num(sw) + ' x ' + num(sh) + '.';
+        if (role === 'hex' && ud.faces > 1) s += ' Run once round, the middle of the file sits on the corner facing the main seats and its two ends meet at the back.';
+        if (role === 'band') s += ' Run once round, the middle of the file faces the main seats and its two ends meet at the back.';
+      }
+      el('su-m-size').textContent = s;
+    }
+    suMediaDraw = draw;
+    function show(role) { if (suUiOpen) suUiOpen(''); suMediaRole = role; pn.hidden = false; stage.classList.add('su-open'); draw(); pn.scrollTop = 0; }
+    function hide() { suMediaRole = ''; pn.hidden = true; stage.classList.remove('su-open'); }
+    window.__suMediaShow = show;
+    el('su-m-close').addEventListener('click', hide);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && suMediaRole) hide(); });
+    el('su-m-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f && suMediaRole) suMediaSet(suMediaRole, f); this.value = ''; });
+    el('su-m-remove').addEventListener('click', function () { suMediaDrop(suMediaRole); });
+    el('su-m-again').addEventListener('click', suMediaRestart);
+    Array.prototype.forEach.call(pn.querySelectorAll('[data-fit], [data-lay]'), function (bn) { bn.addEventListener('click', function () { var U = suMedia[suMediaRole]; if (!U) return; if (bn.hasAttribute('data-fit')) U.fit = bn.getAttribute('data-fit'); else U.lay = bn.getAttribute('data-lay'); suMediaSave(suMediaRole); draw(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-media]'), function (bn) { bn.addEventListener('click', function () { show(bn.getAttribute('data-media')); }); });
+    // one tap on a screen in the model opens its card. A drag, a pinch or a double tap (which still moves the view) does not
+    var rc = new T.Raycaster(), ndc = new T.Vector2(), down = null, timer = 0, count = 0;
+    function pick(x, y) {
+      var g = suGroups[suCur]; if (!g || stage.classList.contains('su-clean')) return;
+      if (!g.userData.scrMesh) { g.userData.scrMesh = []; g.traverse(function (o) { if (o.isMesh && o.material && o.material.userData && o.material.userData.role) g.userData.scrMesh.push(o); }); }
+      var r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, camera);
+      var hit = rc.intersectObjects(g.userData.scrMesh, false); if (hit.length) show(hit[0].object.material.userData.role);
+    }
+    canvas.addEventListener('pointerdown', function (e) { count++; suMediaKick(); if (timer) { clearTimeout(timer); timer = 0; down = null; return; } down = count === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+    function up(e) {
+      count = Math.max(0, count - 1); var d = down; down = null;
+      if (e.type !== 'pointerup' || !d || d.id !== e.pointerId || count || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 400 || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (suEdOn) { suEdTap(e.clientX, e.clientY); return; }      // in edit mode a tap selects a light at once
+      var x = e.clientX, y = e.clientY; timer = setTimeout(function () { timer = 0; pick(x, y); }, 430);
+    }
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    suMediaLoad();
+  })();
+  // ----- edit mode, the controls (9 Dec 2026): Lights > Edit the rig. Every light shows as a dot; tap one to select it, then move it in steps of feet and inches, aim it with two sliders or by tapping what it should point at, copy it, delete it, or add a new one from the vendor's list. Undo, redo and "back to the original rig" cover every change -----
+  (function () {
+    var ui = document.getElementById('su-ui'), bar = ui && ui.querySelector('.su-bar'); if (!ui || !bar || /[?&]shot=/.test(location.search)) return;
+    var pn = document.createElement('div'); pn.className = 'su-panel'; pn.id = 'su-ed'; pn.hidden = true; pn.setAttribute('role', 'group'); pn.setAttribute('aria-label', 'Edit the rig');
+    pn.innerHTML = '<div class="su-edtop"><b>Edit the rig</b><button type="button" class="su-btn" id="su-ed-undo">Undo</button><button type="button" class="su-btn" id="su-ed-redo">Redo</button><button type="button" class="su-btn su-prim" id="su-ed-done">Done</button></div>' +
+      '<div id="su-ed-hint" class="su-edcol" hidden><p id="su-ed-hintt" aria-live="polite"></p><button type="button" class="su-btn" id="su-ed-cancel">Cancel</button></div>' +
+      '<div id="su-ed-none" class="su-edcol"><p>Every dot is one light. Tap a dot to select it. Drag, pinch and double-tap still move the view.</p>' +
+        '<div class="su-chips su-small"><button type="button" class="su-prim" id="su-ed-add">Add a light</button><button type="button" data-edview="over">See from above</button><button type="button" data-edview="mid">See from the seats</button><button type="button" data-edview="close">See up close</button></div>' +
+        '<p id="su-ed-count"></p><button type="button" class="su-btn" id="su-ed-reset" hidden></button></div>' +
+      '<div id="su-ed-addp" class="su-edcol" hidden><h3>Add which light? All of these are on the vendor\'s list</h3><div class="su-edlist" id="su-ed-types"></div><button type="button" class="su-btn" id="su-ed-addx">Cancel</button></div>' +
+      '<div id="su-ed-sel" class="su-edcol" hidden>' +
+        '<div class="su-edhead"><button type="button" class="su-btn" id="su-ed-prev" aria-label="Previous light in this group">&lsaquo;</button><div><b id="su-ed-name"></b><small id="su-ed-where"></small></div><button type="button" class="su-btn" id="su-ed-next" aria-label="Next light in this group">&rsaquo;</button></div>' +
+        '<div class="su-seg" id="su-ed-scope"><button type="button" data-edall="0" aria-pressed="true">This light</button><button type="button" data-edall="1" aria-pressed="false" id="su-ed-allb"></button></div>' +
+        '<div class="su-seg" id="su-ed-tabs"><button type="button" data-edtab="move" aria-pressed="true">Move</button><button type="button" data-edtab="aim" aria-pressed="false">Aim</button><button type="button" data-edtab="more" aria-pressed="false">Copy or delete</button></div>' +
+        '<div id="su-ed-move" class="su-edcol">' +
+          '<div class="su-edrow"><span>Step</span><div class="su-chips su-small" id="su-ed-steps"><button type="button" data-edstep="0.0762" aria-pressed="false">3 in</button><button type="button" data-edstep="0.3048" aria-pressed="true">1 ft</button><button type="button" data-edstep="1.524" aria-pressed="false">5 ft</button></div></div>' +
+          '<div class="su-edrow3"><span>Sideways</span><button type="button" class="su-btn" data-ednudge="-1,0,0">Left</button><button type="button" class="su-btn" data-ednudge="1,0,0">Right</button></div>' +
+          '<div class="su-edrow3"><span>To the stage</span><button type="button" class="su-btn" data-ednudge="0,-1,0">Closer</button><button type="button" class="su-btn" data-ednudge="0,1,0">Further</button></div>' +
+          '<div class="su-edrow3"><span>Height</span><button type="button" class="su-btn" data-ednudge="0,0,-1">Lower</button><button type="button" class="su-btn" data-ednudge="0,0,1">Higher</button></div>' +
+          '<button type="button" class="su-btn" id="su-ed-tapmove">Or tap the place to put it</button></div>' +
+        '<div id="su-ed-aim" class="su-edcol" hidden><p id="su-ed-aimnote"></p>' +
+          '<label class="su-edsl"><span>Turn</span><input type="range" id="su-ed-pan" min="-180" max="180" step="1"><output id="su-ed-pano"></output></label>' +
+          '<label class="su-edsl"><span>Tilt</span><input type="range" id="su-ed-tilt" min="0" max="180" step="1"><output id="su-ed-tilto"></output></label>' +
+          '<div class="su-chips su-small"><button type="button" data-edaim="stage">At the stage</button><button type="button" data-edaim="down">Straight down</button><button type="button" data-edaim="out">Level, outwards</button><button type="button" data-edaim="up">Straight up</button></div>' +
+          '<div class="su-chips su-small"><button type="button" id="su-ed-tapaim">Or tap what it should point at</button><button type="button" id="su-ed-free"></button></div></div>' +
+        '<div id="su-ed-more" class="su-edcol" hidden><div class="su-chips"><button type="button" id="su-ed-dup">Make a copy beside it</button><button type="button" id="su-ed-orig"></button><button type="button" class="su-warn" id="su-ed-del"></button></div></div>' +
+      '</div>';
+    ui.insertBefore(pn, bar);
+    function el(id) { return document.getElementById(id); }
+    function each(sel, fn) { Array.prototype.forEach.call(pn.querySelectorAll(sel), fn); }
+    function press(sel, attr, val) { each(sel, function (bn) { bn.setAttribute('aria-pressed', bn.getAttribute(attr) === String(val) ? 'true' : 'false'); }); }
+    var tab = 'move', step = 0.3048, adding = false, sliding = false, raf = 0, hintMsg = '', resetArm = 0;
+    // the dots: one on every light in the colour of its kind, a ring on the selected one, smaller rings on its group, a line showing which way it points
+    function disc(ring) { var c = document.createElement('canvas'); c.width = c.height = 64; var g2 = c.getContext('2d'); g2.beginPath(); g2.arc(32, 32, ring ? 24 : 22, 0, 6.2832); if (ring) { g2.lineWidth = 11; g2.strokeStyle = '#000000'; g2.stroke(); g2.lineWidth = 6; g2.strokeStyle = '#ffffff'; g2.stroke(); } else { g2.fillStyle = '#ffffff'; g2.fill(); g2.lineWidth = 7; g2.strokeStyle = '#101216'; g2.stroke(); } return new T.CanvasTexture(c); }
+    function pts(size, tex, vc, col) { var m = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ size: size, sizeAttenuation: false, map: tex, vertexColors: !!vc, color: col || 0xffffff, transparent: true, depthTest: false, depthWrite: false, fog: false })); m.frustumCulled = false; m.raycast = function () {}; return m; }
+    var mkAll = pts(8, disc(false), true), mkGrp = pts(16, disc(true), false, 0xffd84d), mkSel = pts(30, disc(true), false, 0xffffff);
+    var mkLine = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xffd84d, depthTest: false, depthWrite: false, transparent: true, fog: false })); mkLine.frustumCulled = false; mkLine.raycast = function () {};
+    var mk = new T.Group(); [mkAll, mkLine, mkGrp, mkSel].forEach(function (o, k) { o.renderOrder = 60 + k; mk.add(o); }); mk.visible = false; scene.add(mk);
+    function setPts(m, arr, col) { m.geometry.dispose(); m.geometry = new T.BufferGeometry(); m.geometry.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); if (col) m.geometry.setAttribute('color', new T.Float32BufferAttribute(col, 3)); m.visible = arr.length > 0; }
+    function cur(items) { items = items || suEdItems(); for (var i = 0; i < items.length; i++) if (items[i].id === suEdSel) return items[i]; return null; }
+    function group(it, items) { return (items || suEdItems()).filter(function (q) { return q.tg === it.tg; }); }
+    function targets() { var items = suEdItems(), it = cur(items); return !it ? [] : suEdAll ? group(it, items) : [it]; }
+    function marks() {
+      var items = suEdItems(), it = cur(items), pos = [], col = [], c = new T.Color(), grp = [];
+      items.forEach(function (q) { pos.push(q.p.x, q.p.y + 0.2, q.p.z); c.set(SU_STOCK[suEdTy(q)][2]).convertSRGBToLinear(); col.push(c.r, c.g, c.b); if (it && suEdAll && q !== it && q.tg === it.tg) grp.push(q.p.x, q.p.y + 0.2, q.p.z); });
+      setPts(mkAll, pos, col); setPts(mkGrp, grp); setPts(mkSel, it ? [it.p.x, it.p.y + 0.2, it.p.z] : []);
+      var d = it && suEdDir(it); mkLine.visible = !!d;
+      if (d) { var a = it.p.clone(); a.y += 0.3; mkLine.geometry.dispose(); mkLine.geometry = new T.BufferGeometry().setFromPoints([a, a.clone().addScaledVector(d, 3.5)]); }
+    }
+    suEdMarks = marks;
+    function used() { var by = {}; suEdItems().forEach(function (q) { var t = suEdTy(q); by[t] = (by[t] || 0) + 1; }); return by; }
+    function draw() {
+      if (!suEdOn) return;
+      var items = suEdItems(), it = cur(items), by = used(), tool = !!suEdTool, total = items.length, over = [];
+      if (!it) { suEdSel = null; suEdAll = false; }
+      el('su-ed-undo').disabled = !suEdUndo.length; el('su-ed-redo').disabled = !suEdRedo.length;
+      el('su-ed-hint').hidden = !tool; el('su-ed-none').hidden = tool || !!it || adding; el('su-ed-addp').hidden = tool || !!it || !adding; el('su-ed-sel').hidden = tool || !it;
+      if (tool) el('su-ed-hintt').textContent = hintMsg || (suEdTool === 'move' ? 'Tap the place where it should go: on the truss, a tower, the floor or the pit.' : suEdTool === 'aim' ? 'Tap what it should point at: a performer, the stage, a block of seats, anywhere you can see.' : 'Tap the place for the new ' + SU_STOCK[suEdTool.slice(6)][0] + ': on the truss, a tower, the floor or the pit. You can nudge it into place afterwards.');
+      SU_TYS.forEach(function (t) { if ((by[t] || 0) > SU_STOCK[t][1]) over.push(SU_STOCK[t][0] + ' by ' + ((by[t] || 0) - SU_STOCK[t][1])); });
+      var ct = el('su-ed-count'); ct.textContent = total + ' lights in the rig. ' + (over.length ? 'More than the vendor has: ' + over.join(', ') + '.' : 'All within what the vendor has.') + (suEdDirty() ? ' Your changes are saved on this device.' : ''); ct.classList.toggle('su-over', over.length > 0);
+      var rs = el('su-ed-reset'); rs.hidden = !suEdDirty(); rs.textContent = resetArm ? 'Tap again to undo every change' : 'Back to the original rig';
+      if (adding) {
+        var box = el('su-ed-types'); box.textContent = '';
+        SU_TYS.forEach(function (t) {
+          var S = SU_STOCK[t], n = by[t] || 0, bn = document.createElement('button'), dot = document.createElement('i'), sp = document.createElement('span'), sm = document.createElement('small');
+          bn.type = 'button'; dot.style.background = S[2]; sp.textContent = S[0]; sm.textContent = n + ' of ' + S[1] + ' in use, ' + (n < S[1] ? (S[1] - n) + ' spare' : n === S[1] ? 'none spare' : (n - S[1]) + ' more than he has'); if (n >= S[1]) sm.className = 'su-over';
+          sp.appendChild(sm); bn.appendChild(dot); bn.appendChild(sp); bn.addEventListener('click', function () { adding = false; suEdTool = 'place:' + t; hintMsg = ''; draw(); }); box.appendChild(bn);
+        });
+      }
+      if (!it || tool) return;
+      var grp = group(it, items), G = SU_TG[it.tg] || SU_TG.foot, h = it.p.y - suY, r = Math.hypot(it.p.x, it.p.z), spot = it.ar === 'spot', d = suEdDir(it);
+      el('su-ed-name').textContent = SU_STOCK[suEdTy(it)][0];
+      el('su-ed-where').textContent = G[1] + ', ' + (grp.indexOf(it) + 1) + ' of ' + grp.length + '. ' + (Math.abs(h) < 0.02 ? 'On the stage floor' : suEdFt(h) + (h < 0 ? ' below the stage floor' : ' above the stage floor')) + ', ' + suEdFt(r) + ' from the centre.';
+      el('su-ed-scope').hidden = grp.length < 2; el('su-ed-allb').textContent = 'All ' + grp.length + ' in this group'; press('[data-edall]', 'data-edall', suEdAll ? 1 : 0);
+      el('su-ed-prev').disabled = el('su-ed-next').disabled = grp.length < 2;
+      press('[data-edtab]', 'data-edtab', tab); el('su-ed-move').hidden = tab !== 'move'; el('su-ed-aim').hidden = tab !== 'aim'; el('su-ed-more').hidden = tab !== 'more';
+      press('[data-edstep]', 'data-edstep', step); el('su-ed-tapmove').hidden = suEdAll;
+      var nt = el('su-ed-aimnote'); nt.hidden = !spot; nt.textContent = !spot ? '' : it.fix ? 'Locked in one direction, in every scene and song.' : 'This one moves with each scene. Use a slider or a button below to lock it in one direction.';
+      if (!sliding) { var pt = d ? suEdPT(it, d) : { pan: 0, tilt: Math.PI / 2 }; el('su-ed-pan').value = Math.round(pt.pan * 57.29578); el('su-ed-tilt').value = Math.round(pt.tilt * 57.29578); }
+      var pv = +el('su-ed-pan').value, tv = +el('su-ed-tilt').value;
+      el('su-ed-pano').textContent = !d && !sliding ? '-' : pv === 0 ? 'at the stage' : Math.abs(pv) === 180 ? 'away' : Math.abs(pv) + ' degrees to the side';
+      el('su-ed-tilto').textContent = !d && !sliding ? '-' : tv === 0 ? 'down' : tv === 90 ? 'level' : tv === 180 ? 'up' : tv < 90 ? (90 - tv) + '\u00b0 below level' : (tv - 90) + '\u00b0 above level';
+      var modA = !it.added && suEd.mod[it.id] && suEd.mod[it.id].a, fr = el('su-ed-free'); fr.hidden = spot ? !it.fix : !modA; fr.textContent = spot ? 'Let it move with the scenes again' : 'Back to how it first pointed';
+      var anyMod = targets().some(function (q) { return !q.added && suEd.mod[q.id]; });
+      el('su-ed-dup').hidden = suEdAll; el('su-ed-orig').hidden = !anyMod; el('su-ed-orig').textContent = suEdAll ? 'Put them back as first drawn' : 'Put it back as first drawn'; el('su-ed-del').textContent = suEdAll ? 'Delete all ' + grp.length : 'Delete this light';
+    }
+    suEdDraw = draw;
+    function select(id) { suEdSel = id; if (!id) suEdAll = false; adding = false; marks(); draw(); }
+    function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; suEdCommit(); }); }
+    function nudge(a, b, c) {
+      var it = cur(); if (!it) return; var right = new V3().setFromMatrixColumn(camera.matrixWorld, 0), s = suEdFrame(it, true).t.dot(right) < 0 ? -1 : 1;      // Left and Right follow the picture, whichever side of the rig is being looked at
+      suEdSnap(); targets().forEach(function (q) { var f = suEdFrame(q, true), p = q.p.clone().addScaledVector(f.t, a * s * step).addScaledVector(f.r, b * step); p.y += c * step; suEdSet(q, 'p', suEdArr(p)); }); suEdCommit();
+    }
+    function aimPT(pan, tilt) { targets().forEach(function (q) { suEdSet(q, 'a', suEdArr(suEdDirPT(q, pan, tilt))); }); }
+    function aimAt(pt) { targets().forEach(function (q) { var d = pt.clone().sub(q.p); d.y -= 0.3; if (d.lengthSq() > 1e-6) suEdSet(q, 'a', suEdArr(d.normalize())); }); }
+    function remove() {
+      var ts = targets(); if (!ts.length) return; suEdSnap();
+      ts.forEach(function (q) { if (q.added) suEd.add = suEd.add.filter(function (a) { return a.id !== q.id; }); else { suEd.del[q.id] = 1; delete suEd.mod[q.id]; } });
+      suEdSel = null; suEdAll = false; suEdCommit();
+    }
+    function restore(json, into) { into.push(JSON.stringify(suEd)); suEd = JSON.parse(json); suEdTool = ''; suEdCommit(); }
+    function undo() { if (suEdUndo.length) restore(suEdUndo.pop(), suEdRedo); }
+    function redo() { if (suEdRedo.length) restore(suEdRedo.pop(), suEdUndo); }
+    // a tap on the model, for the three tap tools: where does it land on something solid
+    var rc = new T.Raycaster(), ndc = new T.Vector2();
+    function hit(x, y) {
+      var r = canvas.getBoundingClientRect(), g = suGroups[suCur], fg = g && g.userData.fxg; ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, camera);
+      var hs = rc.intersectObjects(scene.children, true), i, o, a, ok;
+      for (i = 0; i < hs.length; i++) { o = hs[i].object; if (o.isSprite || o.isPoints || o.isLine) continue; ok = true; for (a = o; a; a = a.parent) if (!a.visible || a === fg || a === mk) { ok = false; break; } if (ok) return hs[i].point.clone(); }
+      return null;
+    }
+    function pickLight(x, y) {
+      var r = canvas.getBoundingClientRect(), best = null, bs = 1e9, v = new V3();
+      suEdItems().forEach(function (q) {
+        v.set(q.p.x, q.p.y + 0.2, q.p.z).project(camera); if (v.z < -1 || v.z > 1) return;
+        var d = Math.hypot(r.left + (v.x * 0.5 + 0.5) * r.width - x, r.top + (-v.y * 0.5 + 0.5) * r.height - y); if (d > 30) return;
+        var s = d + q.p.distanceTo(camera.position) * 0.25; if (s < bs) { bs = s; best = q; }      // the nearest dot under the finger, and of two that overlap the one nearer the eye
+      });
+      return best;
+    }
+    suEdTap = function (x, y) {
+      if (!suEdOn) return;
+      if (!suEdTool) { var q = pickLight(x, y); select(q ? q.id : null); return; }
+      var hp = hit(x, y), it = cur(), placing = suEdTool.indexOf('place:') === 0;
+      if (!hp || (suEdTool !== 'aim' && (Math.hypot(hp.x, hp.z) > 70 || Math.abs(hp.y - suY) > 40))) { hintMsg = 'Nothing solid there. Tap on the truss, a tower, the floor, the pit or the seats.'; draw(); return; }
+      hintMsg = '';
+      if (placing) {
+        var ty = suEdTool.slice(6), near = null, nd = 1e9; suEdItems().forEach(function (q) { if (suEdTy(q) !== ty) return; var d = q.p.distanceTo(hp); if (d < nd) { nd = d; near = q; } });
+        suEdSnap(); var id = 'a' + (suEd.n = (suEd.n || 0) + 1), rec = { id: id, ty: ty, tg: near ? near.tg : SU_TGDEF[ty], p: suEdArr(hp), a: null };      // it joins the nearest group of its own kind, so the song scenes drive it with them
+        if (ty === 'bar') rec.a = suEdArr(near && near.d ? near.d : new V3(0, 1, 0)); else if (ty !== 'beam' && ty !== 'profile') rec.a = suEdArr(suEdDef(ty, hp));
+        suEd.add.push(rec); suEdSel = id; suEdAll = false; suEdTool = ''; tab = 'move'; suEdCommit(); return;
+      }
+      if (!it) { suEdTool = ''; draw(); return; }
+      suEdSnap();
+      if (suEdTool === 'move') suEdSet(it, 'p', suEdArr(hp));
+      else if (suEdAll) { var d0 = hp.clone().sub(it.p); d0.y -= 0.3; var pt = suEdPT(it, d0.normalize()); aimPT(pt.pan, pt.tilt); }      // the whole group turns the same way, each from where it stands
+      else aimAt(hp);
+      suEdTool = ''; suEdCommit();
+    };
+    function enter() {
+      if (suEdOn) return; suEdOn = true; suLy.h = suLy.p = suLy.m = true; if (suUiOpen) suUiOpen(''); suSetup(suStar());
+      stage.classList.add('su-edit'); pn.hidden = false; mk.visible = true; suEdSel = null; suEdAll = false; suEdTool = ''; adding = false; tab = 'move'; marks(); draw();
+    }
+    function exit() { suEdOn = false; suEdTool = ''; stage.classList.remove('su-edit'); pn.hidden = true; mk.visible = false; suUi(); }
+    window.__suEdGo = function (on) { if (on === false) exit(); else enter(); };
+    window.__suEdSelect = function (id, all) { suEdAll = !!all; select(id); };
+    var go = document.getElementById('su-ed-go'); if (go) go.addEventListener('click', enter);
+    el('su-ed-done').addEventListener('click', exit); el('su-ed-undo').addEventListener('click', undo); el('su-ed-redo').addEventListener('click', redo);
+    el('su-ed-cancel').addEventListener('click', function () { suEdTool = ''; hintMsg = ''; draw(); });
+    el('su-ed-add').addEventListener('click', function () { adding = true; draw(); }); el('su-ed-addx').addEventListener('click', function () { adding = false; draw(); });
+    el('su-ed-reset').addEventListener('click', function () {
+      if (!resetArm) { resetArm = setTimeout(function () { resetArm = 0; draw(); }, 4000); draw(); return; }
+      clearTimeout(resetArm); resetArm = 0; suEdSnap(); suEd = { del: {}, mod: {}, add: [], n: suEd.n || 0 }; suEdSel = null; suEdCommit();
+    });
+    each('[data-edview]', function (bn) { bn.addEventListener('click', function () { goTo(bn.getAttribute('data-edview')); }); });
+    function stepSel(dir) { var it = cur(); if (!it) return; var grp = group(it), k = (grp.indexOf(it) + dir + grp.length) % grp.length; select(grp[k].id); }
+    el('su-ed-prev').addEventListener('click', function () { stepSel(-1); }); el('su-ed-next').addEventListener('click', function () { stepSel(1); });
+    each('[data-edall]', function (bn) { bn.addEventListener('click', function () { suEdAll = bn.getAttribute('data-edall') === '1'; marks(); draw(); }); });
+    each('[data-edtab]', function (bn) { bn.addEventListener('click', function () { tab = bn.getAttribute('data-edtab'); draw(); }); });
+    each('[data-edstep]', function (bn) { bn.addEventListener('click', function () { step = +bn.getAttribute('data-edstep'); draw(); }); });
+    each('[data-ednudge]', function (bn) { bn.addEventListener('click', function () { var v = bn.getAttribute('data-ednudge').split(',').map(Number); nudge(v[0], v[1], v[2]); }); });
+    el('su-ed-tapmove').addEventListener('click', function () { suEdTool = 'move'; hintMsg = ''; draw(); }); el('su-ed-tapaim').addEventListener('click', function () { suEdTool = 'aim'; hintMsg = ''; draw(); });
+    ['su-ed-pan', 'su-ed-tilt'].forEach(function (id) {
+      el(id).addEventListener('input', function () { if (!cur()) return; if (!sliding) { suEdSnap(); sliding = true; } aimPT(+el('su-ed-pan').value / 57.29578, +el('su-ed-tilt').value / 57.29578); later(); });
+      el(id).addEventListener('change', function () { sliding = false; later(); });
+    });
+    each('[data-edaim]', function (bn) { bn.addEventListener('click', function () {
+      if (!cur()) return; var k = bn.getAttribute('data-edaim'); suEdSnap();
+      if (k === 'stage') aimAt(new V3(0, suY + 1.5, 0)); else if (k === 'down') aimPT(0, 0); else if (k === 'up') aimPT(0, Math.PI); else aimPT(Math.PI, Math.PI / 2);
+      suEdCommit();
+    }); });
+    el('su-ed-free').addEventListener('click', function () { suEdSnap(); targets().forEach(function (q) { suEdSet(q, 'a', null); }); suEdCommit(); });
+    el('su-ed-orig').addEventListener('click', function () { suEdSnap(); targets().forEach(function (q) { if (!q.added) delete suEd.mod[q.id]; }); suEdCommit(); });
+    el('su-ed-del').addEventListener('click', remove);
+    el('su-ed-dup').addEventListener('click', function () {
+      var it = cur(); if (!it) return; var f = suEdFrame(it, true), d = suEdDir(it), id; suEdSnap(); id = 'a' + (suEd.n = (suEd.n || 0) + 1);
+      suEd.add.push({ id: id, ty: suEdTy(it), tg: it.tg, p: suEdArr(it.p.clone().addScaledVector(f.t, 0.3048)), a: d ? suEdArr(d) : null }); suEdSel = id; tab = 'move'; suEdCommit();      // one foot along the truss from the one it was copied from
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!suEdOn || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      else if (e.key === 'Escape') { if (suEdTool) { suEdTool = ''; draw(); } else if (adding) { adding = false; draw(); } else if (suEdSel) select(null); }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && suEdSel) { e.preventDefault(); remove(); }
+    });
   })();
   // ----- the title box: Hide folds it to one button, Show info brings it back; it starts folded on a phone and remembers the choice on this device -----
   (function () {
