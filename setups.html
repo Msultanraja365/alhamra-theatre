@@ -328,7 +328,7 @@ body {
     </div>
     <div class="su-panel looks" id="su-p-scene" role="group" aria-label="Scene" hidden>
     <h3>Songs</h3><div class="su-chips su-small" id="su-songs"></div><p id="su-song-note" hidden></p>
-    <h3>Play a song with its recording</h3><div class="su-chips su-small" id="su-play-box"></div><p>Choose the recording and the rig follows it: the lights hit on the beats the system predicts, and the look grows and shrinks with each part of the song. Only Aadat is mapped so far. The file stays on this device.</p>
+    <h3>Play a song with its recording</h3><div class="su-chips su-small" id="su-play-box"></div><p>Choose the recording and the rig follows it: the lights hit on the beats the system predicts, and the look grows and shrinks with each part of the song. Aadat and Drama are mapped so far. Drama plays its emoji story, the heart heist, on the screens. The file stays on this device.</p>
     <h3>Your own content on the screens</h3><div class="su-chips su-small"><button type="button" data-media="hex" aria-pressed="false">Hexagon</button><button type="button" data-media="wall" aria-pressed="false">Back wall</button><button type="button" data-media="band" aria-pressed="false">Stage band</button></div><p>Pick a screen here, or tap it in the model, to play your own video or picture on it.</p>
     <h3>General scenes</h3><div class="su-chips su-small"><button type="button" data-look="0" aria-pressed="false">Festive</button><button type="button" data-look="1" aria-pressed="false">Sleek</button><button type="button" data-look="2" aria-pressed="false">Minimal</button><button type="button" data-look="3" aria-pressed="false">Arrival</button><button type="button" data-look="4" aria-pressed="false">Cathedral</button><button type="button" data-look="5" aria-pressed="false">Beams</button><button type="button" data-look="6" aria-pressed="false">Pulse</button><button type="button" data-look="7" aria-pressed="false">Lasers</button><button type="button" data-look="8" aria-pressed="false">Eclipse</button><button type="button" data-look="9" aria-pressed="false">Hit</button><button type="button" data-look="10" aria-pressed="false">Finale</button></div>
     <button type="button" class="su-sw" id="su-night" aria-pressed="true"><span>Night<small>Switch off to see the rig in daylight</small></span><i></i></button>
@@ -1159,6 +1159,643 @@ body {
       pa2.needsUpdate = true;
     }
   }
+
+  // ----- Drama: a love story told only in emoji, cut to the click (105 beats a minute, bar 1 at 12.125 s of the jam recording of 9 Dec 2026).
+  // Self-contained (no three.js, no page): the storyboard sheet draws from this file on its own. Every figure here is drawn from scratch:
+  // no emoji font, no film character. Two round faces, "him" (thick brows) and "her" (a flower), text each other across each face of the screen. -----
+  var EMOJI = (function () {
+    var T2 = 6.2832, PI = Math.PI, M0 = 12.125, BL = 60 / 105, WH = 10 / 3;
+    var PINK = '#ff3d8f', RED = '#ff2f45', BLUE = '#2f9bff', GOLD = '#ffc21a', DARK = '#4a2606', MOUTH = '#5a1408';
+    function B(bar, beat) { return (bar - 1) * 4 + (beat || 1) - 1; }          // music beats since bar 1 beat 1
+    function C(bar, beat) { return -16 + (bar - 1) * 4 + (beat || 1) - 1; }    // the same for the four count-in bars
+    function hash(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function cl(x) { return Math.max(0, Math.min(1, x)); }
+    function pop(age) { return age < 0 ? 0 : Math.min(1, age / 0.16) * (1 + 0.32 * Math.exp(-age * 4) * Math.cos(age * 8)); }
+    function beatP(mb) { var f = mb - Math.floor(mb); return Math.exp(-f * 5); }
+    function ell(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), 0, 0, T2); }
+    function line(g, x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+
+    // ---------- props ----------
+    function heart(g, x, y, s, col) {
+      var k = s / 2; g.fillStyle = col || RED; g.beginPath(); g.moveTo(x, y + k * 0.95);
+      g.bezierCurveTo(x - k * 2.2, y - k * 0.45, x - k * 0.95, y - k * 1.55, x, y - k * 0.5); g.bezierCurveTo(x + k * 0.95, y - k * 1.55, x + k * 2.2, y - k * 0.45, x, y + k * 0.95); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; ell(g, x - k * 0.5, y - k * 0.5, k * 0.2, k * 0.13); g.fill();
+    }
+    function drop(g, x, y, s, col) { g.fillStyle = col || BLUE; g.beginPath(); g.moveTo(x, y - s * 0.6); g.quadraticCurveTo(x + s * 0.55, y + s * 0.1, x, y + s * 0.45); g.quadraticCurveTo(x - s * 0.55, y + s * 0.1, x, y - s * 0.6); g.fill(); }
+    function star4(g, x, y, s, col) { var i, a, r; g.fillStyle = col || GOLD; g.beginPath(); for (i = 0; i < 8; i++) { a = i * PI / 4 - PI / 2; r = i % 2 ? s * 0.16 : s * 0.5; if (i) g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); else g.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); } g.closePath(); g.fill(); }
+    function mask(g, x, y, s, sad) {
+      var k = s / 2, gr = g.createLinearGradient(x - k, y - k, x + k, y + k), i;
+      if (sad) { gr.addColorStop(0, '#eaf2ff'); gr.addColorStop(1, '#6f8fd8'); } else { gr.addColorStop(0, '#fff0a0'); gr.addColorStop(1, '#f09a00'); }
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x - k * 0.82, y - k * 0.78); g.quadraticCurveTo(x, y - k * 1.08, x + k * 0.82, y - k * 0.78);
+      g.quadraticCurveTo(x + k * 0.95, y + k * 0.45, x, y + k); g.quadraticCurveTo(x - k * 0.95, y + k * 0.45, x - k * 0.82, y - k * 0.78); g.fill();
+      g.fillStyle = '#000';
+      for (i = -1; i <= 1; i += 2) { g.beginPath(); if (sad) { g.moveTo(x + i * k * 0.14, y - k * 0.42); g.quadraticCurveTo(x + i * k * 0.4, y - k * 0.3, x + i * k * 0.62, y - k * 0.12); g.quadraticCurveTo(x + i * k * 0.3, y - k * 0.02, x + i * k * 0.14, y - k * 0.42); } else { g.moveTo(x + i * k * 0.14, y - k * 0.2); g.quadraticCurveTo(x + i * k * 0.38, y - k * 0.62, x + i * k * 0.64, y - k * 0.22); g.quadraticCurveTo(x + i * k * 0.38, y - k * 0.36, x + i * k * 0.14, y - k * 0.2); } g.fill(); }
+      g.beginPath(); if (sad) { g.moveTo(x - k * 0.42, y + k * 0.62); g.quadraticCurveTo(x, y + k * 0.02, x + k * 0.42, y + k * 0.62); g.quadraticCurveTo(x, y + k * 0.34, x - k * 0.42, y + k * 0.62); } else { g.moveTo(x - k * 0.5, y + k * 0.16); g.quadraticCurveTo(x, y + k * 0.95, x + k * 0.5, y + k * 0.16); g.quadraticCurveTo(x, y + k * 0.44, x - k * 0.5, y + k * 0.16); } g.fill();
+    }
+    function drum(g, x, y, s) {            // a dhol on its side: wooden barrel, two skins, rope in a zigzag
+      var w = s * 1.25, h = s * 0.66, gr = g.createLinearGradient(x, y - h / 2, x, y + h / 2), i, n = 6;
+      gr.addColorStop(0, '#e8964a'); gr.addColorStop(0.5, '#b8591c'); gr.addColorStop(1, '#6e2f0c'); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(x - w / 2, y - h * 0.42); g.quadraticCurveTo(x, y - h * 0.62, x + w / 2, y - h * 0.42); g.lineTo(x + w / 2, y + h * 0.42); g.quadraticCurveTo(x, y + h * 0.62, x - w / 2, y + h * 0.42); g.closePath(); g.fill();
+      g.strokeStyle = GOLD; g.lineWidth = s * 0.03; g.lineJoin = 'round'; g.beginPath();
+      for (i = 0; i <= n; i++) { var px = x - w * 0.44 + w * 0.88 * i / n, py = y + (i % 2 ? -1 : 1) * h * 0.36; if (i) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke();
+      g.fillStyle = '#fff1d6'; ell(g, x - w / 2, y, h * 0.16, h * 0.44); g.fill(); ell(g, x + w / 2, y, h * 0.16, h * 0.44); g.fill();
+    }
+    function ticks(g, x, y, s, n, col) { var i; g.strokeStyle = col; g.lineWidth = s * 0.16; g.lineCap = 'round'; g.lineJoin = 'round'; for (i = 0; i < n; i++) { g.beginPath(); g.moveTo(x + i * s * 0.42 - s * 0.36, y); g.lineTo(x + i * s * 0.42 - s * 0.12, y + s * 0.26); g.lineTo(x + i * s * 0.42 + s * 0.36, y - s * 0.3); g.stroke(); } }
+    function item(g, kind, x, y, s, mb) {
+      var k = s / 2, i;
+      if (kind === 'heart') heart(g, x, y, s * 0.9, RED);
+      else if (kind === 'pheart') heart(g, x, y, s * 0.9, PINK);
+      else if (kind === 'bheart') { heart(g, x, y, s * 0.9, RED); g.strokeStyle = '#000'; g.lineWidth = s * 0.07; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(x + k * 0.05, y - k * 0.5); g.lineTo(x - k * 0.2, y - k * 0.1); g.lineTo(x + k * 0.18, y + k * 0.15); g.lineTo(x - k * 0.08, y + k * 0.5); g.lineTo(x, y + k * 0.9); g.stroke(); }
+      else if (kind === 'fire') { var fl = 1 + 0.07 * Math.sin(mb * 9 + x); g.fillStyle = '#ff6a00'; g.beginPath(); g.moveTo(x, y - k * fl); g.bezierCurveTo(x + k * 0.2, y - k * 0.4, x + k * 0.95, y - k * 0.1, x + k * 0.62, y + k * 0.6); g.quadraticCurveTo(x, y + k * 1.25, x - k * 0.62, y + k * 0.6); g.bezierCurveTo(x - k * 0.95, y - k * 0.05, x - k * 0.3, y - k * 0.2, x, y - k * fl); g.fill(); g.fillStyle = '#ffd62a'; g.beginPath(); g.moveTo(x, y - k * 0.2); g.quadraticCurveTo(x + k * 0.55, y + k * 0.4, x, y + k * 0.82); g.quadraticCurveTo(x - k * 0.55, y + k * 0.4, x, y - k * 0.2); g.fill(); }
+      else if (kind === 'spark') star4(g, x, y, s, GOLD);
+      else if (kind === 'note') { g.fillStyle = '#49c8ff'; g.strokeStyle = '#49c8ff'; g.lineWidth = s * 0.09; g.lineCap = 'butt'; ell(g, x - k * 0.3, y + k * 0.55, k * 0.34, k * 0.25); g.fill(); ell(g, x + k * 0.5, y + k * 0.35, k * 0.34, k * 0.25); g.fill(); line(g, x - k * 0.02, y + k * 0.55, x - k * 0.02, y - k * 0.6); line(g, x + k * 0.78, y + k * 0.35, x + k * 0.78, y - k * 0.8); g.lineWidth = s * 0.14; line(g, x - k * 0.02, y - k * 0.55, x + k * 0.78, y - k * 0.75); }
+      else if (kind === 'rose') { g.strokeStyle = '#2fb84a'; g.lineWidth = s * 0.08; g.lineCap = 'round'; line(g, x, y, x - k * 0.1, y + k * 0.95); g.fillStyle = '#2fb84a'; ell(g, x + k * 0.26, y + k * 0.5, k * 0.28, k * 0.13); g.fill(); g.fillStyle = '#e8112d'; ell(g, x, y - k * 0.28, k * 0.56, k * 0.56); g.fill(); g.strokeStyle = '#8f0018'; g.lineWidth = s * 0.05; g.beginPath(); g.arc(x, y - k * 0.28, k * 0.3, 0.3, 4.6); g.stroke(); g.beginPath(); g.arc(x + k * 0.05, y - k * 0.3, k * 0.12, 2, 7); g.stroke(); }
+      else if (kind === 'q') { g.fillStyle = RED; g.font = '900 ' + Math.round(s * 1.05) + 'px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', x, y + s * 0.04); }
+      else if (kind === 'ring') { g.strokeStyle = GOLD; g.lineWidth = s * 0.11; g.beginPath(); g.arc(x, y + k * 0.25, k * 0.55, 0, T2); g.stroke(); g.fillStyle = '#9fe8ff'; g.beginPath(); g.moveTo(x - k * 0.32, y - k * 0.55); g.lineTo(x + k * 0.32, y - k * 0.55); g.lineTo(x + k * 0.48, y - k * 0.32); g.lineTo(x, y + k * 0.02); g.lineTo(x - k * 0.48, y - k * 0.32); g.closePath(); g.fill(); star4(g, x + k * 0.6, y - k * 0.72, s * 0.3, '#ffffff'); }
+      else if (kind === 'drum') drum(g, x, y, s * 0.8);
+      else if (kind === 'moon') { g.fillStyle = '#ffe9a0'; ell(g, x, y, k * 0.85, k * 0.85); g.fill(); g.fillStyle = '#000'; ell(g, x + k * 0.38, y - k * 0.2, k * 0.72, k * 0.72); g.fill(); }
+      else if (kind === 'zz') { g.fillStyle = BLUE; g.textAlign = 'center'; g.textBaseline = 'middle'; for (i = 0; i < 3; i++) { g.font = '900 ' + Math.round(s * (0.36 + 0.16 * i)) + 'px Arial, Helvetica, sans-serif'; g.globalAlpha *= 1; g.fillText('Z', x - k * 0.55 + i * k * 0.55, y + k * 0.5 - i * k * 0.5 - 0.06 * s * Math.sin(mb * 1.6 + i)); } }
+      else if (kind === 'eyes') { for (i = -1; i <= 1; i += 2) { g.fillStyle = '#fff'; ell(g, x + i * k * 0.46, y, k * 0.4, k * 0.56); g.fill(); g.fillStyle = '#1a1a1a'; ell(g, x + i * k * 0.46 - k * 0.14, y + k * 0.06, k * 0.2, k * 0.28); g.fill(); } }
+      else if (kind === 'mask1') mask(g, x, y, s, false);
+      else if (kind === 'mask2') mask(g, x, y, s, true);
+      else if (kind === 'dots') { for (i = 0; i < 3; i++) { var up = Math.max(0, Math.sin((mb * 2 - i * 0.33) * PI)); g.fillStyle = 'rgba(255,255,255,' + (0.45 + 0.55 * up) + ')'; ell(g, x + (i - 1) * s * 0.36, y - up * s * 0.12, s * 0.12, s * 0.12); g.fill(); } }
+      else if (kind === 'bell') { g.fillStyle = GOLD; g.beginPath(); g.moveTo(x - k * 0.7, y + k * 0.45); g.quadraticCurveTo(x - k * 0.5, y + k * 0.2, x - k * 0.5, y - k * 0.2); g.quadraticCurveTo(x - k * 0.45, y - k * 0.85, x, y - k * 0.85); g.quadraticCurveTo(x + k * 0.45, y - k * 0.85, x + k * 0.5, y - k * 0.2); g.quadraticCurveTo(x + k * 0.5, y + k * 0.2, x + k * 0.7, y + k * 0.45); g.closePath(); g.fill(); ell(g, x, y + k * 0.62, k * 0.2, k * 0.2); g.fill(); g.fillStyle = RED; ell(g, x + k * 0.55, y - k * 0.6, k * 0.3, k * 0.3); g.fill(); }
+      else if (kind.charAt(1) === ':') face(g, x, y, s * 0.46, kind.slice(2), kind.charAt(0) === 'F', 1);
+    }
+
+    // ---------- the faces ----------
+    var EX = { neutral: ['dot', 'flat'], smile: ['dot', 'smile'], happy: ['happy', 'smile', 'b'], love: ['heart', 'grin'], grin: ['happy', 'grin'], laugh: ['laugh', 'grin'], roll: ['roll', 'flat'],
+      unamused: ['side', 'flat'], shock: ['wide', 'gasp'], angry: ['angry', 'frown', 'r'], cry: ['cry', 'wavy'], plead: ['plead', 'frown'], kiss: ['wink', 'kiss', 'b'], cool: ['shade', 'smirk'],
+      wink: ['wink', 'smile'], sleep: ['closed', 'o'], worry: ['dot', 'wavy', 's'],
+      dizzy: ['spiral', 'grin'], sass: ['side', 'smirk'], devil: ['angry', 'smirk', 'p'], calm: ['closed', 'smile', 'b'], stun: ['wide', 'flat'], look: ['side', 'smile'] };      // the last five are for the second Drama story
+    function face(g, x, y, r, ex, her, a) {
+      var e = EX[ex] || EX.neutral, fl = e[2] || '', k, sx, ey = y - 0.14 * r, dx = 0.36 * r, ty = e[0], i;
+      g.save(); g.globalAlpha *= a === undefined ? 1 : a; g.lineCap = 'round'; g.lineJoin = 'round';
+      var gr = g.createRadialGradient(x - 0.3 * r, y - 0.38 * r, 0.08 * r, x, y, 1.05 * r);
+      if (fl.indexOf('r') >= 0) { gr.addColorStop(0, '#ffb070'); gr.addColorStop(0.55, '#ff5a2a'); gr.addColorStop(1, '#c81a10'); } else if (fl.indexOf('p') >= 0) { gr.addColorStop(0, '#e2b0ff'); gr.addColorStop(0.55, '#a044ff'); gr.addColorStop(1, '#5a14b0'); } else { gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.55, '#ffcf30'); gr.addColorStop(1, '#f08c00'); }
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, T2); g.fill();
+      if (fl.indexOf('b') >= 0) { g.fillStyle = 'rgba(255,70,120,0.45)'; for (k = -1; k <= 1; k += 2) { ell(g, x + k * 0.62 * r, y + 0.2 * r, 0.17 * r, 0.13 * r); g.fill(); } }
+      if (ty === 'cry') { g.fillStyle = 'rgba(47,155,255,0.9)'; for (k = -1; k <= 1; k += 2) g.fillRect(x + k * dx - 0.09 * r, ey + 0.04 * r, 0.18 * r, 0.98 * r); }
+      g.strokeStyle = DARK; g.lineWidth = 0.09 * r;
+      for (k = -1; k <= 1; k += 2) {
+        sx = x + k * dx; var t2 = ty === 'wink' ? (k < 0 ? 'dot' : 'happy') : ty;
+        if (t2 === 'dot' || t2 === 'angry') { g.fillStyle = DARK; ell(g, sx, ey, 0.1 * r, 0.15 * r); g.fill(); }
+        else if (t2 === 'happy') { g.beginPath(); g.arc(sx, ey + 0.07 * r, 0.15 * r, PI * 1.12, PI * 1.88); g.stroke(); }
+        else if (t2 === 'heart') heart(g, sx, ey + 0.02 * r, 0.4 * r, RED);
+        else if (t2 === 'wide' || t2 === 'roll' || t2 === 'side') { g.fillStyle = '#fff'; ell(g, sx, ey, 0.2 * r, t2 === 'side' ? 0.13 * r : 0.2 * r); g.fill(); g.fillStyle = DARK; ell(g, sx + (t2 === 'side' ? (her ? -1 : 1) * 0.09 * r : 0), ey - (t2 === 'roll' ? 0.1 * r : 0), 0.09 * r, 0.09 * r); g.fill(); }
+        else if (t2 === 'closed') line(g, sx - 0.14 * r, ey, sx + 0.14 * r, ey);
+        else if (t2 === 'spiral') { g.lineWidth = 0.055 * r; g.beginPath(); for (i = 0; i <= 26; i++) { var sa = i * 0.52 * k, sr = 0.0085 * r * i; if (i) g.lineTo(sx + sr * Math.cos(sa), ey + sr * Math.sin(sa)); else g.moveTo(sx, ey); } g.stroke(); g.lineWidth = 0.09 * r; }
+        else if (t2 === 'cry') { g.beginPath(); g.arc(sx, ey - 0.07 * r, 0.15 * r, PI * 0.12, PI * 0.88); g.stroke(); }
+        else if (t2 === 'laugh') { g.beginPath(); g.moveTo(sx - k * 0.02 * r + k * 0.15 * r, ey - 0.13 * r); g.lineTo(sx - k * 0.13 * r, ey); g.lineTo(sx + k * 0.13 * r, ey + 0.13 * r); g.stroke(); drop(g, sx + k * 0.3 * r, ey + 0.16 * r, 0.24 * r, BLUE); }
+        else if (t2 === 'plead') { g.fillStyle = DARK; ell(g, sx, ey + 0.02 * r, 0.19 * r, 0.21 * r); g.fill(); g.fillStyle = '#fff'; ell(g, sx - 0.06 * r, ey - 0.06 * r, 0.07 * r, 0.07 * r); g.fill(); ell(g, sx + 0.07 * r, ey + 0.08 * r, 0.04 * r, 0.04 * r); g.fill(); line(g, sx - k * 0.14 * r, ey - 0.4 * r, sx + k * 0.16 * r, ey - 0.3 * r); }
+        if (t2 === 'angry') { g.lineWidth = 0.1 * r; line(g, sx - k * 0.2 * r, ey - 0.18 * r, sx + k * 0.2 * r, ey - 0.38 * r); g.lineWidth = 0.09 * r; }
+        if (!her && (t2 === 'dot' || t2 === 'wide' || t2 === 'roll' || t2 === 'side')) { g.lineWidth = 0.1 * r; line(g, sx - 0.17 * r, ey - 0.34 * r, sx + 0.17 * r, ey - 0.34 * r - (t2 === 'wide' ? 0.06 * r : 0)); g.lineWidth = 0.09 * r; }
+        if (her && (t2 === 'dot' || t2 === 'wide' || t2 === 'roll' || t2 === 'side' || t2 === 'angry' || t2 === 'plead')) { g.lineWidth = 0.05 * r; for (i = 0; i < 2; i++) line(g, sx + k * 0.17 * r, ey - 0.1 * r - i * 0.07 * r, sx + k * 0.3 * r, ey - 0.2 * r - i * 0.1 * r); g.lineWidth = 0.09 * r; }
+      }
+      if (ty === 'shade') { g.fillStyle = '#111'; for (k = -1; k <= 1; k += 2) { g.beginPath(); g.moveTo(x + k * 0.08 * r, ey - 0.14 * r); g.lineTo(x + k * 0.66 * r, ey - 0.14 * r); g.quadraticCurveTo(x + k * 0.66 * r, ey + 0.22 * r, x + k * 0.38 * r, ey + 0.22 * r); g.quadraticCurveTo(x + k * 0.1 * r, ey + 0.22 * r, x + k * 0.08 * r, ey - 0.14 * r); g.fill(); } g.strokeStyle = '#111'; g.lineWidth = 0.08 * r; line(g, x - 0.95 * r, ey - 0.16 * r, x + 0.95 * r, ey - 0.16 * r); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 0.04 * r; line(g, x - 0.52 * r, ey - 0.04 * r, x - 0.4 * r, ey + 0.1 * r); line(g, x + 0.24 * r, ey - 0.04 * r, x + 0.36 * r, ey + 0.1 * r); g.strokeStyle = DARK; g.lineWidth = 0.09 * r; }
+      var m = e[1];
+      if (m === 'smile') { g.beginPath(); g.arc(x, y + 0.1 * r, 0.46 * r, PI * 0.2, PI * 0.8); g.stroke(); }
+      else if (m === 'grin') { g.fillStyle = MOUTH; g.beginPath(); g.arc(x, y + 0.2 * r, 0.5 * r, 0, PI); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.fillRect(x - 0.4 * r, y + 0.2 * r, 0.8 * r, 0.1 * r); g.fillStyle = '#ff6b81'; ell(g, x, y + 0.6 * r, 0.2 * r, 0.1 * r); g.fill(); }
+      else if (m === 'flat') line(g, x - 0.22 * r, y + 0.42 * r, x + 0.22 * r, y + 0.42 * r);
+      else if (m === 'gasp') { g.fillStyle = MOUTH; ell(g, x, y + 0.45 * r, 0.17 * r, 0.23 * r); g.fill(); }
+      else if (m === 'o') { g.fillStyle = MOUTH; ell(g, x, y + 0.44 * r, 0.09 * r, 0.11 * r); g.fill(); }
+      else if (m === 'frown') { g.beginPath(); g.arc(x, y + 0.74 * r, 0.36 * r, PI * 1.22, PI * 1.78); g.stroke(); }
+      else if (m === 'wavy') { g.beginPath(); for (i = 0; i <= 12; i++) { var wx = x - 0.3 * r + 0.6 * r * i / 12, wy = y + 0.45 * r + 0.05 * r * Math.sin(i * 1.6); if (i) g.lineTo(wx, wy); else g.moveTo(wx, wy); } g.stroke(); }
+      else if (m === 'kiss') { g.lineWidth = 0.07 * r; g.beginPath(); g.arc(x + 0.02 * r, y + 0.36 * r, 0.08 * r, -PI * 0.5, PI * 0.5); g.stroke(); g.beginPath(); g.arc(x + 0.02 * r, y + 0.52 * r, 0.08 * r, -PI * 0.5, PI * 0.5); g.stroke(); heart(g, x + (her ? -1 : 1) * 0.72 * r, y + 0.42 * r, 0.3 * r, RED); }
+      else if (m === 'smirk') { g.beginPath(); g.arc(x + 0.06 * r, y + 0.16 * r, 0.36 * r, PI * 0.18, PI * 0.62); g.stroke(); }
+      if (fl.indexOf('s') >= 0) drop(g, x + 0.74 * r, y - 0.52 * r, 0.34 * r, BLUE);
+      if (her) { var fx = x + 0.62 * r, fy = y - 0.74 * r; g.fillStyle = PINK; for (i = 0; i < 5; i++) { ell(g, fx + 0.15 * r * Math.cos(i * T2 / 5), fy + 0.15 * r * Math.sin(i * T2 / 5), 0.12 * r, 0.12 * r); g.fill(); } g.fillStyle = '#fff3a0'; ell(g, fx, fy, 0.08 * r, 0.08 * r); g.fill(); }
+      g.restore();
+    }
+
+    // ---------- the story. Times are music beats: B(bar, beat). L is him, R is her. ----------
+    var MSG = [                      // what each of them has on the screen as a message; null clears it
+      [B(3), 'L', ['rose']], [B(4), 'R', ['F:roll']], [B(5), 'L', ['heart']], [B(5, 2), 'L', ['heart', 'heart']], [B(5, 3), 'L', ['heart', 'heart', 'heart']], [B(6), 'R', ['q']],
+      [B(7), 'L', ['note', 'f:love', 'note']], [B(8), 'R', ['F:smile']], [B(8, 4), 'L', null], [B(8, 4), 'R', ['dots']],
+      [B(9), 'R', ['F:laugh']], [B(9, 3), 'R', ['F:laugh', 'F:laugh']], [B(10), 'L', ['f:grin']], [B(11), 'R', null], [B(11), 'L', ['ring']], [B(11, 3), 'R', ['F:shock']], [B(12), 'L', ['ring', 'q']],
+      [B(13), 'L', null], [B(13), 'R', ['fire']], [B(13, 3), 'R', ['fire', 'fire']], [B(14), 'R', ['fire', 'fire', 'fire']],
+      [B(15), 'L', ['rose']], [B(15, 2), 'L', ['rose', 'rose']], [B(15, 3), 'L', ['rose', 'rose', 'rose']], [B(16), 'R', null], [B(16, 2), 'R', ['dots']],
+      [B(17), 'L', null], [B(17), 'R', ['F:cry']], [B(17, 3), 'R', ['F:cry', 'bheart']], [B(18), 'L', ['q', 'q']], [B(18, 3), 'R', ['mask1', 'mask2']],
+      [B(19), 'L', null], [B(19), 'R', ['F:kiss']], [B(19, 3), 'L', ['f:love']], [B(20), 'L', ['heart', 'heart', 'heart']], [B(20), 'R', ['heart', 'heart', 'heart']], [B(20, 4), 'L', ['dots']], [B(20, 4), 'R', ['dots']],
+      [B(21), 'L', null], [B(21), 'R', null],
+      [B(29), 'L', ['dots']], [B(30), 'L', ['heart']], [B(34), 'R', ['dots']], [B(34, 3), 'R', null], [B(35), 'R', ['dots']], [B(35, 3), 'R', null], [B(36, 3), 'R', ['eyes']],
+      [B(37), 'L', null], [B(37), 'R', ['heart', 'heart', 'heart']], [B(39), 'L', ['f:roll']], [B(40), 'R', ['fire']], [B(41), 'L', ['f:laugh']], [B(42), 'R', ['F:laugh']], [B(43), 'L', ['heart']], [B(43), 'R', ['heart']],
+      [B(44, 2), 'L', ['dots']], [B(44, 2), 'R', ['dots']], [B(45), 'L', ['spark', 'heart', 'spark']], [B(45, 3), 'R', ['F:kiss']], [B(46), 'L', ['note', 'note']], [B(46, 3), 'R', ['heart', 'heart']],
+      [B(47), 'L', ['fire']], [B(47, 2), 'R', ['fire']], [B(47, 3), 'L', ['heart', 'fire']], [B(47, 4), 'R', ['heart', 'fire']],
+      [B(48), 'L', ['heart', 'heart', 'heart']], [B(48, 2), 'R', ['heart', 'heart', 'heart']], [B(48, 3), 'L', ['spark', 'pheart', 'spark']], [B(48, 4), 'R', ['spark', 'pheart', 'spark']], [B(49), 'L', null], [B(49), 'R', null]];
+    var FX = [                       // the look on each face
+      [C(1), 'L', 'sleep'], [C(2, 3), 'L', 'neutral'], [C(3), 'R', 'neutral'], [C(3, 3), 'R', 'smile'], [C(4), 'L', 'shock'], [C(4, 3), 'L', 'love'],
+      [B(3), 'L', 'smile'], [B(3), 'R', 'neutral'], [B(4), 'R', 'roll'], [B(5), 'L', 'love'], [B(5), 'R', 'unamused'], [B(6), 'L', 'worry'], [B(7), 'L', 'grin'], [B(8), 'R', 'happy'], [B(8), 'L', 'happy'],
+      [B(9), 'R', 'laugh'], [B(10), 'L', 'grin'], [B(11), 'L', 'love'], [B(11, 3), 'R', 'shock'], [B(13), 'R', 'angry'], [B(13), 'L', 'worry'], [B(15), 'L', 'plead'], [B(16), 'R', 'unamused'],
+      [B(17), 'R', 'cry'], [B(18), 'L', 'shock'], [B(19), 'R', 'kiss'], [B(19, 3), 'L', 'love'], [B(20), 'R', 'love'],
+      [B(29), 'L', 'smile'], [B(31), 'L', 'neutral'], [B(33), 'L', 'worry'], [B(34), 'L', 'happy'], [B(34, 3), 'L', 'worry'], [B(35), 'L', 'happy'], [B(35, 3), 'L', 'plead'], [B(36), 'L', 'shock'],
+      [B(37), 'R', 'love'], [B(37), 'L', 'love'], [B(38), 'L', 'cool'], [B(39), 'R', 'shock'], [B(40), 'R', 'angry'], [B(41), 'L', 'laugh'], [B(42), 'R', 'laugh'], [B(43), 'L', 'happy'], [B(43), 'R', 'happy'],
+      [B(45), 'L', 'love'], [B(45, 3), 'R', 'kiss'], [B(46), 'L', 'grin'], [B(47), 'L', 'love'], [B(47), 'R', 'love'],
+      [B(57), 'L', 'happy'], [B(57), 'R', 'happy'], [B(59), 'L', 'love'], [B(59), 'R', 'love'], [B(61), 'L', 'grin'], [B(61), 'R', 'laugh'],
+      [B(63), 'L', 'laugh'], [B(63), 'R', 'laugh'], [B(63, 2), 'L', 'worry'], [B(63, 2), 'R', 'angry'], [B(63, 3), 'L', 'plead'], [B(63, 3), 'R', 'cry'], [B(63, 4), 'L', 'love'], [B(63, 4), 'R', 'kiss'],
+      [B(64), 'L', 'love'], [B(64), 'R', 'love'], [B(65), 'L', 'love'], [B(65), 'R', 'kiss'], [B(65, 4), 'L', 'wink']];
+    var VIS = [[C(1), 'L', 1, 3], [C(3), 'R', 1, 1.5], [B(29), 'R', 0, 2], [B(37), 'R', 1, 0.15]];          // faces that come and go: [beat, who, shown, beats to fade]
+    var TICKS = [[B(31), 1, '#8a8a92'], [B(32), 2, '#8a8a92'], [B(36), 2, BLUE], [B(37), 0, BLUE]];
+    var SCENES = [[-17, 'wake'], [-1, 'title'], [B(3), 'chat'], [B(21), 'party'], [B(29), 'night'], [B(36), 'seen'], [B(37), 'chat'], [B(49), 'chase'], [B(53), 'party'], [B(57), 'closer'], [B(65), 'end']];
+    var DANCE = [['grin', 'laugh'], ['cool', 'love'], ['laugh', 'grin'], ['love', 'cool']];
+    function last(tab, mb, side) { var i, r = null; for (i = 0; i < tab.length; i++) { if (tab[i][0] > mb + 1e-6) break; if (side === undefined || tab[i][1] === side) r = tab[i]; } return r; }
+    function vis(mb, side) { var i, a = 0, v; for (i = 0; i < VIS.length; i++) { v = VIS[i]; if (v[0] > mb || v[1] !== side) continue; var x = cl((mb - v[0]) / v[3]); a = a + (v[2] - a) * x; } return a; }
+    function scene(mb) { var s = last(SCENES, mb); return s ? s[1] : 'off'; }
+    function mood(t) {               // the two colours of the moment: the stage band and the lights can take them
+      var mb = (t - M0) / BL, s = scene(mb);
+      if (s === 'chat' && mb >= B(13) && mb < B(15)) return [RED, '#ff7a00'];
+      if (s === 'chat' && mb >= B(17) && mb < B(19)) return [BLUE, '#9fd0ff'];
+      if (s === 'night') return ['#6a38ff', '#2a2a66']; if (s === 'seen') return [BLUE, '#000000']; if (s === 'wake') return [GOLD, '#000000'];
+      return [PINK, GOLD];
+    }
+
+    function bubble(g, x0, yc, items, side, s, age, mb, h) {
+      var n = items.length, wd = n * s * 1.1 + s * 0.5, ht = s * 1.34, sc = pop(age), x = side === 'L' ? x0 : x0 - wd, r = ht * 0.42, cx = x + wd / 2, i, col = side === 'L' ? GOLD : PINK;
+      if (sc <= 0) return; g.save(); g.translate(side === 'L' ? x0 : x0, yc); g.scale(sc, sc); g.translate(-(side === 'L' ? x0 : x0), -yc);
+      g.fillStyle = '#17171d'; g.strokeStyle = col; g.lineWidth = h * 0.022; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(x + r, yc - ht / 2); g.lineTo(x + wd - r, yc - ht / 2); g.quadraticCurveTo(x + wd, yc - ht / 2, x + wd, yc - ht / 2 + r); g.lineTo(x + wd, yc + ht / 2 - r); g.quadraticCurveTo(x + wd, yc + ht / 2, x + wd - r, yc + ht / 2);
+      g.lineTo(x + r, yc + ht / 2); g.quadraticCurveTo(x, yc + ht / 2, x, yc + ht / 2 - r); g.lineTo(x, yc - ht / 2 + r); g.quadraticCurveTo(x, yc - ht / 2, x + r, yc - ht / 2); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = col; g.beginPath(); if (side === 'L') { g.moveTo(x + 2, yc - s * 0.14); g.lineTo(x - s * 0.26, yc + s * 0.06); g.lineTo(x + 2, yc + s * 0.2); } else { g.moveTo(x + wd - 2, yc - s * 0.14); g.lineTo(x + wd + s * 0.26, yc + s * 0.06); g.lineTo(x + wd - 2, yc + s * 0.2); } g.fill();
+      for (i = 0; i < n; i++) item(g, items[i], cx + (i - (n - 1) / 2) * s * 1.1, yc, s, mb);
+      g.restore();
+    }
+    function conga(g, w, h, mb, dens, kinds) {       // lines of small emoji running round the whole ring, one way along the top, the other along the bottom
+      var sp = h * (0.62 / dens), n = Math.max(2, Math.round(w / sp)), i, s = h * 0.2, bp = beatP(mb); sp = w / n;
+      for (i = 0; i < n; i++) {
+        item(g, kinds[i % kinds.length], ((i * sp + mb * h * 0.5) % w + w) % w, h * 0.115, s * (1 + 0.25 * bp * (i % 2)), mb);
+        item(g, kinds[(i + 2) % kinds.length], ((i * sp - mb * h * 0.5) % w + w * 8) % w, h * 0.885, s * (1 + 0.25 * bp * ((i + 1) % 2)), mb);
+      }
+    }
+    function tilted(g, x, y, r, ex, her, ang) { g.save(); g.translate(x, y); g.rotate(ang); face(g, 0, 0, r, ex, her, 1); g.restore(); }
+
+    function faceLayer(g, fw, h, mb, sc, q, o) {      // one face of the hexagon, 10 wide by 3 high
+      var cx = fw / 2, bp = beatP(mb), ml, mr, i, k, a, s;
+      if (sc === 'wake') {
+        var cb = mb + 16, acc = Math.floor(cb) % 4 === 0, f = cb - Math.floor(cb);
+        if (cb >= 0) { g.strokeStyle = GOLD; g.lineWidth = h * (acc ? 0.03 : 0.015); g.globalAlpha = (1 - f) * (acc ? 0.9 : 0.5); g.beginPath(); g.arc(cx, h * 0.5, h * (0.05 + (acc ? 0.34 : 0.2) * f), 0, T2); g.stroke(); g.globalAlpha = 1; }
+        if (mb >= C(2) && mb < C(3)) { g.save(); g.translate(cx, h * 0.5); g.rotate(0.3 * Math.sin((mb - C(2)) * 9) * Math.exp(-(mb - C(2)) * 0.9)); item(g, 'bell', 0, 0, h * 0.42 * pop(mb - C(2)), mb); g.restore(); }
+        if (mb < C(2, 3)) { g.globalAlpha = vis(mb, 'L'); item(g, 'zz', h * 0.98, h * 0.26, h * 0.34, mb); g.globalAlpha = 1; }
+      }
+      if (sc === 'title') {
+        var wi = Math.floor((mb + 1) / 4), ph = (mb + 1) - wi * 4, on = ph < 2 || wi >= 2, sz = h * 0.92 * pop(ph) * (1 + 0.05 * o.ah);
+        if (on && wi === 0) item(g, 'mask1', cx, h * 0.5, sz, mb); else if (on && wi === 1) item(g, 'mask2', cx, h * 0.5, sz, mb);
+        else if (on) { item(g, 'mask1', cx - h * 0.46, h * 0.5, sz * 0.9, mb); item(g, 'mask2', cx + h * 0.46, h * 0.5, sz * 0.9, mb); }
+        return;
+      }
+      if (sc === 'wake' || sc === 'chat' || sc === 'night' || sc === 'seen') {
+        var eL = last(FX, mb, 'L'), eR = last(FX, mb, 'R'), aL = vis(mb, 'L'), aR = vis(mb, 'R'), dim = sc === 'seen' && mb < B(36, 3) ? 0.9 : 1, r = h * 0.36;
+        var shake = sc === 'seen' && mb >= B(36, 3) ? h * 0.012 * Math.sin(mb * 40) : 0, jL = eL && mb - eL[0] < 1 ? pop(mb - eL[0]) : 1, jR = eR && mb - eR[0] < 1 ? pop(mb - eR[0]) : 1;
+        if (sc === 'night' || sc === 'seen') { g.globalAlpha = (1 - aR) * (sc === 'seen' ? 0.25 : 0.9); item(g, 'moon', fw - h * 0.5, h * 0.42, h * 0.5, mb); item(g, 'zz', fw - h * 1.0, h * 0.3, h * 0.3, mb); g.globalAlpha = 1; }
+        if (aL > 0.01 && eL) face(g, h * 0.46 + shake, h * 0.55 - h * 0.025 * bp * (sc === 'chat' ? 1 : 0), r * (0.9 + 0.1 * jL), eL[2], false, aL * dim);
+        if (aR > 0.01 && eR) face(g, fw - h * 0.46, h * 0.55 - h * 0.025 * beatP(mb + 0.5) * (sc === 'chat' ? 1 : 0), r * (0.9 + 0.1 * jR), eR[2], true, aR);
+        if (sc !== 'wake') {
+          ml = last(MSG, mb, 'L'); mr = last(MSG, mb, 'R'); s = h * 0.3;
+          if (ml && ml[2]) bubble(g, h * 0.98, h * 0.28, ml[2], 'L', s, mb - ml[0], mb, h);
+          if (mr && mr[2]) bubble(g, fw - h * 0.98, h * 0.72, mr[2], 'R', s, mb - mr[0], mb, h);
+          var tk = last(TICKS, mb); if (tk && tk[1]) { g.save(); var ps = pop(mb - tk[0]); ticks(g, h * 1.62, h * 0.62, h * 0.2 * ps, tk[1], tk[2]); g.restore(); }
+        }
+        if (sc === 'chat' && mb >= B(37) && mb < B(37) + 3) {             // her answer lands: a heart bursts out of the middle of every face
+          a = (mb - B(37)) / 3; g.globalAlpha = 1 - a; heart(g, cx, h * 0.5, h * (0.3 + 2.4 * a), PINK); for (i = 0; i < 10; i++) { k = i * T2 / 10 + q; heart(g, cx + Math.cos(k) * h * (0.2 + 1.5 * a), h * 0.5 + Math.sin(k) * h * (0.1 + 0.6 * a), h * 0.16, i % 2 ? RED : PINK); } g.globalAlpha = 1;
+        }
+        return;
+      }
+      if (sc === 'party') {
+        var bar = Math.floor(mb / 4), dn = DANCE[(bar >> 1) % 4], hb = Math.floor(mb * 2), up = beatP(mb * 2), big = mb >= B(53) ? 1 : 0;
+        if (big) item(g, 'fire', cx, h * 0.36, h * (0.86 + 0.1 * bp), mb);      // the second time the dhol is on fire
+        drum(g, cx, h * 0.57 - h * 0.03 * bp, h * (0.56 + 0.05 * bp));
+        g.strokeStyle = '#f6e3b0'; g.lineWidth = h * 0.035; g.lineCap = 'round';
+        for (k = -1; k <= 1; k += 2) { var hit = (hb % 2 === 0) === (k < 0) ? up : 0, tipx = cx + k * h * 0.4, tipy = h * (0.5 - 0.2 * (1 - hit)); line(g, cx + k * h * 0.72, h * 0.14 + h * 0.1 * hit, tipx, tipy); if (hit > 0.5) star4(g, tipx, tipy, h * 0.22 * hit, '#ffffff'); }
+        tilted(g, h * 0.62, h * 0.56 - h * 0.07 * beatP(mb), h * 0.32, dn[0], false, 0.22 * (Math.floor(mb) % 2 ? 1 : -1) * (1 - 0.4 * (mb - Math.floor(mb))));
+        tilted(g, fw - h * 0.62, h * 0.56 - h * 0.07 * beatP(mb + 0.5), h * 0.32, dn[1], true, -0.22 * (Math.floor(mb + 0.5) % 2 ? 1 : -1));
+        return;
+      }
+      if (sc === 'closer') {
+        var p = cl((mb - B(57)) / 26), pe = p * p * (3 - 2 * p), xl = h * 0.46 + (cx - h * 0.37 - h * 0.46) * pe, xr = fw - xl, e1 = last(FX, mb, 'L'), e2 = last(FX, mb, 'R');
+        heart(g, cx, h * (0.3 - 0.06 * bp), h * (0.14 + 0.34 * pe) * (1 + 0.12 * bp), PINK);
+        face(g, xl, h * 0.56 - h * 0.04 * bp, h * 0.33, e1 ? e1[2] : 'happy', false, 1); face(g, xr, h * 0.56 - h * 0.04 * beatP(mb + 0.5), h * 0.33, e2 ? e2[2] : 'happy', true, 1);
+        return;
+      }
+      if (sc === 'end') {
+        var ag = mb - B(65), sc2 = pop(ag * 0.8), fade = o.t > 160.3 ? cl(1 - (o.t - 160.3) / 1.1) : 1, e3 = last(FX, mb, 'L'), e4 = last(FX, mb, 'R');
+        g.globalAlpha = fade; heart(g, cx, h * 0.52, h * 1.02 * sc2, RED);
+        face(g, cx - h * 0.2, h * 0.47, h * 0.25 * sc2, e3 ? e3[2] : 'love', false, 1); face(g, cx + h * 0.2, h * 0.47, h * 0.25 * sc2, e4 ? e4[2] : 'kiss', true, 1);
+        for (i = 0; i < 8; i++) { k = i * T2 / 8 + 0.4; a = cl(ag / 2.5); g.globalAlpha = fade * (1 - a); item(g, i % 2 ? 'spark' : 'pheart', cx + Math.cos(k) * h * (0.5 + 1.2 * a), h * 0.5 + Math.sin(k) * h * (0.3 + 0.4 * a), h * 0.2, mb); }
+        g.globalAlpha = 1;
+      }
+    }
+    function ringLayer(g, w, h, mb, sc, faces) {     // things that travel round the whole ring
+      var i, k;
+      if (sc === 'party') conga(g, w, h, mb, mb >= B(53) ? 1.25 : 1, mb >= B(53) ? ['pheart', 'fire', 'spark', 'mask1', 'heart', 'note', 'mask2'] : ['pheart', 'note', 'spark', 'heart']);
+      if (sc === 'chase') {                          // she runs round the ring, he runs after her: three pairs, one lap in four bars
+        conga(g, w, h, mb, 0.8, ['spark', 'pheart']);
+        var n = Math.max(1, Math.round(faces / 2)), lap = (mb - B(49)) / 16, hop = h * 0.06 * Math.abs(Math.sin(mb * PI));
+        for (i = 0; i < n; i++) {
+          var xh = ((lap + i / n) % 1) * w, xm = xh - h * 1.5;
+          for (k = 1; k <= 4; k++) { g.globalAlpha = 1 - k * 0.2; heart(g, ((xh - k * h * 0.3) % w + w) % w, h * (0.5 + 0.13 * Math.sin(mb * 3 + k)), h * 0.17, k % 2 ? PINK : RED); } g.globalAlpha = 1;
+          [-w, 0, w].forEach(function (d) { tilted(g, xh + d, h * 0.52 - hop, h * 0.3, Math.floor(mb) % 4 < 2 ? 'laugh' : 'wink', true, 0.18); tilted(g, xm + d, h * 0.52 - h * 0.06 * Math.abs(Math.cos(mb * PI)), h * 0.3, 'love', false, 0.22); });
+        }
+      }
+      if (sc === 'closer') { var p = cl((mb - B(57)) / 28), cnt = Math.round(faces * (4 + 22 * p)); for (i = 0; i < cnt; i++) { var fy = ((hash(i * 1.7) + (mb - B(57)) * (0.05 + 0.08 * hash(i + 5))) % 1), fx = hash(i * 3.1 + 2) * w; g.globalAlpha = 0.85 * Math.sin(PI * fy); item(g, ['pheart', 'spark', 'heart', 'spark'][i % 4], fx, h * fy, h * (0.1 + 0.08 * hash(i + 9)), mb); } g.globalAlpha = 1; }
+    }
+    function draw(g, w, h, faces, t, o) {
+      o = o || {}; o.ah = o.ah || 0; o.t = t; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      var mb = (t - M0) / BL, sc = scene(mb), q, md = mood(t);
+      if (sc === 'off' || t > 161.5) return;
+      if (!faces) {                                  // the band round the stage: only one block high, so it carries the colour of the moment as running lights
+        var n = 48, pos = mb / 4; if (sc === 'seen' || sc === 'wake') return;
+        for (q = 0; q < n; q++) { var d = ((q / n * 6 - pos) % 1 + 1.5) % 1 - 0.5; g.globalAlpha = Math.min(1, (sc === 'night' ? 0.25 : 0.3 + 0.7 * Math.exp(-Math.pow(d / 0.22, 2))) * (0.55 + 0.45 * beatP(mb))); g.fillStyle = md[q % 2]; g.fillRect(q * w / n + 1, 0, w / n - 2, h); }
+        g.globalAlpha = 1; return;
+      }
+      var fw = w / faces, hv = Math.min(h, fw / WH), oy = (h - hv) / 2, lw = hv * WH;
+      g.save(); g.translate(0, oy); ringLayer(g, w, hv, mb, sc, faces); g.restore();
+      for (q = 0; q < faces; q++) { g.save(); g.beginPath(); g.rect(q * fw, 0, fw, h); g.clip(); g.translate(q * fw + (fw - lw) / 2, oy); faceLayer(g, lw, hv, mb, sc, q, o); g.restore(); }
+      g.globalAlpha = 1;
+      var fl = Math.max(o.fl || 0, sc === 'party' || sc === 'chase' ? 0.35 * o.ah : 0); if (fl > 0.02) { g.globalAlpha = Math.min(0.8, fl * 0.7); g.fillStyle = '#ffe4bc'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+    }
+    function tAt(bar, beat) { return M0 + B(bar, beat) * BL; }
+    var BOARD = [                    // the storyboard: [seconds, title, what happens]
+      [M0 + C(1, 3) * BL, 'Count-in', 'Four bars of click. The phone wakes: he is asleep, a ring pulses on every click.'],
+      [M0 + C(4, 3.5) * BL, 'He sees her', 'She appears. His eyes turn to hearts just before the band comes in.'],
+      [M0 - 0.5 * BL, 'Title hit 1', 'The band\u2019s first hit: the laughing theatre mask. The gaps between hits are black.'],
+      [M0 + 3.5 * BL, 'Title hit 2', 'Second hit: the crying mask. Third hit: both masks. That is the word Drama, without a letter.'],
+      [tAt(5, 3.5), 'He texts first', 'The groove starts and so does the chat. A rose, then three hearts, one on each beat. She rolls her eyes.'],
+      [tAt(9, 3.6), 'She laughs at him', 'She answers with laughing faces. The break at 0:30 shows her three typing dots.'],
+      [tAt(12, 2), 'Too much, too soon', 'He sends a ring. She is shocked.'],
+      [tAt(14, 2), 'Furious', 'Fire, one more on each beat. Her face turns red; the whole rig goes red with her.'],
+      [tAt(17, 3.6), 'Tears', 'He begs with roses, she cries, the rig turns blue. Then she sends two masks: she was acting.'],
+      [tAt(20, 2), 'The kiss', 'She sends a kiss, hearts from both sides. On the last beat before the party: typing dots.'],
+      [tAt(23, 1.1), 'Dhol party', 'The busy section. A dhol on every face, both of them dancing, emoji running round the whole ring.'],
+      [tAt(32, 2), 'Night', 'The band thins out. She is asleep. He sends one heart: one tick, then two. He waits.'],
+      [tAt(34, 1.6), 'Typing\u2026 gone\u2026 typing', 'Her three dots appear, vanish, appear again. His face follows every time.'],
+      [tAt(36, 2), 'Seen', 'The stop at 1:32. The ticks turn blue and nothing else happens. The arena is black.'],
+      [tAt(37, 2), 'She replies', 'The band slams back in and a heart bursts out of every face.'],
+      [tAt(39, 2), 'His turn to play cool', 'Now he wears the sunglasses and rolls his eyes at her. She is shocked, then furious.'],
+      [tAt(47, 3.5), 'The build', 'They laugh, then the messages fly faster and faster: every beat, from both sides.'],
+      [tAt(51, 3), 'The chase', 'Second busy section. She runs round the whole hexagon and he runs after her.'],
+      [tAt(54, 1.1), 'Dhol party, bigger', 'The dhols are back, on fire this time, with more emoji on the ring.'],
+      [tAt(60, 2), 'Closer', 'The final run. Each bar they slide closer and the heart between them grows.'],
+      [tAt(63, 2.5), 'All the drama again', 'One face per beat: laughing, furious, crying, kissing. The whole song in one bar.'],
+      [tAt(65, 3), 'Last hit', 'One big heart with both of them inside. He winks, and the screens go black.']];
+    return { draw: draw, mood: mood, board: BOARD, tAt: tAt, M0: M0, BL: BL,
+      kit: { face: face, item: item, heart: heart, star4: star4, drum: drum, mask: mask, drop: drop, bubble: bubble, conga: conga, tilted: tilted, pop: pop, beatP: beatP, cl: cl, hash: hash, ell: ell, line: line, B: B, C: C, WH: WH } };
+  })();
+
+  // ----- Drama, idea 2: "The Great Heart Heist". The story and the lighting notes come from the production bible the designer supplied on 10 Dec 2026
+  // (its lock screen, yes/no split screen, pandaal, heart heist, police chase, runway, flash mob, the Earth, honey, brain hijack, battery, warp and freeze-frame).
+  // The bible is cut to the song's sections; here each section sits on the bars measured in the jam recording of 9 Dec 2026 (same click and bar 1 as idea 1).
+  // Emoji only, no words on the screens. Every figure is drawn from scratch with the kit of idea 1: no emoji font, no film character. -----
+  var EMOJI2 = (function (K) {
+    var T2 = 6.2832, PI = Math.PI, M0 = 12.125, BL = 60 / 105, WH = K.WH, B = K.B, C = K.C, cl = K.cl, pop = K.pop, beatP = K.beatP, hash = K.hash, ell = K.ell, line = K.line, heart = K.heart, star4 = K.star4, face = K.face;
+    var PINK = '#ff3d8f', RED = '#ff2f45', BLUE = '#2f6bff', GOLD = '#ffc21a', GREEN = '#1fe07a', CYAN = '#20d8ff', VIO = '#9a3dff', AMB = '#ff9a1a', SKIN = '#ffcf30';
+    function ease(x) { x = cl(x); return x * x * (3 - 2 * x); }
+    function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+
+    // ---------- props ----------
+    function check(g, x, y, s) { rr(g, x - s / 2, y - s / 2, s, s, s * 0.22); g.fillStyle = GREEN; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = s * 0.15; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - s * 0.25, y + s * 0.02); g.lineTo(x - s * 0.07, y + s * 0.21); g.lineTo(x + s * 0.27, y - s * 0.2); g.stroke(); }
+    function cross(g, x, y, s) { g.strokeStyle = RED; g.lineWidth = s * 0.24; g.lineCap = 'round'; line(g, x - s * 0.34, y - s * 0.34, x + s * 0.34, y + s * 0.34); line(g, x + s * 0.34, y - s * 0.34, x - s * 0.34, y + s * 0.34); }
+    function crown(g, x, y, s) {           // x, y: the middle of its base
+      var w = s, ht = s * 0.62, i, jc = [PINK, CYAN, PINK]; g.fillStyle = GOLD; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x - w * 0.56, y - ht * 0.8); g.lineTo(x - w * 0.25, y - ht * 0.4); g.lineTo(x, y - ht); g.lineTo(x + w * 0.25, y - ht * 0.4); g.lineTo(x + w * 0.56, y - ht * 0.8); g.lineTo(x + w / 2, y); g.closePath(); g.fill();
+      g.fillStyle = '#ffe98a'; g.fillRect(x - w / 2, y - ht * 0.18, w, ht * 0.18);
+      for (i = -1; i <= 1; i++) { g.fillStyle = jc[i + 1]; ell(g, x + i * w * 0.27, y - ht * 0.09, s * 0.06, s * 0.06); g.fill(); }
+      g.fillStyle = '#fff'; ell(g, x, y - ht, s * 0.07, s * 0.07); g.fill(); ell(g, x - w * 0.56, y - ht * 0.8, s * 0.055, s * 0.055); g.fill(); ell(g, x + w * 0.56, y - ht * 0.8, s * 0.055, s * 0.055); g.fill();
+    }
+    function halo(g, x, y, s) { g.strokeStyle = 'rgba(255,233,138,0.3)'; g.lineWidth = s * 0.26; g.beginPath(); g.ellipse(x, y, s * 0.5, s * 0.15, 0, 0, T2); g.stroke(); g.strokeStyle = '#ffe98a'; g.lineWidth = s * 0.11; g.beginPath(); g.ellipse(x, y, s * 0.5, s * 0.15, 0, 0, T2); g.stroke(); }
+    function horns(g, x, y, r) { var k; g.fillStyle = RED; for (k = -1; k <= 1; k += 2) { g.beginPath(); g.moveTo(x + k * 0.4 * r, y - 0.84 * r); g.quadraticCurveTo(x + k * 0.7 * r, y - 1.5 * r, x + k * 0.98 * r, y - 1.3 * r); g.quadraticCurveTo(x + k * 0.88 * r, y - 0.9 * r, x + k * 0.76 * r, y - 0.6 * r); g.closePath(); g.fill(); } }
+    function hood(g, x, y, r) {            // a thief's hood: everything above the mouth is covered, the eyes look out of a slit
+      var ey = y - 0.14 * r, k, HD = '#343a66'; g.save(); g.beginPath(); g.arc(x, y, r * 1.01, 0, T2); g.clip(); g.fillStyle = HD; g.fillRect(x - r * 1.1, y - r * 1.1, 2.2 * r, r * 1.34);
+      g.fillStyle = SKIN; rr(g, x - 0.7 * r, ey - 0.2 * r, 1.4 * r, 0.4 * r, 0.17 * r); g.fill();
+      for (k = -1; k <= 1; k += 2) { g.fillStyle = '#fff'; ell(g, x + k * 0.36 * r, ey, 0.18 * r, 0.13 * r); g.fill(); g.fillStyle = '#2a1404'; ell(g, x + k * 0.36 * r - 0.08 * r, ey, 0.08 * r, 0.09 * r); g.fill(); }
+      g.restore(); g.fillStyle = HD; g.beginPath(); g.moveTo(x + 0.9 * r, y - 0.34 * r); g.lineTo(x + 1.42 * r, y - 0.6 * r); g.lineTo(x + 1.3 * r, y - 0.22 * r); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x + 0.94 * r, y - 0.24 * r); g.lineTo(x + 1.4 * r, y - 0.02 * r); g.lineTo(x + 1.1 * r, y + 0.08 * r); g.closePath(); g.fill();
+    }
+    function arms(g, x, y, r) {            // two forearms crossed in front: no
+      var k, p; g.lineCap = 'round'; for (p = 0; p < 2; p++) for (k = -1; k <= 1; k += 2) { g.strokeStyle = p ? '#ffb21a' : '#8a4a06'; g.lineWidth = r * (p ? 0.26 : 0.36); line(g, x + k * 0.95 * r, y + 1.0 * r, x - k * 0.42 * r, y + 0.12 * r); }
+      for (k = -1; k <= 1; k += 2) { g.fillStyle = SKIN; ell(g, x - k * 0.46 * r, y + 0.08 * r, 0.19 * r, 0.19 * r); g.fill(); }
+    }
+    function burst(g, x, y, r, mb) { var i, n = 14, L = [['#ff6a00', 1], ['#ffd62a', 0.68], ['#ffffff', 0.36]], j; for (j = 0; j < 3; j++) { g.fillStyle = L[j][0]; g.beginPath(); for (i = 0; i < n * 2; i++) { var a = i * PI / n + mb * 0.6, rd = r * L[j][1] * (i % 2 ? 0.55 : 1); if (i) g.lineTo(x + rd * Math.cos(a), y + rd * Math.sin(a)); else g.moveTo(x + rd * Math.cos(a), y + rd * Math.sin(a)); } g.closePath(); g.fill(); } }
+    function cast(g, x, y, r, ex, her, a) { // one of the two leads, with what the bible has them turn into: 'angel', 'queen', 'thief', 'no', 'devil', 'boom', or 'crown:<look>'
+      var hat = '', i = ex.indexOf(':'); if (i > 0) { hat = ex.slice(0, i); ex = ex.slice(i + 1); }
+      if (ex === 'angel') { hat = 'halo'; ex = 'happy'; } else if (ex === 'queen') { hat = 'crown'; ex = 'calm'; } else if (ex === 'thief') { hat = 'hood'; ex = 'sass'; } else if (ex === 'no') { hat = 'no'; ex = 'unamused'; } else if (ex === 'boom') { hat = 'boom'; ex = 'shock'; } else if (ex === 'devil') hat = 'horns';
+      g.save(); g.globalAlpha *= a === undefined ? 1 : a;
+      if (hat === 'horns') horns(g, x, y, r);
+      face(g, x, y, r, ex, her, 1);
+      if (hat === 'halo') halo(g, x - (her ? 0.12 * r : 0), y - 1.2 * r, r * 1.25);
+      else if (hat === 'crown') { g.save(); g.translate(x - (her ? 0.1 * r : 0), y - 0.8 * r); g.rotate(her ? -0.14 : 0); crown(g, 0, 0, r * 1.05); g.restore(); }
+      else if (hat === 'hood') hood(g, x, y, r);
+      else if (hat === 'no') arms(g, x, y, r);
+      else if (hat === 'boom') burst(g, x, y - 0.98 * r, r * 0.8, 0);
+      g.restore();
+    }
+    function tilt(g, x, y, r, ex, her, ang, a) { g.save(); g.translate(x, y); g.rotate(ang); cast(g, 0, 0, r, ex, her, a); g.restore(); }
+    function dheart(g, x, y, s, mb) {      // his heart, a jewel
+      var k = s / 2; heart(g, x, y, s, '#ff2f6a'); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = s * 0.035; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - k * 0.95, y - k * 0.35); g.lineTo(x - k * 0.3, y - k * 0.1); g.lineTo(x, y - k * 0.5); g.lineTo(x + k * 0.3, y - k * 0.1); g.lineTo(x + k * 0.95, y - k * 0.35); g.moveTo(x - k * 0.3, y - k * 0.1); g.lineTo(x, y + k * 0.9); g.lineTo(x + k * 0.3, y - k * 0.1); g.stroke();
+      star4(g, x + k * 0.8, y - k * 0.85, s * (0.42 + 0.1 * Math.sin(mb * 6)), '#ffffff'); star4(g, x - k * 0.9, y + k * 0.35, s * 0.24, '#9fe8ff');
+    }
+    function tape(g, cx, cy, len, wd, ang) { var i, n = Math.ceil(len / (wd * 1.4)) + 2; g.save(); g.translate(cx, cy); g.rotate(ang); g.beginPath(); g.rect(-len / 2, -wd / 2, len, wd); g.clip(); g.fillStyle = '#ffd400'; g.fillRect(-len / 2, -wd / 2, len, wd); g.fillStyle = '#111';
+      for (i = -1; i < n; i++) { var x0 = -len / 2 + i * wd * 1.4; g.beginPath(); g.moveTo(x0, wd / 2); g.lineTo(x0 + wd * 0.7, wd / 2); g.lineTo(x0 + wd * 1.2, -wd / 2); g.lineTo(x0 + wd * 0.5, -wd / 2); g.closePath(); g.fill(); } g.restore(); }
+    function car(g, x, y, s, mb, dir) {    // a police car, s long
+      var w = s, ht = s * 0.42, on = Math.floor(mb * 4) % 2; g.save(); g.translate(x, y); g.scale(dir, 1);
+      g.fillStyle = on ? 'rgba(255,40,40,0.4)' : 'rgba(60,110,255,0.4)'; ell(g, -w * 0.02, -ht * 0.98, w * 0.42, ht * 0.5); g.fill();
+      g.fillStyle = '#eef2ff'; rr(g, -w / 2, -ht * 0.42, w, ht * 0.62, ht * 0.18); g.fill(); g.fillStyle = BLUE; rr(g, -w * 0.28, -ht * 0.9, w * 0.5, ht * 0.55, ht * 0.16); g.fill();
+      g.fillStyle = '#bfe4ff'; rr(g, -w * 0.22, -ht * 0.82, w * 0.38, ht * 0.34, ht * 0.08); g.fill(); g.fillStyle = BLUE; g.fillRect(-w / 2, -ht * 0.14, w, ht * 0.16);
+      g.fillStyle = on ? '#ff2a2a' : '#6a1a1a'; g.fillRect(-w * 0.13, -ht * 1.08, w * 0.11, ht * 0.2); g.fillStyle = on ? '#1a2a6a' : '#4a8aff'; g.fillRect(-w * 0.02, -ht * 1.08, w * 0.11, ht * 0.2);
+      g.fillStyle = '#2a2a34'; ell(g, -w * 0.28, ht * 0.2, ht * 0.2, ht * 0.2); g.fill(); ell(g, w * 0.28, ht * 0.2, ht * 0.2, ht * 0.2); g.fill(); g.fillStyle = '#a8a8b8'; ell(g, -w * 0.28, ht * 0.2, ht * 0.09, ht * 0.09); g.fill(); ell(g, w * 0.28, ht * 0.2, ht * 0.09, ht * 0.09); g.fill();
+      g.fillStyle = '#ffe98a'; ell(g, w * 0.48, -ht * 0.12, ht * 0.07, ht * 0.09); g.fill(); g.restore();
+    }
+    function siren(g, x, y, s, mb) { var on = Math.floor(mb * 4) % 2, k = s / 2, i, col = on ? '#ff2a2a' : '#4a8aff'; g.strokeStyle = col; g.lineWidth = s * 0.07; g.lineCap = 'round'; for (i = 0; i < 5; i++) { var a = -PI * (0.1 + 0.2 * i); line(g, x + Math.cos(a) * k * 0.95, y - k * 0.1 + Math.sin(a) * k * 0.95, x + Math.cos(a) * k * 1.4, y - k * 0.1 + Math.sin(a) * k * 1.4); }
+      g.fillStyle = col; g.beginPath(); g.arc(x, y, k * 0.7, PI, 0); g.lineTo(x + k * 0.7, y + k * 0.3); g.lineTo(x - k * 0.7, y + k * 0.3); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,0.5)'; ell(g, x - k * 0.25, y - k * 0.25, k * 0.12, k * 0.22); g.fill(); g.fillStyle = '#9a9aa8'; g.fillRect(x - k * 0.9, y + k * 0.3, k * 1.8, k * 0.3); }
+    function tent(g, x, y, s) {            // the pandaal: a striped canopy on two poles; y is the ground
+      var w = s * 1.5, top = y - s, i, n = 6; g.strokeStyle = '#c9a25a'; g.lineWidth = s * 0.05; g.lineCap = 'butt'; line(g, x - w * 0.46, y, x - w * 0.46, top + s * 0.45); line(g, x + w * 0.46, y, x + w * 0.46, top + s * 0.45);
+      for (i = 0; i < n; i++) { g.fillStyle = i % 2 ? '#ffd76a' : '#e8112d'; g.beginPath(); g.moveTo(x, top); g.lineTo(x - w / 2 + w * i / n, top + s * 0.45); g.lineTo(x - w / 2 + w * (i + 1) / n, top + s * 0.45); g.closePath(); g.fill(); ell(g, x - w / 2 + w * (i + 0.5) / n, top + s * 0.45, w / n / 2, s * 0.1); g.fill(); }
+      g.fillStyle = GOLD; ell(g, x, top, s * 0.06, s * 0.06); g.fill(); }
+    function festoon(g, fw, h, mb, a) { var n = 3, j, i, cols = ['#ffd76a', '#ff7ab0', '#7ae0ff', '#ffb04a', '#9dff8a'], sw = fw / n; g.save(); g.strokeStyle = 'rgba(200,170,110,' + (0.6 * a) + ')'; g.lineWidth = h * 0.012;
+      for (j = 0; j < n; j++) { g.globalAlpha = 1; g.beginPath(); g.moveTo(j * sw, h * 0.03); g.quadraticCurveTo((j + 0.5) * sw, h * 0.27, (j + 1) * sw, h * 0.03); g.stroke();
+        for (i = 1; i < 8; i++) { var u = i / 8, tw = 0.5 + 0.5 * Math.sin(mb * 1.7 + (j * 8 + i) * 2.1); g.globalAlpha = a * (0.35 + 0.65 * tw); g.fillStyle = cols[(j * 8 + i) % 5]; ell(g, (j + u) * sw, h * (0.065 + 0.48 * u * (1 - u)), h * 0.032, h * 0.042); g.fill(); } } g.restore(); }
+    function earth(g, x, y, r, rot) { var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.05), i, L = [[0.02, -0.35, 0.34, 0.26], [0.1, 0.25, 0.2, 0.34], [0.33, -0.1, 0.3, 0.4], [0.42, 0.45, 0.16, 0.16], [0.62, -0.3, 0.42, 0.24], [0.7, 0.2, 0.22, 0.2], [0.86, 0.5, 0.26, 0.14], [0.9, -0.05, 0.14, 0.2]];
+      gr.addColorStop(0, '#7fd4ff'); gr.addColorStop(0.6, '#2f7bff'); gr.addColorStop(1, '#0b2a8a'); g.fillStyle = 'rgba(80,170,255,0.22)'; ell(g, x, y, r * 1.14, r * 1.14); g.fill(); g.fillStyle = gr; ell(g, x, y, r, r); g.fill();
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, T2); g.clip(); g.fillStyle = '#35d06a';
+      for (i = 0; i < L.length; i++) { var a = ((L[i][0] + rot) % 1) * T2, c = Math.cos(a); if (c <= 0.05) continue; ell(g, x + r * Math.sin(a) * 0.95, y + r * L[i][1], r * L[i][2] * c, r * L[i][3]); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,0.75)'; ell(g, x - r * 0.1, y - r * 0.95, r * 0.4, r * 0.1); g.fill(); g.restore(); }
+    function honey(g, x, y, s) { var k = s / 2; g.fillStyle = '#ffb21a'; rr(g, x - k * 0.7, y - k * 0.45, k * 1.4, k * 1.25, k * 0.45); g.fill(); g.fillStyle = '#ffe07a'; g.beginPath(); g.moveTo(x - k * 0.62, y - k * 0.4); g.lineTo(x + k * 0.62, y - k * 0.4); g.quadraticCurveTo(x + k * 0.5, y + k * 0.1, x + k * 0.3, y - k * 0.1); g.quadraticCurveTo(x + k * 0.1, y + k * 0.5, x - k * 0.1, y - k * 0.05); g.quadraticCurveTo(x - k * 0.4, y + k * 0.3, x - k * 0.62, y - k * 0.4); g.fill(); g.fillStyle = '#b8690a'; rr(g, x - k * 0.78, y - k * 0.74, k * 1.56, k * 0.36, k * 0.12); g.fill(); }
+    function candy(g, x, y, s) { var k = s / 2, i; g.fillStyle = '#7ae0ff'; for (i = -1; i <= 1; i += 2) { g.beginPath(); g.moveTo(x + i * k * 0.45, y); g.lineTo(x + i * k, y - k * 0.42); g.lineTo(x + i * k, y + k * 0.42); g.closePath(); g.fill(); } g.fillStyle = PINK; ell(g, x, y, k * 0.55, k * 0.44); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = s * 0.06; g.lineCap = 'round'; g.beginPath(); g.arc(x - k * 0.55, y, k * 0.6, -0.6, 0.6); g.stroke(); g.beginPath(); g.arc(x - k * 0.2, y, k * 0.6, -0.6, 0.6); g.stroke(); }
+    function lolli(g, x, y, s) { var k = s / 2, i; g.strokeStyle = '#f2f2f2'; g.lineWidth = s * 0.08; g.lineCap = 'round'; line(g, x, y, x + k * 0.2, y + k * 0.95); g.fillStyle = '#ff5aa0'; ell(g, x, y - k * 0.2, k * 0.6, k * 0.6); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = s * 0.06; g.beginPath(); for (i = 0; i <= 20; i++) { var a = i * 0.6, rd = k * 0.026 * i; if (i) g.lineTo(x + rd * Math.cos(a), y - k * 0.2 + rd * Math.sin(a)); else g.moveTo(x, y - k * 0.2); } g.stroke(); }
+    function sun(g, x, y, s) { var k = s / 2, i; g.strokeStyle = '#ffb21a'; g.lineWidth = s * 0.09; g.lineCap = 'round'; for (i = 0; i < 8; i++) { var a = i * PI / 4; line(g, x + Math.cos(a) * k * 0.68, y + Math.sin(a) * k * 0.68, x + Math.cos(a) * k * 0.98, y + Math.sin(a) * k * 0.98); } g.fillStyle = '#ffd62a'; ell(g, x, y, k * 0.52, k * 0.52); g.fill(); }
+    function moon(g, x, y, s) { var k = s * 0.42; g.fillStyle = '#ffe9a0'; g.beginPath(); g.moveTo(x + 0.25 * k, y - 0.95 * k); g.bezierCurveTo(x - 1.3 * k, y - 0.8 * k, x - 1.3 * k, y + 0.8 * k, x + 0.25 * k, y + 0.95 * k); g.bezierCurveTo(x - 0.5 * k, y + 0.5 * k, x - 0.5 * k, y - 0.5 * k, x + 0.25 * k, y - 0.95 * k); g.fill(); }
+    function phone(g, x, y, s) { var w = s * 0.62, ht = s * 1.1; g.fillStyle = '#4a4a5c'; rr(g, x - w / 2, y - ht / 2, w, ht, w * 0.16); g.fill(); g.fillStyle = '#ffd9ea'; rr(g, x - w * 0.42, y - ht * 0.43, w * 0.84, ht * 0.82, w * 0.08); g.fill(); cast(g, x, y - ht * 0.1, w * 0.3, 'sass', true, 1); heart(g, x - w * 0.18, y + ht * 0.27, w * 0.24, RED); heart(g, x + w * 0.18, y + ht * 0.27, w * 0.24, PINK); }
+    function bolt(g, x, y, s, col) { var k = s / 2; g.fillStyle = col; g.beginPath(); g.moveTo(x + k * 0.25, y - k); g.lineTo(x - k * 0.5, y + k * 0.12); g.lineTo(x - k * 0.02, y + k * 0.12); g.lineTo(x - k * 0.25, y + k); g.lineTo(x + k * 0.5, y - k * 0.15); g.lineTo(x + k * 0.03, y - k * 0.15); g.closePath(); g.fill(); }
+    function warn(g, x, y, s) { var k = s / 2; g.fillStyle = '#ffd400'; g.strokeStyle = '#ffd400'; g.lineJoin = 'round'; g.lineWidth = s * 0.12; g.beginPath(); g.moveTo(x, y - k * 0.8); g.lineTo(x + k * 0.9, y + k * 0.7); g.lineTo(x - k * 0.9, y + k * 0.7); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#111'; rr(g, x - s * 0.05, y - k * 0.42, s * 0.1, k * 0.66, s * 0.04); g.fill(); ell(g, x, y + k * 0.5, s * 0.06, s * 0.06); g.fill(); }
+    function battery(g, cx, cy, w, ht, lev, mb, over) {
+      var pad = ht * 0.13, iw = w - pad * 2, i, n = 5, col = over ? (Math.floor(mb * 4) % 2 ? '#ff2a2a' : '#ff7a1a') : lev < 0.4 ? GREEN : lev < 0.75 ? '#d8e01f' : AMB;
+      if (over) { g.fillStyle = 'rgba(255,40,40,0.25)'; rr(g, cx - w / 2 - pad, cy - ht / 2 - pad, w + pad * 2.6, ht + pad * 2, ht * 0.3); g.fill(); }
+      g.fillStyle = '#eef2ff'; rr(g, cx + w / 2, cy - ht * 0.2, ht * 0.14, ht * 0.4, ht * 0.05); g.fill();
+      g.strokeStyle = '#eef2ff'; g.lineWidth = ht * 0.08; g.lineJoin = 'round'; rr(g, cx - w / 2, cy - ht / 2, w, ht, ht * 0.18); g.stroke();
+      g.fillStyle = col; rr(g, cx - w / 2 + pad, cy - ht / 2 + pad, Math.max(ht * 0.1, iw * cl(lev)), ht - pad * 2, ht * 0.08); g.fill();
+      g.fillStyle = '#000'; for (i = 1; i < n; i++) g.fillRect(cx - w / 2 + pad + iw * i / n - ht * 0.02, cy - ht / 2 + pad, ht * 0.04, ht - pad * 2);
+      bolt(g, cx, cy, ht * 0.62, lev > 0.5 ? '#1a1a22' : '#eef2ff');
+    }
+    function rocket(g, x, y, s, ang, mb) { var k = s / 2; g.save(); g.translate(x, y); g.rotate(ang + PI / 2);
+      g.fillStyle = '#ff8a1a'; g.beginPath(); g.moveTo(-k * 0.28, k * 0.6); g.quadraticCurveTo(0, k * (1.5 + 0.25 * Math.sin(mb * 20)), k * 0.28, k * 0.6); g.closePath(); g.fill();
+      g.fillStyle = RED; g.beginPath(); g.moveTo(-k * 0.3, k * 0.2); g.lineTo(-k * 0.68, k * 0.75); g.lineTo(-k * 0.3, k * 0.6); g.closePath(); g.fill(); g.beginPath(); g.moveTo(k * 0.3, k * 0.2); g.lineTo(k * 0.68, k * 0.75); g.lineTo(k * 0.3, k * 0.6); g.closePath(); g.fill();
+      g.fillStyle = '#f2f4ff'; g.beginPath(); g.moveTo(0, -k); g.quadraticCurveTo(k * 0.42, -k * 0.4, k * 0.32, k * 0.62); g.lineTo(-k * 0.32, k * 0.62); g.quadraticCurveTo(-k * 0.42, -k * 0.4, 0, -k); g.fill();
+      g.fillStyle = RED; g.beginPath(); g.moveTo(0, -k); g.quadraticCurveTo(k * 0.26, -k * 0.7, k * 0.3, -k * 0.45); g.lineTo(-k * 0.3, -k * 0.45); g.quadraticCurveTo(-k * 0.26, -k * 0.7, 0, -k); g.fill();
+      g.fillStyle = '#49c8ff'; ell(g, 0, -k * 0.1, k * 0.16, k * 0.16); g.fill(); g.restore(); }
+    function firework(g, x, y, rad, age, col, col2) { if (age < 0 || age > 3) return; var n = 14, i, e = 1 - Math.exp(-age * 2.2); g.save(); g.globalAlpha *= cl(1.2 - age / 2.6); g.lineCap = 'round'; g.lineWidth = rad * 0.05;
+      for (i = 0; i < n; i++) { var an = i * T2 / n, d = rad * e, sg = rad * 0.07 * age * age, px = x + Math.cos(an) * d, py = y + Math.sin(an) * d + sg; g.strokeStyle = i % 2 ? col : col2; line(g, x + Math.cos(an) * d * 0.5, y + Math.sin(an) * d * 0.5 + sg * 0.6, px, py); g.fillStyle = '#fff'; ell(g, px, py, rad * 0.04, rad * 0.04); g.fill(); } g.restore(); }
+    function confetti(g, cx, cy, h, age, seed, n) { if (age < 0 || age > 7) return; var i, cols = [PINK, GOLD, CYAN, GREEN, '#ffffff', VIO];
+      for (i = 0; i < n; i++) { var an = -PI * (0.06 + 0.88 * hash(i + seed)), sp = h * (0.5 + 1.2 * hash(i * 2.3 + seed)), e = 1 - Math.exp(-age * 0.9); g.save(); g.translate(cx + Math.cos(an) * sp * e * 1.7, cy + Math.sin(an) * sp * e + h * 0.03 * age * age); g.rotate(age * (2 + 4 * hash(i + 9)) + i); g.globalAlpha *= cl(1.3 - age / 5.5); g.fillStyle = cols[i % 6]; g.fillRect(-h * 0.035, -h * 0.016, h * 0.07, h * 0.032); g.restore(); } }
+    function cup(g, x, y, s) { var k = s / 2; g.strokeStyle = GOLD; g.lineWidth = s * 0.07; g.beginPath(); g.arc(x - k * 0.55, y - k * 0.3, k * 0.28, PI * 0.5, PI * 1.5); g.stroke(); g.beginPath(); g.arc(x + k * 0.55, y - k * 0.3, k * 0.28, -PI * 0.5, PI * 0.5); g.stroke();
+      g.fillStyle = GOLD; g.beginPath(); g.moveTo(x - k * 0.6, y - k * 0.7); g.lineTo(x + k * 0.6, y - k * 0.7); g.quadraticCurveTo(x + k * 0.55, y + k * 0.25, x, y + k * 0.3); g.quadraticCurveTo(x - k * 0.55, y + k * 0.25, x - k * 0.6, y - k * 0.7); g.fill(); g.fillRect(x - k * 0.08, y + k * 0.25, k * 0.16, k * 0.4); rr(g, x - k * 0.42, y + k * 0.62, k * 0.84, k * 0.24, k * 0.06); g.fill(); }
+    function chat(g, x, y, s) { rr(g, x - s * 0.5, y - s * 0.38, s, s * 0.66, s * 0.2); g.fillStyle = PINK; g.fill(); g.beginPath(); g.moveTo(x - s * 0.3, y + s * 0.2); g.lineTo(x - s * 0.38, y + s * 0.5); g.lineTo(x - s * 0.05, y + s * 0.26); g.closePath(); g.fill(); g.fillStyle = '#fff'; for (var i = -1; i <= 1; i++) { ell(g, x + i * s * 0.25, y - s * 0.05, s * 0.08, s * 0.08); g.fill(); } }
+    function put(g, kind, x, y, s, mb) {
+      if (kind === 'check') check(g, x, y, s * 0.9); else if (kind === 'cross') cross(g, x, y, s * 0.9); else if (kind === 'gheart') heart(g, x, y, s * 0.9, GREEN); else if (kind === 'dheart') dheart(g, x, y, s * 0.9, mb);
+      else if (kind === 'honey') honey(g, x, y, s); else if (kind === 'candy') candy(g, x, y, s); else if (kind === 'lolli') lolli(g, x, y, s); else if (kind === 'chat') chat(g, x, y, s * 0.9); else if (kind === 'siren') siren(g, x, y, s * 0.8, mb);
+      else if (kind === 'bolt') bolt(g, x, y, s, GOLD); else if (kind === 'crown') crown(g, x, y + s * 0.25, s * 0.8); else K.item(g, kind, x, y, s, mb);
+    }
+    function dancer(g, x, y, r, ex, her, mb, ph) {      // a face with two arms, one up and one out, changing on the beat
+      var up = Math.floor(mb + ph) % 2, yy = y - r * 0.24 * beatP(mb + ph), k; g.lineCap = 'round';
+      for (k = -1; k <= 1; k += 2) { var hi = (k < 0) === !!up, hx = x + k * r * (hi ? 1.2 : 1.5), hy = yy - r * (hi ? 1.1 : 0.05); g.strokeStyle = '#ffb21a'; g.lineWidth = r * 0.24; line(g, x + k * r * 0.8, yy + r * 0.25, hx, hy); g.fillStyle = SKIN; ell(g, hx, hy, r * 0.2, r * 0.2); g.fill(); }
+      tilt(g, x, yy, r, ex, her, (up ? 1 : -1) * 0.16, 1);
+    }
+    function orb(g, x, y, s, kind, mb) { g.fillStyle = 'rgba(255,61,143,0.22)'; ell(g, x, y, s * 0.62, s * 0.62); g.fill(); g.strokeStyle = PINK; g.lineWidth = s * 0.05; g.beginPath(); g.arc(x, y, s * 0.62, 0, T2); g.stroke(); put(g, kind, x, y, s * 0.8, mb); g.fillStyle = 'rgba(255,255,255,0.7)'; ell(g, x - s * 0.36, y - s * 0.36, s * 0.09, s * 0.06); g.fill(); }
+    function card(g, x, y, w, ht, kind, mb, sc) {        // a notification: an icon and two grey bars where the words would be
+      g.save(); g.translate(x, y); g.scale(sc, sc); g.fillStyle = '#1c1c26'; g.strokeStyle = 'rgba(255,194,26,0.9)'; g.lineWidth = ht * 0.07; rr(g, -w / 2, -ht / 2, w, ht, ht * 0.3); g.fill(); g.stroke();
+      put(g, kind, -w / 2 + ht * 0.62, 0, ht * 0.74, mb); g.fillStyle = '#6a6a7c'; rr(g, -w / 2 + ht * 1.25, -ht * 0.24, w * 0.5, ht * 0.16, ht * 0.08); g.fill(); g.fillStyle = '#3e3e4c'; rr(g, -w / 2 + ht * 1.25, ht * 0.08, w * 0.34, ht * 0.16, ht * 0.08); g.fill();
+      g.fillStyle = RED; ell(g, w / 2 - ht * 0.12, -ht / 2 + ht * 0.1, ht * 0.17, ht * 0.17); g.fill(); g.restore();
+    }
+
+    // ---------- the timeline, in music beats: B(bar, beat). Sections after the bible; bars after the measured breaks ----------
+    var SEC = [[-17, 'lock'], [B(3), 'open'], [B(5), 'ch1'], [B(9), 'dusk'], [B(13), 'heist'], [B(15), 'cops'], [B(17), 'ch2'], [B(21), 'mob'], [B(29), 'space'], [B(36), 'stut'],
+      [B(37), 'honey'], [B(39), 'wheel'], [B(41), 'hijack'], [B(45), 'batt'], [B(49), 'warp'], [B(57), 'fest'], [B(65), 'freeze']];
+    var DARK = [[B(36, 1.6), B(36, 3)], [B(48, 4), B(49)]];      // the screens are black here: the silent beat of the stop, and the one beat before the second drop
+    var DROPS = [C(1), C(2), C(3), C(4), -1, 3], ICON = ['note', 'bell', 'chat', 'eyes', 'bell', 'chat'];
+    var PUNCH = [['shock', 1], ['love', 0], ['sass', 1], ['boom', 0]], MOB = [['grin', 0], ['love', 1], ['laugh', 0], ['cool', 1]];
+    function scene(mb) { var i, r = 'off'; for (i = 0; i < SEC.length; i++) { if (SEC[i][0] > mb + 1e-6) break; r = SEC[i][1]; } return r; }
+    function yn(mb) {                 // in the second and fourth bar of the first two choruses: 1 while she says yes (beats 1 and 2), 2 while she says no (beats 3 and 4)
+      var st = mb >= B(5) && mb < B(9) ? B(5) : mb >= B(17) && mb < B(21) ? B(17) : -1; if (st < 0) return 0;
+      var rel = mb - st, k = Math.floor(rel / 4); return k % 2 === 0 ? 0 : rel - 4 * k < 2 ? 1 : 2;
+    }
+    function battLev(mb) { var rel = mb - B(45), k = Math.max(0, Math.min(3, Math.floor(rel / 4))), a = [0.06, 0.25, 0.6, 0.95][k], b = [0.25, 0.6, 0.95, 1][k]; return a + (b - a) * ease((rel - 4 * k) / 2.5); }
+    function mood(t) {                // the two colours of the moment, for the band round the stage
+      var mb = (t - M0) / BL, s = scene(mb), y = yn(mb);
+      if (s === 'ch1' || s === 'ch2') return y === 1 ? [GREEN, CYAN] : y === 2 ? [RED, PINK] : [GREEN, RED];
+      if (s === 'dusk') return ['#6a38ff', AMB]; if (s === 'heist' || s === 'cops') return [RED, BLUE]; if (s === 'space') return [GOLD, '#ffb09a']; if (s === 'stut' || s === 'honey') return [AMB, PINK];
+      if (s === 'wheel') return [GOLD, '#6a38ff']; if (s === 'hijack') return [VIO, CYAN]; if (s === 'batt') { var l = battLev(mb); return l < 0.4 ? [GREEN, '#0a5a30'] : l < 0.75 ? ['#d8e01f', GREEN] : l < 0.97 ? [AMB, '#d8e01f'] : [RED, AMB]; }
+      if (s === 'lock') return [GOLD, '#000000']; return [PINK, GOLD];
+    }
+
+    // ---------- the scenes: one face of the hexagon, 10 wide by 3 high ----------
+    function sky(g, fw, h, p, mb) {  // dusk (p = 0) to night (p = 1), with stars and a moon
+      var gr = g.createLinearGradient(0, 0, 0, h), i; gr.addColorStop(0, p < 0.5 ? '#3a1f7a' : '#0c0a30'); gr.addColorStop(1, p < 0.3 ? '#ff7a3a' : p < 0.6 ? '#b0407a' : '#241458'); g.save(); g.globalAlpha = 0.8 - 0.25 * p; g.fillStyle = gr; g.fillRect(0, 0, fw, h); g.restore();
+      for (i = 0; i < 16; i++) { g.globalAlpha = p * (0.4 + 0.6 * Math.abs(Math.sin(mb * 0.9 + i * 2.4))); star4(g, hash(i * 3.3) * fw, h * (0.3 + 0.6 * hash(i * 7.1 + 1)), h * (0.05 + 0.05 * hash(i + 4)), '#ffffff'); } g.globalAlpha = 1;
+    }
+    function sticks(g, cx, h, mb) { var hb = Math.floor(mb * 2), up = beatP(mb * 2), k; g.strokeStyle = '#f6e3b0'; g.lineWidth = h * 0.035; g.lineCap = 'round'; for (k = -1; k <= 1; k += 2) { var hit = (hb % 2 === 0) === (k < 0) ? up : 0, tx = cx + k * h * 0.36, ty = h * (0.52 - 0.2 * (1 - hit)); line(g, cx + k * h * 0.64, h * 0.16 + h * 0.1 * hit, tx, ty); if (hit > 0.5) star4(g, tx, ty, h * 0.2 * hit, '#ffffff'); } }
+    function chorus(g, fw, h, mb, st, v) {
+      var cx = fw / 2, rel = mb - st, k = Math.floor(rel / 4), bb = rel - 4 * k, bp = beatP(mb), bq = beatP(mb + 0.5), i, gr, a;
+      if (k % 2 === 0) {                                     // the hook line: the two theatre masks bounce at the edges
+        g.save(); g.translate(h * 0.48, h * (0.52 - 0.1 * bp)); g.rotate(-0.12 + 0.1 * bp); K.mask(g, 0, 0, h * 0.66, false); g.restore();
+        g.save(); g.translate(fw - h * 0.48, h * (0.52 - 0.1 * bq)); g.rotate(0.12 - 0.1 * bq); K.mask(g, 0, 0, h * 0.66, true); g.restore();
+        if (v === 2) {                                       // chorus 2: she struts down a neon runway with his heart on a trophy
+          g.strokeStyle = PINK; g.lineWidth = h * 0.025; g.lineCap = 'round'; line(g, cx - h * 0.2, h * 0.5, cx - h * 0.62, h); line(g, cx + h * 0.2, h * 0.5, cx + h * 0.62, h);
+          for (i = 0; i < 3; i++) { a = ((i + rel * 0.5) % 3) / 3; g.globalAlpha = 0.25 + 0.6 * a; line(g, cx - h * (0.2 + 0.42 * a), h * (0.5 + 0.5 * a), cx + h * (0.2 + 0.42 * a), h * (0.5 + 0.5 * a)); } g.globalAlpha = 1;
+          tilt(g, cx - h * 0.12, h * (0.56 - 0.06 * bp), h * 0.3, 'crown:sass', true, 0.1 * (Math.floor(mb) % 2 ? 1 : -1), 1);
+          cup(g, cx + h * 0.42, h * (0.56 - 0.08 * bq), h * 0.36); dheart(g, cx + h * 0.42, h * (0.28 - 0.08 * bq), h * 0.26, mb);
+        } else {
+          cast(g, cx - h * 0.38, h * (0.6 - 0.03 * bp), h * 0.28, k === 0 ? 'plead' : 'dizzy', false, 1); cast(g, cx + h * 0.38, h * (0.6 - 0.03 * bq), h * 0.28, k === 0 ? 'angel' : 'sass', true, 1);
+          if (k === 0 && rel >= 0.5) K.bubble(g, cx - h * 0.56, h * 0.15, ['rose'], 'L', h * 0.2, rel - 0.5, mb, h);
+        }
+        return;
+      }
+      var yes = bb < 2, age = yes ? bb : bb - 2;             // the answer line: the left half goes green on yes, the right half slams red on no
+      gr = g.createLinearGradient(yes ? 0 : fw, 0, cx, 0); gr.addColorStop(0, yes ? 'rgba(31,224,122,0.6)' : 'rgba(255,47,69,0.65)'); gr.addColorStop(1, yes ? 'rgba(31,224,122,0)' : 'rgba(255,47,69,0)'); g.fillStyle = gr; g.fillRect(yes ? 0 : cx, 0, cx, h);
+      if (yes) {
+        check(g, h * 0.38, h * 0.5, h * 0.56 * pop(age)); cast(g, h * 1.0, h * 0.56, h * 0.28 * pop(age - 0.2), 'love', true, 1);
+        if (age > 0.4) heart(g, h * 0.72, h * 0.17, h * 0.2 * pop(age - 0.4), GREEN); if (age > 0.7) put(g, 'ring', h * 1.36, h * 0.24, h * 0.26 * pop(age - 0.7), mb);
+        cast(g, cx + h * (0.45 - 0.5 * ease(age / 1.4)), h * (0.58 - 0.05 * bp), h * 0.25, 'love', false, 1);          // he is pulled towards her yes
+      } else {
+        cross(g, fw - h * 0.38, h * 0.5, h * 0.56 * pop(age)); cast(g, fw - h * 1.0, h * 0.56, h * 0.28 * pop(age - 0.15), 'no', true, 1);
+        var fly = ease(age / 0.9), hx = cx - h * 0.05 - h * 0.85 * fly, hy = h * (0.58 - 0.3 * Math.sin(PI * fly)) + h * 0.05;                    // and bounced right across the screen by her no
+        tilt(g, hx, hy, h * 0.25, 'dizzy', false, -fly * T2, 1); for (i = 0; i < 3; i++) { a = mb * 5 + i * T2 / 3; star4(g, hx + Math.cos(a) * h * 0.3, hy - h * 0.26 + Math.sin(a) * h * 0.07, h * 0.12, GOLD); }
+      }
+    }
+    function faceLayer(g, fw, h, mb, sc, q, o) {
+      var cx = fw / 2, bp = beatP(mb), bq = beatP(mb + 0.5), xL = h * 0.46, xR = fw - h * 0.46, i, k, a, rel, p;
+      if (sc === 'lock') {                                   // the count-in and the band's first hits: a lock screen, a gold note, notifications stacking up
+        var cb = mb + 16, f = cb - Math.floor(cb), acc = Math.floor(cb) % 4 === 0, sw = mb >= 7 ? ease((mb - 7) / 1.1) : 0, nc = 0, hitA = Math.min(mb + 1 >= 0 ? mb + 1 : 9, mb - 3 >= 0 ? mb - 3 : 9);
+        g.save(); g.translate(0, -h * 1.3 * sw); for (i = 0; i < DROPS.length; i++) if (mb >= DROPS[i]) nc = i + 1;
+        g.strokeStyle = GOLD; g.lineWidth = h * (acc ? 0.03 : 0.015); g.globalAlpha = (1 - f) * (acc ? 0.9 : 0.5); g.beginPath(); g.arc(h * 0.78, h * 0.5, h * (0.3 + (acc ? 0.2 : 0.1) * f), 0, T2); g.stroke(); g.globalAlpha = 1;
+        g.fillStyle = '#2a2208'; ell(g, h * 0.78, h * 0.5, h * 0.3, h * 0.3); g.fill(); g.strokeStyle = GOLD; g.lineWidth = h * 0.025; g.beginPath(); g.arc(h * 0.78, h * 0.5, h * 0.3, 0, T2); g.stroke();
+        K.item(g, 'note', h * 0.78, h * 0.5, h * 0.36 * (1 + 0.18 * Math.exp(-f * 5)) * (1 + 0.3 * Math.exp(-hitA * 3)), mb);
+        for (i = Math.max(0, nc - 3); i < nc; i++) { var row = nc - 1 - i, ag = mb - DROPS[i]; card(g, cx + h * 0.55, h * (0.2 + 0.3 * row) - (row === 0 ? h * 0.3 * (1 - cl(ag / 0.25)) : 0), h * 1.9, h * 0.25, ICON[i], mb, row === 0 ? 0.7 + 0.3 * pop(ag) : 1); }
+        g.restore(); if (sw > 0) { g.globalAlpha = sw * (1 - sw) * 4; g.strokeStyle = '#ffffff'; g.lineWidth = h * 0.05; g.lineCap = 'round'; g.lineJoin = 'round'; for (i = 0; i < 2; i++) { g.beginPath(); g.moveTo(cx - h * 0.3, h * (0.7 - 0.5 * sw) + i * h * 0.2); g.lineTo(cx, h * (0.5 - 0.5 * sw) + i * h * 0.2); g.lineTo(cx + h * 0.3, h * (0.7 - 0.5 * sw) + i * h * 0.2); g.stroke(); } g.globalAlpha = 1; }
+        return;
+      }
+      if (sc === 'open') {                                   // swipe open: through the glass into the city of messages, then confetti and the two leads
+        rel = mb - B(3);
+        if (rel < 4.5) { g.globalAlpha = cl(4.5 - rel); for (i = 0; i < 12; i++) { a = hash(i * 5.1 + q) * T2; p = (hash(i + 3) + rel * 0.45) % 1; put(g, ['chat', 'pheart', 'bell', 'spark', 'note', 'chat'][i % 6], cx + Math.cos(a) * p * p * h * 2, h * 0.5 + Math.sin(a) * p * p * h * 0.8, h * (0.06 + 0.4 * p * p), mb); } g.globalAlpha = 1; }
+        if (rel >= 4) { confetti(g, cx, h * 0.95, h, rel - 4, 1 + q, 60); confetti(g, cx, h * 0.95, h, rel - 6, 40 + q, 50);
+          cast(g, xL + h * 0.1, h * (0.56 - 0.05 * bp), h * 0.34 * pop(rel - 4), 'cool', false, 1); if (rel >= 5) cast(g, xR - h * 0.1, h * (0.58 - 0.05 * bq), h * 0.34 * pop(rel - 5), 'angel', true, 1); }
+        return;
+      }
+      if (sc === 'ch1') { chorus(g, fw, h, mb, B(5), 1); if (mb >= B(8, 4)) { g.globalAlpha = 0.5 * (1 - (mb - B(8, 4))); g.fillStyle = '#ffffff'; g.fillRect(0, 0, fw, h); g.globalAlpha = 1; } return; }
+      if (sc === 'ch2') { chorus(g, fw, h, mb, B(17), 2); return; }
+      if (sc === 'dusk' || sc === 'heist' || sc === 'cops') {     // verse 1: the pandaal at dusk, their eyes meet, she steals his heart, the police arrive
+        p = cl((mb - B(9)) / 7); sky(g, fw, h, p, mb); moon(g, cx - h * 0.72, h * 0.42, h * 0.3 * p); if (sc !== 'cops') tent(g, cx, h * 1.0, h * 0.5); festoon(g, fw, h, mb, sc === 'cops' ? 0.5 : 0.5 + 0.5 * p);
+        if (sc === 'dusk') {
+          var lock = mb >= B(11), fell = mb >= B(12);
+          cast(g, xL, h * 0.6, h * 0.32, fell ? 'love' : lock ? 'look' : 'cool', false, 1); cast(g, xR, h * 0.6, h * 0.32, mb >= B(12, 3) ? 'wink' : lock ? 'look' : 'angel', true, 1);
+          if (lock) { a = beatP(mb * 2); g.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.65 * a) + ')'; g.lineWidth = h * (0.02 + 0.02 * a); g.lineJoin = 'miter'; g.beginPath(); for (i = 0; i <= 8; i++) { var zx = xL + h * 0.42 + (xR - xL - h * 0.84) * i / 8, zy = h * 0.54 + (i % 2 ? -1 : 1) * h * 0.07 * (i === 0 || i === 8 ? 0 : 1); if (i) g.lineTo(zx, zy); else g.moveTo(zx, zy); } g.stroke(); star4(g, cx, h * 0.54, h * (0.2 + 0.25 * a), fell ? PINK : '#ffffff'); }
+          return;
+        }
+        if (sc === 'heist') {
+          rel = mb - B(13); var hx2 = rel < 4 ? xR + (xL + h * 0.8 - xR) * ease(rel / 1.6) : xL + h * 0.8 + (fw + h * 0.7 - xL - h * 0.8) * ease((rel - 4) / 1.4), took = rel >= 2, gp = ease((rel - 2) / 0.6);
+          cast(g, xL, h * 0.6, h * 0.32, rel >= 6 ? 'cry' : took ? 'shock' : 'love', false, 1);
+          if (rel >= 6) K.item(g, 'bheart', xL + h * 0.62, h * 0.3, h * 0.3 * pop(rel - 6), mb);
+          if (rel >= 4) { g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = h * 0.02; for (i = 0; i < 4; i++) line(g, hx2 - h * (0.6 + 0.2 * i), h * (0.4 + 0.12 * i), hx2 - h * (1.1 + 0.25 * i), h * (0.4 + 0.12 * i)); }
+          tilt(g, hx2, h * 0.6, h * 0.32, 'thief', true, rel >= 4 ? 0.2 : 0, 1);
+          if (took) dheart(g, xL + (hx2 + h * 0.12 - xL) * gp, h * 0.62 + (h * 0.2 - h * 0.62) * gp - h * 0.25 * Math.sin(PI * gp), h * 0.3, mb);
+          return;
+        }
+        rel = mb - B(15);
+        g.globalAlpha = 0.2; g.fillStyle = Math.floor(mb) % 2 ? '#ff2a2a' : BLUE; g.fillRect(0, 0, cx, h); g.fillStyle = Math.floor(mb) % 2 ? BLUE : '#ff2a2a'; g.fillRect(cx, 0, cx, h); g.globalAlpha = 1;
+        a = pop(rel * 0.8); tape(g, cx, h * 0.5, fw * 1.2, h * 0.2, 0.2 + (1 - Math.min(1, a)) * 0.8); if (rel >= 1) tape(g, cx, h * 0.5, fw * 1.2, h * 0.2, -0.2 - (1 - Math.min(1, pop((rel - 1) * 0.8))) * 0.8);
+        siren(g, cx, h * 0.3, h * 0.42 * pop(rel - 0.3), mb);
+        return;
+      }
+      if (sc === 'mob') {                                    // drop 1: the whole city dances; a giant face punches at the lens at the top of every bar
+        var bar = Math.floor(mb / 4), big = mb >= B(25), xs = [h * 0.36, h * 0.98, fw - h * 0.98, fw - h * 0.36], age2 = mb - bar * 4, pu = PUNCH[bar % 4];
+        if (big) K.item(g, 'fire', cx, h * 0.34, h * (0.8 + 0.1 * bp), mb);
+        for (i = 0; i < 4; i++) { k = MOB[(i + (bar >> 1)) % 4]; dancer(g, xs[i], h * 0.62, h * 0.2, k[0], !!k[1], mb, i * 0.5); }
+        K.drum(g, cx, h * 0.6 - h * 0.03 * bp, h * (0.5 + 0.05 * bp)); sticks(g, cx, h, mb);
+        if (age2 < 1.7) cast(g, cx, h * 0.52, h * (0.1 + 0.5 * ease(age2 / 0.4)), pu[0], !!pu[1], age2 < 1 ? 1 : cl(1 - (age2 - 1) / 0.7));
+        return;
+      }
+      if (sc === 'space' || (sc === 'stut' && mb < B(36, 1.6))) {    // the bridge: the chat is gone; he drifts up into space, the Earth turns, she floats in a gold light with a crown
+        rel = mb - B(29); var rise = ease(rel / 6), ey = h * (1.5 - 0.94 * rise), er = h * 0.38, hy2;
+        for (i = 0; i < 26; i++) { g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(mb * 0.5 + i * 1.9)); g.fillStyle = '#ffffff'; ell(g, ((hash(i * 2.7 + q) * fw - rel * h * 0.01 * (1 + i % 3)) % fw + fw) % fw, hash(i * 5.3 + 2) * h, h * 0.007 * (1 + i % 3), h * 0.007 * (1 + i % 3)); g.fill(); } g.globalAlpha = 1;
+        var gl = g.createLinearGradient(0, 0, 0, h); gl.addColorStop(0, 'rgba(255,215,120,0.42)'); gl.addColorStop(1, 'rgba(255,215,120,0.04)'); g.fillStyle = gl; g.beginPath(); g.moveTo(fw - h * 0.62, 0); g.lineTo(fw - h * 0.42, 0); g.lineTo(fw - h * 0.02, h); g.lineTo(fw - h * 1.02, h); g.closePath(); g.fill();
+        for (k = 0; k < 2; k++) { if (k) earth(g, cx, ey, er, mb / 40); for (i = 0; i < 8; i++) { a = i * T2 / 8 + mb * T2 / 32; if ((Math.sin(a) > 0) !== !!k) continue; put(g, ['spark', 'pheart', 'rose', 'heart'][i % 4], cx + Math.cos(a) * h * 0.86, ey + Math.sin(a) * h * 0.2, h * 0.17 * (1 + 0.25 * Math.sin(a)), mb); } }
+        hy2 = h * (0.8 - 0.45 * cl(rel / 26)) + h * 0.03 * Math.sin(mb * 0.5); tilt(g, h * 0.46, hy2, h * 0.22, 'love', false, -0.25 + 0.1 * Math.sin(mb * 0.3), 1);
+        cast(g, fw - h * 0.52, h * 0.58 + h * 0.03 * Math.sin(mb * 0.4), h * 0.27, 'queen', true, 1); for (i = 0; i < 3; i++) star4(g, fw - h * (0.52 + 0.4 * Math.cos(i * 2.1 + mb * 0.2)), h * (0.5 + 0.35 * Math.sin(i * 2.1 + mb * 0.2)), h * 0.09, '#ffffff');
+        return;
+      }
+      if (sc === 'stut') {                                   // the stop: two sweet stutters, one on each of the last two beats
+        rel = mb - B(36); for (i = 0; i < 2; i++) if (rel >= 2 + i) { a = rel - 2 - i; g.globalAlpha = i === 0 && rel >= 3 ? 0.6 : 1; orb(g, cx + (i ? 0.55 : -0.55) * h, h * 0.5, h * 0.56 * pop(a), i ? 'candy' : 'honey', mb); g.globalAlpha = 1; }
+        return;
+      }
+      if (sc === 'honey') {                                  // verse 2: her sweet words float across and melt him into a puddle
+        rel = mb - B(37); var m = ease((rel - 1) / 6.5);
+        cast(g, xR, h * (0.58 - 0.03 * bq), h * 0.33, 'kiss', true, 1);
+        g.fillStyle = SKIN; ell(g, xL + h * 0.14, h * 0.93, h * 0.36 * (0.3 + 1.1 * m), h * 0.07 * (0.2 + m)); g.fill();
+        g.save(); g.translate(xL + h * 0.14 * m, h * 0.92); g.scale(1 + 0.5 * m, 1 - 0.6 * m); cast(g, 0, -h * 0.36, h * 0.34, m < 0.45 ? 'love' : 'dizzy', false, 1); g.restore();
+        for (i = 0; i < 6; i++) { a = rel - i * 1.3; if (a <= 0 || a >= 4) continue; p = a / 4; g.globalAlpha = cl((1 - p) * 5); orb(g, xR - h * 0.6 + (xL + h * 0.75 - xR + h * 0.6) * p, h * (0.4 + 0.14 * Math.sin(a * 1.7 + i)), h * 0.3 * Math.min(1, pop(a)), ['honey', 'candy', 'lolli'][i % 3], mb); g.globalAlpha = 1; }
+        return;
+      }
+      if (sc === 'wheel') {                                  // day and night spin past while he stares at her picture
+        rel = mb - B(39); a = rel * PI * 0.5; g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = h * 0.015; g.beginPath(); g.arc(cx, h * 0.5, h * 0.29, 0, T2); g.stroke();
+        sun(g, cx + Math.cos(a) * h * 0.29, h * 0.5 + Math.sin(a) * h * 0.29, h * 0.36); moon(g, cx - Math.cos(a) * h * 0.29, h * 0.5 - Math.sin(a) * h * 0.29, h * 0.34);
+        g.save(); g.translate(xL + h * 0.06, h * 0.92); g.scale(1.12, 0.86); cast(g, 0, -h * 0.36, h * 0.32, 'stun', false, 1); g.restore();
+        K.item(g, 'eyes', h * 1.05, h * (0.26 - 0.05 * bp), h * 0.26, mb);
+        g.save(); g.translate(fw - h * 0.62, h * 0.52); g.rotate(0.1 * Math.sin(mb * PI)); phone(g, 0, 0, h * 0.82); g.restore(); for (i = 0; i < 3; i++) { p = ((rel * 0.4 + i / 3) % 1); g.globalAlpha = 1 - p; heart(g, fw - h * (1.05 + 0.25 * i), h * (0.6 - 0.5 * p), h * 0.12, i % 2 ? PINK : RED); } g.globalAlpha = 1;
+        return;
+      }
+      if (sc === 'hijack') {                                 // his head pops open: she sits inside on a throne, pulling the levers that run his pulse
+        rel = mb - B(41); var open = rel >= 4, oa = rel - 4, hx3 = cx + (open ? 0 : h * 0.02 * Math.sin(mb * 30) * cl(rel / 3)), hy3 = h * 0.66, hr = h * 0.33;
+        for (i = 0; i < 5; i++) { g.strokeStyle = i % 2 ? CYAN : VIO; g.globalAlpha = open ? 0.55 : 0.2; g.lineWidth = h * 0.03; g.beginPath(); a = mb * (i % 2 ? 0.9 : -0.7) + i; g.arc(cx, h * 0.5, h * (0.62 + 0.26 * i), a, a + PI * 0.7); g.stroke(); } g.globalAlpha = 1;
+        g.strokeStyle = PINK; g.lineWidth = h * 0.028; g.lineJoin = 'round'; g.lineCap = 'round';
+        for (k = -1; k <= 1; k += 2) { g.beginPath(); for (i = 0; i <= 40; i++) { var ex2 = k < 0 ? h * 0.08 + (cx - h * 0.62) * i / 40 : cx + h * 0.54 + (cx - h * 0.62) * i / 40, ph = ((ex2 / h * 0.9 - mb) % 1 + 1) % 1, sp2 = ph < 0.06 ? -ph / 0.06 : ph < 0.12 ? -1 + (ph - 0.06) / 0.03 : ph < 0.18 ? 1 - (ph - 0.12) / 0.06 : 0, yy2 = h * 0.72 + sp2 * h * 0.2; if (i) g.lineTo(ex2, yy2); else g.moveTo(ex2, yy2); } g.stroke(); }
+        cast(g, hx3, hy3, hr, 'dizzy', false, 1);
+        if (open) {
+          g.fillStyle = '#1a0a2e'; ell(g, cx, hy3 - hr * 0.9, hr * 0.78, hr * 0.26); g.fill(); g.strokeStyle = CYAN; g.lineWidth = h * 0.02; g.beginPath(); g.ellipse(cx, hy3 - hr * 0.9, hr * 0.78, hr * 0.26, 0, 0, T2); g.stroke();
+          g.fillStyle = GOLD; rr(g, cx - h * 0.17, h * 0.03, h * 0.34, h * 0.36, h * 0.07); g.fill(); g.fillStyle = '#b8201a'; rr(g, cx - h * 0.13, h * 0.07, h * 0.26, h * 0.3, h * 0.05); g.fill();
+          for (k = -1; k <= 1; k += 2) { var pull = (Math.floor(mb) % 2 === 0) === (k < 0) ? beatP(mb) : 0, la = k * (0.55 - 1.0 * pull), bx = cx + k * h * 0.36, by = h * 0.36; g.strokeStyle = '#d8d8e8'; g.lineWidth = h * 0.035; line(g, bx, by, bx + Math.sin(la) * h * 0.24, by - Math.cos(la) * h * 0.24); g.fillStyle = k < 0 ? PINK : CYAN; ell(g, bx + Math.sin(la) * h * 0.24, by - Math.cos(la) * h * 0.24, h * 0.055, h * 0.055); g.fill(); g.fillStyle = '#6a6a7c'; rr(g, bx - h * 0.06, by - h * 0.02, h * 0.12, h * 0.05, h * 0.02); g.fill(); }
+          cast(g, cx, h * (0.21 - 0.02 * bp), h * 0.13, 'crown:sass', true, 1);
+          if (oa < 1.2) { g.globalAlpha = cl(1 - oa / 1.2); burst(g, cx, hy3 - hr * 0.9, h * (0.3 + 0.5 * oa), mb); g.globalAlpha = 1; }
+        }
+        return;
+      }
+      if (sc === 'batt') {                                   // chorus 3: a battery charges, bar by bar, to overload
+        rel = mb - B(45); k = Math.min(3, Math.floor(rel / 4)); var over = k >= 3, lev = battLev(mb), sh = over ? h * 0.025 * Math.sin(mb * 37) : 0, on2 = Math.floor(mb * 2) % 2;
+        battery(g, cx + sh, h * 0.5, h * 1.7, h * 0.56 * (1 + 0.04 * bp), lev, mb, over);
+        cast(g, h * 0.38 - sh, h * 0.64, h * 0.24, ['love', 'dizzy', 'stun', 'boom'][k], false, 1); cast(g, fw - h * 0.38 + sh, h * 0.64, h * 0.24, ['sass', 'wink', 'devil', 'devil'][k], true, 1);
+        if (lev > 0.55) for (i = 0; i < 4; i++) { if ((Math.floor(mb * 4) + i) % 3) continue; bolt(g, cx + (i < 2 ? -1 : 1) * h * 1.02, h * (i % 2 ? 0.2 : 0.8), h * 0.2, GOLD); }
+        if (over && on2) { warn(g, h * 0.38, h * 0.17, h * 0.28); warn(g, fw - h * 0.38, h * 0.17, h * 0.28); }
+        return;
+      }
+      if (sc === 'warp') {                                   // drop 2: a tunnel at warp speed, rockets, flames, dhols and dancing faces flying out of it
+        rel = mb - B(49); var KD = ['rocket', 'fire', 'drum', 'f:grin', 'rocket', 'F:laugh', 'pheart', 'fire', 'spark', 'drum', 'rocket', 'f:love'], sp3 = rel >= 16 ? 0.75 : 0.55;
+        g.lineCap = 'round'; for (i = 0; i < 34; i++) { a = hash(i * 3.7 + q) * T2; p = (hash(i + 11) + rel * 0.9) % 1; g.globalAlpha = p; g.strokeStyle = ['#ffffff', PINK, GOLD, CYAN][i % 4]; g.lineWidth = h * 0.012 * (1 + 2 * p); line(g, cx + Math.cos(a) * p * p * h * 2, h * 0.5 + Math.sin(a) * p * p * h * 0.75, cx + Math.cos(a) * (p * p + 0.16 * p) * h * 2, h * 0.5 + Math.sin(a) * (p * p + 0.16 * p) * h * 0.75); } g.globalAlpha = 1;
+        for (i = 0; i < 12; i++) { a = hash(i * 9.1 + q * 2 + 1) * T2; p = (hash(i * 1.3 + 5) + rel * sp3 * 0.35) % 1; var dx = Math.cos(a) * p * p * h * 1.9, dy = Math.sin(a) * p * p * h * 0.7, sz = h * (0.06 + 0.5 * p * p); g.globalAlpha = Math.min(1, p * 5); if (KD[i] === 'rocket') rocket(g, cx + dx, h * 0.5 + dy, sz * 1.2, Math.atan2(dy, dx), mb); else put(g, KD[i], cx + dx, h * 0.5 + dy, sz, mb); } g.globalAlpha = 1;
+        if (rel < 1.5) { g.globalAlpha = cl(1 - rel / 1.5); burst(g, cx, h * 0.5, h * (0.4 + 1.6 * rel), mb); g.globalAlpha = 1; }
+        if (rel >= 16) { dancer(g, h * 0.42, h * 0.62, h * 0.2, 'dizzy', false, mb, 0); dancer(g, fw - h * 0.42, h * 0.62, h * 0.2, 'crown:laugh', true, mb, 0.5); }
+        return;
+      }
+      if (sc === 'fest') {                                   // the outro: the whole city celebrates round the Earth, a volley of fireworks for each of the four lines
+        rel = mb - B(57); var FC = [[PINK, GOLD], [CYAN, '#ffffff'], [GOLD, GREEN], [VIO, PINK]], FX2 = [0.24, 0.76, 0.4, 0.62, 0.3, 0.7], j0 = Math.floor(rel / 2);
+        for (i = j0 - 1; i <= j0; i++) { if (i < 0) continue; firework(g, fw * FX2[i % 6], h * (0.3 + 0.1 * (i % 2)), h * 0.42, rel - i * 2, FC[i % 4][0], FC[i % 4][1]); if (i % 4 === 0) { firework(g, fw * 0.5, h * 0.24, h * 0.5, rel - i * 2 - 0.3, GOLD, '#ffffff'); firework(g, fw * (i % 8 ? 0.12 : 0.88), h * 0.4, h * 0.36, rel - i * 2 - 0.6, PINK, CYAN); } }
+        earth(g, cx, h * 0.66, h * 0.28 * (1 + 0.05 * bp), mb / 12);
+        dancer(g, h * 0.44, h * 0.64, h * 0.21, 'dizzy', false, mb, 0); dancer(g, fw - h * 0.44, h * 0.64, h * 0.21, 'crown:laugh', true, mb, 0.5);
+        dancer(g, cx - h * 0.62, h * 0.72, h * 0.13, 'grin', false, mb, 0.5); dancer(g, cx + h * 0.62, h * 0.72, h * 0.13, 'love', true, mb, 0);
+        return;
+      }
+      if (sc === 'freeze') {                                 // the last shout: a freeze-frame, nothing moves. She winks, holding his heart; he grins, dizzy
+        rel = mb - B(65); g.globalAlpha = o.t > 160.3 ? cl(1 - (o.t - 160.3) / 1.1) : 1; p = Math.min(1, pop(rel * 1.5));
+        tilt(g, cx - h * 0.55, h * 0.52, h * 0.35 * p, 'wink', true, -0.08, 1); dheart(g, cx + h * 0.1, h * 0.42, h * 0.42 * p, 2); tilt(g, cx + h * 0.82, h * 0.55, h * 0.31 * p, 'dizzy', false, 0.2, 1); heart(g, cx + h * 1.2, h * 0.2, h * 0.18 * p, RED);
+        for (i = 0; i < 3; i++) star4(g, cx + h * (0.82 + 0.4 * Math.cos(i * 2.1 + 0.5)), h * (0.2 + 0.08 * Math.sin(i * 2.1 + 0.5)), h * 0.12 * p, GOLD);
+        g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = h * 0.03; g.strokeRect(h * 0.06, h * 0.06, fw - h * 0.12, h * 0.88); g.globalAlpha = 1;
+      }
+    }
+    function ringLayer(g, w, h, mb, sc, faces) {     // things that travel round the whole ring
+      var i, n, lap, t0 = B(14, 2.6);
+      if ((sc === 'heist' || sc === 'cops') && mb >= t0) {   // she runs round the whole hexagon with his heart; from the crime tape on, police cars are after her
+        n = Math.max(1, Math.round(faces / 2)); lap = (mb - t0) / 8;
+        for (i = 0; i < n; i++) { var xh = ((lap + i / n + 0.08) % 1) * w, hop = h * 0.05 * Math.abs(Math.sin(mb * PI));
+          [-w, 0, w].forEach(function (d) { var x = xh + d; if (x < -h * 3 || x > w + h) return; if (sc === 'cops') { car(g, x - h * 1.35, h * 0.86, h * 0.62, mb, 1); car(g, x - h * 2.3, h * 0.86, h * 0.62, mb + 0.25, 1); } dheart(g, x + h * 0.36, h * 0.6 - hop, h * 0.2, mb); tilt(g, x, h * 0.82 - hop, h * 0.17, 'thief', true, 0.2, 1); }); }
+      }
+      if (sc === 'mob') K.conga(g, w, h, mb, mb >= B(25) ? 1.2 : 1, mb >= B(25) ? ['pheart', 'fire', 'spark', 'drum', 'note', 'mask1'] : ['pheart', 'note', 'spark', 'drum']);
+      if (sc === 'warp') K.conga(g, w, h, mb * 1.5, 1.2, ['fire', 'spark', 'pheart', 'drum']);
+      if (sc === 'fest') K.conga(g, w, h, mb, 1, ['spark', 'pheart', 'note', 'heart']);
+    }
+    function draw(g, w, h, faces, t, o) {
+      o = o || {}; o.ah = o.ah || 0; o.t = t; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      var mb = (t - M0) / BL, sc = scene(mb), q, md = mood(t), i;
+      if (sc === 'off' || t > 161.5) return; for (i = 0; i < DARK.length; i++) if (mb >= DARK[i][0] && mb < DARK[i][1]) return;
+      if (!faces) {                                  // the band round the stage: one block high, so it carries the colours of the moment as running lights
+        var n = 48, pos = mb / 4; if (sc === 'lock' || sc === 'freeze' || sc === 'stut') return;
+        for (q = 0; q < n; q++) { var d = ((q / n * 6 - pos) % 1 + 1.5) % 1 - 0.5; g.globalAlpha = Math.min(1, (sc === 'space' ? 0.3 : 0.3 + 0.7 * Math.exp(-Math.pow(d / 0.22, 2))) * (0.55 + 0.45 * beatP(mb))); g.fillStyle = md[q % 2]; g.fillRect(q * w / n + 1, 0, w / n - 2, h); }
+        g.globalAlpha = 1; return;
+      }
+      var fw = w / faces, hv = Math.min(h, fw / WH), oy = (h - hv) / 2, lw = hv * WH;
+      for (q = 0; q < faces; q++) { g.save(); g.beginPath(); g.rect(q * fw, 0, fw, h); g.clip(); g.translate(q * fw + (fw - lw) / 2, oy); faceLayer(g, lw, hv, mb, sc, q, o); g.restore(); }
+      g.globalAlpha = 1; g.save(); g.translate(0, oy); ringLayer(g, w, hv, mb, sc, faces); g.restore(); g.globalAlpha = 1;
+      var fl = Math.max(o.fl || 0, sc === 'mob' || sc === 'warp' || sc === 'fest' ? 0.3 * o.ah : 0); if (fl > 0.02 && sc !== 'freeze') { g.globalAlpha = Math.min(0.8, fl * 0.7); g.fillStyle = '#ffe4bc'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+    }
+    function tAt(bar, beat) { return M0 + B(bar, beat) * BL; }
+    var BOARD = [                    // the storyboard: [seconds, section, title, what happens]
+      [M0 + C(3, 2.4) * BL, 'Prologue', 'The phone wakes', 'Black stage. A lock screen: a gold music note pulses on every click and a notification drops in on each bar.'],
+      [M0 + 3.5 * BL, 'Prologue', 'Notifications on the hits', 'The band\u2019s first hits each drop another notification on the stack.'],
+      [tAt(4, 2.6), 'Prologue', 'Swipe open', 'The screen swipes open and we fly into the city of messages: confetti, and the two leads arrive. He is cool, she is an angel.'],
+      [tAt(5, 3.2), 'Chorus 1', 'Mixed signals', 'The hook line: the two theatre masks bounce at the edges. He sends a shy rose.'],
+      [tAt(6, 2.5), 'Chorus 1', 'Yes', 'The answer line, first half: the left of every face goes green. Tick, green heart, ring; he is pulled towards her.'],
+      [tAt(6, 3.9), 'Chorus 1', 'No', 'Second half: the right slams red. Cross, folded arms, and he is bounced across the screen with stars round his head.'],
+      [tAt(10, 2), 'Verse 1', 'The pandaal at dusk', 'The chat melts into an evening sky over a tent strung with lights. Dusk turns to night over two bars.'],
+      [tAt(11, 3.1), 'Verse 1', 'Eyes lock', 'They look at each other: a spark jumps between them on every beat, and his eyes turn to hearts.'],
+      [tAt(13, 3.9), 'Verse 1', 'The heart heist', 'She pulls on a thief\u2019s hood, slides over and plucks a jewelled heart straight out of him.'],
+      [tAt(15, 3), 'Verse 1', 'Crime scene', 'Crime tape slams across every face, a siren flashes, and police cars chase her round the whole hexagon.'],
+      [tAt(17, 2.3), 'Chorus 2', 'The drama runway', 'She struts down a neon runway in a crown, his heart on a trophy, between the two giant masks. The yes and no halves return.'],
+      [tAt(22, 1.5), 'Drop 1', 'Bhangra flash mob', 'Everyone dances round a dhol. At the top of every bar a giant face punches at the lens: shocked, in love, sassy, head exploding.'],
+      [tAt(26, 3.2), 'Drop 1', 'Flash mob, second half', 'The dhol catches fire and more emoji run round the ring.'],
+      [tAt(32, 1), 'Bridge', 'Cosmic infatuation', 'Every bubble is gone. He drifts up into space, the Earth turns with roses and hearts in orbit, and she floats in a gold light wearing a crown.'],
+      [tAt(36, 4.5), 'The stop', 'Sweet talk', 'Black on the silent beat, then two sweets pop on the two pick-up beats.'],
+      [tAt(38, 3), 'Verse 2', 'He melts', 'Her bubbles of honey and candy float across and melt him into a puddle.'],
+      [tAt(40, 2.3), 'Verse 2', 'Day and night', 'A wheel of sun and moon spins while he stares at her picture on his phone.'],
+      [tAt(43, 2.2), 'Verse 2', 'Brain hijack', 'His head pops open. She sits inside on a throne, pulling the levers that drive his pulse.'],
+      [tAt(46, 3), 'Chorus 3', 'Battery charging', 'A giant battery climbs a step on every bar of the chorus.'],
+      [tAt(48, 2.6), 'Chorus 3', 'Overload', 'Fourth bar: overload, warning signs, everything shakes. Then one beat of pure black.'],
+      [tAt(50, 2), 'Drop 2', 'Warp tunnel', 'The black shatters into a tunnel at warp speed: rockets, flames, dhols and dancing faces.'],
+      [tAt(54, 2), 'Drop 2', 'Warp tunnel, second half', 'Faster, with the two leads dancing at the edges.'],
+      [tAt(60, 1.7), 'Outro', 'Fireworks round the Earth', 'The whole city celebrates round the Earth: a volley of fireworks for each of the four lines.'],
+      [tAt(65, 3), 'Last shout', 'Freeze-frame', 'Everything stops. She winks, holding his heart; he grins, dizzy. The lights are already out.']];
+    return { draw: draw, mood: mood, board: BOARD, tAt: tAt, yn: yn, M0: M0, BL: BL };
+  })(EMOJI.kit);
 
   // ---------- Five rigs for the Grand Mehfil: one round stage under layered truss, dressed with screens and lights ----------
   // Every truss is fixed and bolted truss to truss; nothing hangs on wire. Sizes are metres above the stage floor. Sketches, not engineering.
@@ -2458,7 +3095,7 @@ body {
       },
       wall: function (g, w, h) { var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#060a22'); gr.addColorStop(1, '#10226a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); },
       band: function (g, w, h, t) { sFill(g, w, h, '#150f05'); for (var i = 0; i < 60; i++) { g.globalAlpha = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * (0.8 + suHash(i)) + i)), 4); g.fillStyle = '#ffd27a'; g.fillRect(suHash(i + 9) * w, h * 0.3, 5, h * 0.4); } g.globalAlpha = 1; } },
-    { name: 'Drama', world: 'YES / NO', line: 'Two whole stage pictures, a hot one and a cold one. The song keeps flipping between them.', at: 1.5, key: 1.6,
+    { name: 'Drama', world: 'EMOJI', line: 'A love story told only in emoji, like a chat between two phones. Play it with its recording to see the whole story; this still is its light alone.', at: 1.5, key: 1.6,
       stage: function (t) { return sYes(t) ? [1, 0.55, 0.5] : [0.75, 0.88, 1]; }, aud: function (t) { return sYes(t) ? [0.3, 0.12, 0.14] : [0.1, 0.14, 0.22]; },
       L: { W: { c: function (u, t, i) { return sYes(t) ? (i % 2 ? 0xffb300 : 0xff3fa0) : 0xdff1ff; }, lv: function (u, t) { return sYes(t) || u > 0.5 ? 1 : 0; }, op: 0.06 },
         X: { c: function (u, t) { return sYes(t) ? 0xffb300 : 0x2f6bff; }, lv: function (u, t, i) { return sYes(t) ? (i % 2 ? 1 : 0.25) : 0.5; } },
@@ -2627,7 +3264,7 @@ body {
   }
   function suSongApply(i) {
     if (!SONGS[i]) return;
-    if (suPlay && suPlay.on && SONGS[i].name !== suPlay.name) suPlayStop();
+    if (suPlay && suPlay.on && SONGS[i].name !== (suPlay.song || suPlay.name)) suPlayStop();
     if (suSong < 0) suSongPrev = suLook;
     suSong = i;
     if (!(SETUPS[suCur] && SETUPS[suCur].star !== undefined)) suSetup(suStar());      // the songs are written for the Star rig and the vendor's kit
@@ -3241,6 +3878,17 @@ body {
   // ----- play a song with its recording (9 Dec 2026): the recording plays on this device and the rig follows it. The beats are the ones a
   // causal predictor called about 0.3 s ahead (drafts/tools/export_track.py); the parts, bar lines and loudness come from the song map -----
   var SU_TRACKS = { Aadat: {"name":"Aadat","dur":553.3,"bpm":98.4,"beats":[[0.28,0],[1.18,0],[1.89,4],[2.53,1],[3.15,2],[3.76,3],[4.37,4],[4.97,1],[5.58,2],[6.15,3],[6.78,4],[7.39,0],[7.98,0],[8.56,0],[9.1,0],[9.63,1],[10.16,2],[10.68,3],[11.2,0],[11.74,0],[12.17,1],[12.66,0],[13.2,0],[13.7,0],[14.3,0],[14.9,0],[15.49,0],[15.96,3],[16.55,4],[17.15,1],[17.76,2],[18.36,0],[18.97,0],[19.5,0],[20.21,0],[20.97,0],[21.6,0],[22.21,0],[22.84,0],[23.39,0],[23.96,3],[24.5,4],[25.07,1],[25.6,2],[26.14,0],[26.58,0],[27.11,4],[27.61,1],[28.19,2],[28.78,3],[29.49,4],[30.07,1],[30.64,0],[31.15,3],[31.68,4],[32.17,1],[32.68,0],[33.21,0],[33.72,0],[34.24,4],[34.64,1],[35.15,2],[35.7,3],[36.2,4],[36.75,1],[37.35,0],[37.92,0],[38.49,0],[39.04,4],[39.63,1],[40.23,2],[40.82,0],[41.39,0],[41.99,0],[42.45,1],[43.06,2],[43.71,3],[44.33,4],[44.98,1],[45.61,2],[46.25,3],[46.92,4],[47.56,1],[48.21,2],[48.84,3],[49.49,4],[50.14,1],[50.78,2],[51.42,3],[52.08,4],[52.72,1],[53.34,2],[53.96,3],[54.59,4],[55.2,1],[55.86,2],[56.52,3],[57.16,4],[57.78,1],[58.42,2],[59.05,3],[59.68,4],[60.3,1],[60.94,2],[61.57,3],[62.2,4],[62.82,1],[63.44,2],[64.06,3],[64.69,4],[65.36,1],[66.0,2],[66.62,3],[67.26,4],[67.93,1],[68.57,2],[69.19,3],[69.81,4],[70.47,1],[71.12,2],[71.76,3],[72.34,4],[72.99,1],[73.63,2],[74.26,3],[74.88,4],[75.52,1],[76.2,2],[76.84,3],[77.43,4],[78.04,1],[78.69,2],[79.34,3],[79.96,4],[80.57,1],[81.2,2],[81.84,3],[82.49,4],[83.1,1],[83.74,2],[84.35,3],[84.98,4],[85.61,1],[86.24,2],[86.86,3],[87.46,4],[88.08,1],[88.71,0],[89.34,0],[89.98,0],[90.64,0],[91.27,0],[91.89,0],[92.52,0],[93.15,0],[93.77,2],[94.39,3],[95.01,4],[95.64,1],[96.26,2],[96.89,3],[97.51,4],[98.15,1],[98.79,0],[99.42,0],[100.05,0],[100.69,0],[101.32,0],[101.95,0],[102.38,4],[102.96,1],[103.55,0],[104.15,0],[104.71,0],[105.34,0],[105.88,1],[106.41,2],[106.91,3],[107.52,4],[108.1,1],[108.71,2],[109.27,3],[109.86,4],[110.48,1],[111.11,2],[111.73,3],[112.34,4],[112.96,1],[113.58,2],[114.26,3],[114.9,4],[115.55,1],[116.18,2],[116.78,3],[117.39,4],[117.97,1],[118.54,0],[119.1,0],[119.57,0],[120.09,4],[120.6,1],[121.11,0],[121.75,3],[122.27,0],[122.79,0],[123.28,0],[123.81,0],[124.34,3],[124.86,4],[125.4,1],[125.92,2],[126.43,0],[126.96,0],[127.62,0],[128.2,0],[128.76,0],[129.36,0],[129.95,0],[130.34,1],[130.93,2],[131.54,3],[132.17,4],[132.78,1],[133.4,2],[134.02,3],[134.63,4],[135.25,1],[135.87,2],[136.47,3],[137.09,4],[137.68,1],[138.3,2],[138.92,3],[139.54,4],[140.15,1],[140.76,2],[141.37,3],[141.99,4],[142.58,1],[143.18,2],[143.81,3],[144.43,4],[145.02,1],[145.62,2],[146.22,3],[146.84,4],[147.43,1],[148.03,2],[148.66,3],[149.28,4],[149.86,1],[150.47,2],[151.09,3],[151.72,4],[152.34,1],[152.94,2],[153.54,3],[154.17,4],[154.76,1],[155.36,2],[155.97,3],[156.58,4],[157.19,1],[157.81,2],[158.44,3],[159.07,4],[159.65,1],[160.26,2],[160.88,3],[161.5,4],[162.1,1],[162.71,2],[163.32,3],[163.93,4],[164.53,1],[165.14,2],[165.75,3],[166.37,4],[166.98,1],[167.6,2],[168.22,3],[168.83,4],[169.43,1],[170.04,2],[170.68,3],[171.3,4],[171.91,1],[172.55,2],[173.17,3],[173.79,4],[174.39,1],[175.02,2],[175.65,3],[176.27,4],[176.88,1],[177.5,2],[178.13,3],[178.76,4],[179.34,1],[179.95,2],[180.57,3],[181.19,4],[181.79,1],[182.41,2],[183.02,3],[183.65,4],[184.24,1],[184.84,2],[185.46,3],[186.07,4],[186.67,1],[187.29,2],[187.91,3],[188.52,4],[189.14,1],[189.74,2],[190.35,3],[190.96,4],[191.55,1],[192.15,2],[192.76,3],[193.36,4],[193.96,1],[194.56,2],[195.18,3],[195.78,4],[196.4,1],[197.01,2],[197.63,3],[198.26,4],[198.86,1],[199.47,2],[200.09,3],[200.72,4],[201.29,1],[201.91,2],[202.52,3],[203.14,4],[203.74,1],[204.37,2],[204.98,3],[205.57,4],[206.16,1],[206.76,2],[207.38,3],[207.97,4],[208.6,1],[209.21,2],[209.8,3],[210.39,4],[210.98,1],[211.59,2],[212.21,3],[212.8,4],[213.39,1],[213.97,2],[214.59,3],[215.17,4],[215.77,1],[216.37,2],[216.98,3],[217.6,4],[218.18,1],[218.78,2],[219.38,3],[220.0,4],[220.63,1],[221.23,2],[221.84,3],[222.44,4],[223.05,1],[223.63,2],[224.21,3],[224.81,4],[225.4,1],[226.0,2],[226.58,3],[227.21,4],[227.79,1],[228.4,2],[229.03,3],[229.64,4],[230.23,1],[230.83,2],[231.47,3],[232.08,4],[232.67,1],[233.27,2],[233.88,3],[234.49,4],[235.11,1],[235.7,2],[236.33,3],[236.96,4],[237.55,1],[238.17,2],[238.78,3],[239.38,4],[239.98,1],[240.57,2],[241.2,3],[241.82,4],[242.42,1],[243.01,2],[243.61,3],[244.24,4],[244.85,1],[245.46,2],[246.09,3],[246.72,4],[247.33,1],[247.95,2],[248.55,3],[249.17,4],[249.76,1],[250.37,2],[250.97,3],[251.58,4],[252.2,1],[252.82,2],[253.45,3],[254.06,4],[254.65,1],[255.26,2],[255.9,3],[256.54,4],[257.14,1],[257.74,2],[258.34,3],[258.95,4],[259.55,1],[260.14,2],[260.75,3],[261.36,4],[261.95,1],[262.57,2],[263.17,3],[263.76,4],[264.34,1],[264.94,2],[265.56,3],[266.18,4],[266.77,1],[267.38,2],[268.0,3],[268.6,4],[269.21,1],[269.82,2],[270.44,3],[271.06,4],[271.66,1],[272.28,2],[272.88,3],[273.49,4],[274.11,1],[274.73,2],[275.34,3],[275.93,4],[276.54,1],[277.14,2],[277.76,3],[278.38,4],[278.98,1],[279.6,2],[280.23,3],[280.84,4],[281.42,1],[282.02,2],[282.62,3],[283.23,4],[283.83,1],[284.44,2],[285.05,3],[285.66,4],[286.31,1],[286.97,2],[287.58,3],[288.2,4],[288.83,1],[289.42,2],[290.01,3],[290.6,4],[291.18,0],[291.78,0],[292.41,0],[292.89,0],[293.43,0],[294.0,1],[294.54,2],[295.04,3],[295.55,0],[296.07,0],[296.6,0],[296.98,2],[297.51,0],[297.97,0],[298.52,0],[299.05,1],[299.5,2],[299.94,0],[300.41,0],[300.91,4],[301.38,1],[301.97,2],[302.42,0],[302.9,0],[303.41,4],[303.93,1],[304.47,0],[304.97,0],[305.47,0],[305.96,4],[306.46,1],[306.97,0],[307.46,0],[307.94,0],[308.42,4],[308.9,1],[309.49,0],[310.02,0],[310.53,0],[311.03,4],[311.53,1],[312.04,2],[312.53,0],[313.01,0],[313.49,4],[313.97,1],[314.45,0],[315.05,0],[315.55,0],[316.09,4],[316.66,1],[317.24,2],[317.85,3],[318.48,4],[319.06,1],[319.63,2],[320.24,0],[320.88,4],[321.52,1],[322.26,2],[322.92,3],[323.59,4],[324.17,1],[324.74,2],[325.3,3],[325.82,0],[326.38,0],[326.91,0],[327.47,2],[327.99,3],[328.46,0],[329.03,0],[329.56,0],[330.16,0],[330.8,0],[331.38,0],[332.0,0],[332.42,2],[333.02,3],[333.62,4],[334.28,1],[334.95,2],[335.57,3],[336.18,4],[336.81,1],[337.44,2],[338.1,3],[338.75,4],[339.38,1],[340.0,2],[340.63,3],[341.24,4],[341.83,1],[342.46,2],[343.02,0],[343.56,0],[344.04,0],[344.59,1],[345.08,2],[345.58,0],[346.18,0],[346.77,0],[347.38,0],[348.01,0],[348.69,0],[349.34,0],[349.97,0],[350.58,0],[351.16,0],[351.71,0],[352.31,0],[352.89,2],[353.45,3],[354.0,4],[354.59,1],[355.19,2],[355.84,3],[356.47,4],[357.09,1],[357.71,2],[358.32,3],[358.94,4],[359.53,1],[360.14,2],[360.75,3],[361.37,4],[361.97,1],[362.58,2],[363.18,3],[363.79,4],[364.39,1],[364.99,2],[365.62,3],[366.23,4],[366.83,1],[367.43,2],[368.05,3],[368.66,4],[369.26,1],[369.87,2],[370.48,3],[371.09,4],[371.7,1],[372.33,2],[372.94,3],[373.54,4],[374.12,1],[374.76,2],[375.39,3],[376.01,4],[376.6,1],[377.2,2],[377.81,3],[378.42,4],[379.07,1],[379.67,2],[380.25,3],[380.85,4],[381.44,1],[382.06,2],[382.65,3],[383.26,4],[383.87,1],[384.48,2],[385.12,3],[385.74,4],[386.34,1],[386.97,2],[387.6,3],[388.22,4],[388.85,1],[389.48,2],[390.08,3],[390.69,4],[391.29,1],[391.91,2],[392.52,3],[393.13,4],[393.73,1],[394.36,2],[395.0,3],[395.62,4],[396.24,1],[396.86,2],[397.49,3],[398.11,4],[398.72,1],[399.34,2],[399.94,3],[400.56,4],[401.16,1],[401.78,2],[402.37,3],[402.97,4],[403.6,1],[404.2,2],[404.84,3],[405.46,4],[406.07,1],[406.67,2],[407.31,3],[407.93,4],[408.54,1],[409.16,2],[409.77,3],[410.4,4],[410.99,1],[411.6,2],[412.19,3],[412.8,4],[413.4,1],[413.99,2],[414.61,3],[415.22,4],[415.8,1],[416.43,2],[417.03,3],[417.65,4],[418.24,1],[418.86,2],[419.48,3],[420.07,4],[420.7,1],[421.3,2],[421.91,3],[422.52,4],[423.24,1],[423.84,2],[424.46,3],[425.02,4],[425.55,0],[426.03,0],[426.61,0],[427.24,0],[427.84,0],[428.45,0],[428.84,2],[429.43,3],[430.05,4],[430.66,1],[431.29,2],[431.92,3],[432.53,4],[433.15,1],[433.78,2],[434.4,3],[435.02,4],[435.64,1],[436.27,2],[436.91,3],[437.54,4],[438.16,1],[438.78,2],[439.4,3],[440.03,4],[440.67,0],[441.26,0],[441.88,0],[442.52,0],[443.11,0],[443.53,2],[444.11,3],[444.72,4],[445.34,0],[445.98,0],[446.58,0],[447.22,0],[447.8,0],[448.42,0],[448.81,3],[449.33,4],[449.87,0],[450.44,0],[451.04,0],[451.6,0],[452.14,0],[452.68,0],[453.22,2],[453.72,3],[454.28,4],[454.9,1],[455.54,2],[456.14,3],[456.74,4],[457.36,1],[457.95,2],[458.55,3],[459.17,4],[459.8,1],[460.38,2],[460.98,3],[461.59,4],[462.2,1],[462.79,2],[463.4,3],[464.01,4],[464.61,1],[465.2,2],[465.8,3],[466.39,4],[467.01,1],[467.59,2],[468.17,3],[468.8,4],[469.42,1],[470.01,2],[470.62,3],[471.24,4],[471.83,1],[472.42,2],[473.02,3],[473.63,4],[474.25,1],[474.83,2],[475.43,3],[476.04,4],[476.64,1],[477.24,2],[477.85,3],[478.48,4],[479.08,1],[479.7,2],[480.3,3],[480.92,4],[481.54,1],[482.17,2],[482.78,3],[483.41,4],[484.03,1],[484.66,2],[485.23,3],[485.85,4],[486.46,1],[487.09,2],[487.71,3],[488.32,4],[488.93,1],[489.54,2],[490.16,3],[490.77,4],[491.38,1],[491.97,2],[492.57,3],[493.18,4],[493.8,1],[494.41,2],[495.03,3],[495.64,4],[496.28,1],[496.89,2],[497.51,3],[498.09,4],[498.7,1],[499.29,2],[499.89,3],[500.5,4],[501.1,1],[501.71,2],[502.33,3],[502.93,4],[503.56,1],[504.18,2],[504.8,3],[505.41,4],[506.02,1],[506.63,2],[507.24,3],[507.86,4],[508.48,1],[509.08,2],[509.7,3],[510.32,4],[510.94,1],[511.56,2],[512.18,3],[512.81,4],[513.43,1],[514.06,2],[514.67,3],[515.29,4],[515.9,1],[516.53,2],[517.15,3],[517.79,4],[518.41,1],[519.02,2],[519.64,3],[520.26,4],[520.87,1],[521.51,2],[522.11,3],[522.73,4],[523.36,1],[523.97,2],[524.57,3],[525.19,4],[525.79,1],[526.4,2],[527.0,3],[527.63,4],[528.25,1],[528.85,2],[529.46,3],[530.07,4],[530.7,1],[531.28,2],[531.89,3],[532.49,4],[533.11,1],[533.72,2],[534.41,0],[535.05,0],[535.67,0],[536.34,0],[536.96,0],[537.6,0],[538.2,0],[538.73,2],[539.3,3],[539.93,4],[540.39,1],[540.91,0],[541.41,0],[541.95,3],[542.48,4],[543.0,1],[543.55,0],[544.13,0],[544.71,0],[545.29,4],[545.87,1],[546.49,2],[547.11,3],[547.72,4],[548.36,1],[548.98,2],[549.55,0],[550.09,0],[550.7,0],[551.43,0],[552.07,0],[552.68,0],[553.25,0]],"bars":[0.01,2.58,4.93,7.1,9.51,12.16,14.72,17.23,19.81,22.51,25.04,27.64,29.95,32.24,34.61,36.8,39.66,42.44,44.98,47.58,50.14,52.7,55.23,57.79,60.32,62.85,65.42,67.95,70.5,73.0,75.57,78.06,80.57,83.11,85.61,87.98,90.3,92.96,95.63,98.01,100.4,103.07,105.75,108.13,110.51,113.07,115.57,118.11,120.64,123.02,125.41,127.85,130.33,132.79,135.26,137.7,140.14,142.58,145.01,147.43,149.86,152.31,154.75,157.21,159.65,162.08,164.53,166.99,169.44,171.93,174.4,176.88,179.33,181.79,184.22,186.7,189.13,191.54,193.96,196.4,198.86,201.3,203.76,206.16,208.6,211.0,213.38,215.78,218.18,220.61,223.03,225.4,227.81,230.23,232.67,235.1,237.56,239.99,242.4,244.86,247.33,249.75,252.21,254.66,257.12,259.53,261.96,264.34,266.79,269.23,271.67,274.12,276.53,279.0,281.41,283.85,286.36,288.84,291.35,293.89,296.42,298.95,301.48,303.97,306.49,309.03,311.54,314.1,316.64,319.15,321.64,324.18,326.72,329.27,331.76,334.31,336.84,339.37,341.91,344.49,347.07,349.61,352.12,354.6,357.09,359.52,361.98,364.38,366.83,369.27,371.72,374.15,376.59,379.04,381.45,383.88,386.36,388.87,391.29,393.75,396.25,398.71,401.16,403.59,406.11,408.54,410.98,413.38,415.8,418.26,420.7,423.23,425.72,428.18,430.68,433.17,435.65,438.15,440.49,442.88,445.19,447.58,450.07,452.5,454.96,457.35,459.79,462.19,464.59,466.99,469.41,471.83,474.23,476.64,479.11,481.57,484.01,486.48,488.93,491.36,493.81,496.28,498.68,501.12,503.58,506.02,508.47,510.94,513.44,515.91,518.41,520.89,523.34,525.78,528.24,530.66,532.98,535.39,537.96,540.49,543.15,545.84,548.43,551.03],"parts":[[0.01,"A","quiet",0,1],[22.51,"A","quiet",0,10],[44.98,"B","quiet",1,19],[65.42,"C","medium",1,27],[83.11,"D","quiet",0,34],[105.75,"E","quiet",0,43],[127.85,"F","loud",1,52],[279.0,"G","loud",0,114],[301.48,"H","medium",0,123],[316.64,"H","medium",0,129],[334.31,"I","medium",0,136],[352.12,"F","loud",1,143],[371.72,"J","loud",1,151],[413.38,"K","peak",0,168],[423.23,"L","medium",0,172],[438.15,"M","medium",0,178],[454.96,"F","peak",1,185],[525.78,"N","loud",0,214],[540.49,"O","quiet",0,220]],"lvStep":0.5,"lv":[12,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,18,29,13,0,0,0,2,3,3,0,0,16,18,13,17,25,30,24,0,0,0,0,0,0,17,34,24,23,12,3,4,1,0,0,0,3,10,0,0,0,19,26,20,29,32,16,6,0,0,11,27,9,4,11,8,0,5,24,26,25,19,0,0,0,0,0,0,0,0,0,7,37,35,28,26,35,40,33,26,20,42,63,56,47,39,31,23,14,6,2,25,51,55,56,49,42,35,29,24,20,34,56,62,56,46,39,32,21,17,35,53,61,66,63,59,60,66,69,66,64,68,68,64,61,56,61,65,65,59,57,65,67,65,66,67,65,65,63,62,61,61,62,59,56,49,51,62,57,47,42,36,0,0,0,0,0,24,23,21,23,33,35,31,22,26,33,29,27,25,20,8,9,21,21,19,25,28,26,26,29,26,26,35,38,36,20,25,42,37,22,11,20,26,23,15,3,13,26,28,23,13,16,22,20,22,25,30,33,31,29,27,28,26,23,20,14,23,31,29,26,27,31,32,38,33,28,30,34,36,32,29,29,28,25,25,47,60,66,83,79,75,75,78,81,78,72,72,80,80,79,77,72,71,69,67,70,75,78,81,78,75,77,78,79,78,75,78,82,83,80,74,74,77,72,73,81,77,72,66,69,78,75,70,71,73,75,75,72,73,77,74,69,65,67,74,80,76,72,69,70,72,70,73,74,77,79,76,79,80,76,75,76,77,74,75,77,79,73,73,80,77,74,73,78,83,78,78,73,75,81,77,76,77,81,84,79,80,80,77,81,82,81,80,80,83,86,84,80,84,88,84,81,80,79,83,85,83,75,75,82,82,78,80,83,81,78,80,82,79,79,80,78,80,84,85,83,78,82,86,81,80,81,83,85,84,84,85,86,88,87,87,89,90,92,89,85,80,83,89,87,88,87,87,91,88,87,89,90,88,82,86,90,92,90,87,90,92,92,88,87,87,85,85,88,88,88,91,93,95,95,95,96,93,93,90,89,89,90,91,90,90,91,93,93,88,85,87,89,88,88,89,91,94,97,96,94,93,91,92,92,91,90,92,95,98,97,97,97,96,93,93,89,88,89,89,88,87,89,92,96,94,91,91,91,91,90,91,94,95,97,99,98,97,97,97,95,97,94,93,94,95,96,96,96,94,94,96,96,98,99,96,93,93,97,97,96,97,94,95,97,91,90,91,93,96,95,93,91,92,93,93,89,89,92,91,90,91,91,93,95,97,96,96,96,93,92,93,94,95,93,89,83,76,76,78,79,78,75,76,80,82,77,73,74,78,81,80,77,75,80,81,75,68,68,76,79,78,77,74,77,79,73,65,62,71,70,60,54,49,63,76,67,61,59,68,74,70,64,55,62,68,66,65,66,75,81,81,81,84,86,83,81,72,61,61,63,61,56,53,63,70,67,65,58,60,64,60,57,57,71,81,75,69,65,65,73,76,69,56,59,75,81,77,72,73,72,67,61,63,73,75,72,69,62,58,61,59,51,51,59,66,67,59,51,50,58,63,58,59,69,80,86,82,78,71,70,72,69,62,61,71,75,73,68,66,66,61,54,46,43,57,74,75,65,68,77,77,79,78,77,79,82,80,77,84,90,91,95,97,98,97,96,91,86,86,86,86,80,80,87,87,87,83,78,77,73,73,73,77,83,79,74,77,82,82,77,76,82,86,83,83,82,84,91,89,84,82,84,88,88,89,92,91,87,81,77,80,89,90,88,89,85,86,88,89,89,81,84,94,93,90,85,84,88,84,80,86,92,89,86,87,87,89,88,83,81,80,93,99,93,89,91,89,81,78,84,89,93,96,94,90,90,92,90,91,98,99,99,99,99,99,99,99,99,99,99,96,93,99,99,99,99,99,94,78,63,56,62,67,67,66,69,68,70,74,70,64,62,67,69,60,54,59,65,64,55,50,60,71,71,65,58,60,67,67,59,53,66,86,99,93,79,84,89,81,64,56,74,85,81,77,73,75,80,77,72,53,41,55,59,47,44,60,59,60,80,92,99,99,99,96,96,97,98,96,94,90,94,99,99,99,99,96,95,94,90,93,99,99,99,99,97,97,97,96,96,94,98,99,99,99,97,95,92,96,99,97,96,96,95,91,90,88,87,89,93,93,92,92,91,91,89,88,92,96,94,92,91,90,88,88,90,91,93,94,94,97,99,99,99,97,96,95,95,99,98,94,92,94,94,91,89,88,91,95,94,92,91,92,94,90,85,84,88,91,89,86,85,88,91,89,84,84,91,94,93,89,88,90,88,86,88,94,97,96,94,90,90,92,91,89,87,86,89,90,90,92,90,88,86,87,88,92,93,88,87,91,93,91,89,87,87,91,96,97,95,93,95,95,93,94,93,94,97,94,87,80,75,74,76,78,77,73,76,81,82,77,69,66,72,75,74,83,85,82,77,64,56,48,53,62,65,71,73,77,73,64,56,46,46,50,41,34,28,25,29,29,34],"acc":[[0.25,1],[0.71,2],[1.99,1],[2.37,1],[3.47,1],[4.06,1],[4.36,1],[4.74,1],[5.5,3],[6.13,3],[6.64,3],[7.09,2],[7.58,1],[8.07,1],[9.51,1],[11.66,1],[12.45,1],[13.11,3],[13.48,2],[13.91,2],[14.32,2],[14.72,2],[15.34,1],[15.75,1],[15.94,1],[16.22,1],[19.19,1],[19.75,2],[20.01,1],[20.57,1],[21.36,2],[21.63,1],[21.85,2],[22.29,2],[22.71,1],[23.17,1],[24.18,1],[24.43,1],[24.88,1],[25.86,1],[27.0,2],[27.26,1],[28.37,1],[28.92,3],[29.41,2],[29.8,2],[30.22,2],[30.61,1],[31.03,2],[31.63,1],[32.37,1],[32.87,1],[33.36,1],[34.09,1],[35.63,3],[36.05,3],[36.42,2],[36.8,2],[37.2,1],[37.6,2],[38.72,1],[38.98,1],[39.66,1],[40.03,1],[41.79,2],[42.44,2],[43.08,1],[43.69,1],[44.34,2],[44.8,1],[49.49,3],[54.59,3],[59.68,2],[64.69,2],[67.26,3],[69.81,2],[74.88,3],[77.43,2],[83.72,1],[84.34,1],[84.98,1],[85.6,2],[85.89,1],[86.23,2],[86.82,3],[87.16,1],[87.48,1],[87.98,1],[88.45,2],[89.07,2],[89.37,1],[89.66,1],[90.02,1],[90.6,1],[90.93,1],[91.22,1],[91.56,3],[91.9,1],[92.21,1],[92.48,1],[92.96,1],[93.44,1],[93.76,1],[94.38,1],[95.01,1],[95.52,1],[95.96,2],[96.26,1],[96.87,3],[97.21,2],[97.52,3],[98.01,2],[98.46,3],[98.79,1],[99.14,2],[99.79,1],[100.1,2],[100.55,2],[101.04,2],[101.73,2],[101.95,1],[102.33,1],[102.58,2],[103.07,2],[103.58,1],[104.5,1],[104.8,2],[105.14,1],[105.75,2],[106.06,3],[106.38,2],[106.99,3],[107.65,2],[108.13,2],[108.6,1],[109.56,1],[109.9,1],[110.16,1],[110.67,1],[111.13,1],[112.16,1],[112.46,1],[112.69,2],[113.19,2],[113.68,2],[114.31,1],[114.96,1],[115.2,2],[116.19,1],[116.5,1],[116.79,3],[117.28,2],[117.5,1],[117.74,1],[118.25,1],[118.72,2],[119.38,1],[119.67,1],[120.28,1],[120.77,1],[121.26,1],[123.02,1],[127.24,3],[137.09,2],[142.58,2],[149.86,2],[151.72,3],[154.17,3],[157.19,3],[159.65,3],[161.5,2],[166.98,2],[176.27,3],[181.79,2],[187.29,2],[188.52,2],[195.78,2],[200.72,2],[203.14,2],[207.38,3],[209.8,2],[212.21,3],[214.59,2],[215.77,2],[216.98,3],[219.38,3],[229.64,2],[230.83,2],[242.42,2],[251.58,2],[255.26,2],[260.14,2],[264.94,2],[267.38,2],[275.93,2],[279.0,1],[279.47,1],[279.91,2],[280.35,2],[280.81,2],[281.41,2],[281.87,2],[282.31,2],[282.77,1],[283.22,2],[283.85,3],[284.08,1],[284.34,1],[284.8,2],[285.32,1],[285.71,1],[286.02,1],[286.36,3],[286.82,1],[287.29,2],[288.24,1],[288.84,2],[289.32,1],[289.8,1],[290.15,1],[290.4,1],[290.74,1],[291.35,3],[291.84,1],[292.31,2],[292.93,1],[293.24,1],[293.89,1],[294.35,1],[294.82,2],[295.79,1],[296.1,1],[296.42,2],[296.89,1],[297.33,2],[297.85,1],[298.32,1],[298.8,1],[299.4,1],[299.87,3],[301.06,1],[301.48,2],[301.89,2],[302.37,3],[302.71,1],[303.97,3],[304.46,1],[304.91,1],[306.65,1],[306.96,1],[307.78,1],[308.39,1],[309.03,2],[309.51,2],[309.96,3],[310.3,1],[310.92,1],[311.54,2],[312.04,1],[312.48,1],[313.47,1],[314.1,2],[314.55,1],[315.0,1],[315.71,1],[316.47,2],[317.56,2],[317.88,1],[318.34,2],[318.67,2],[319.15,2],[320.09,1],[321.63,3],[322.12,1],[322.59,2],[322.99,1],[323.57,1],[324.01,1],[324.64,1],[324.88,1],[326.72,3],[326.96,1],[327.65,1],[327.9,1],[328.97,2],[329.27,2],[329.75,1],[330.2,1],[331.15,1],[331.76,3],[332.24,1],[332.7,2],[333.29,2],[333.67,1],[334.03,1],[334.31,1],[334.66,1],[335.23,1],[335.57,1],[336.56,1],[336.84,2],[337.3,1],[337.5,2],[337.77,2],[338.14,1],[338.52,1],[339.37,3],[339.87,1],[340.23,2],[340.65,1],[340.95,2],[341.21,1],[341.91,3],[342.39,2],[342.87,2],[343.2,1],[343.5,2],[343.85,1],[344.17,2],[344.98,3],[345.44,1],[346.14,2],[347.17,1],[348.06,1],[348.97,1],[349.61,1],[350.07,1],[350.54,1],[351.1,2],[354.59,2],[356.47,3],[363.18,2],[364.39,3],[374.12,3],[376.01,2],[378.42,2],[383.26,3],[393.13,2],[400.56,2],[402.97,3],[407.93,2],[412.8,2],[413.38,1],[413.72,1],[414.01,1],[414.29,1],[414.61,1],[415.19,1],[415.83,1],[416.13,1],[416.43,2],[416.72,1],[417.18,2],[417.64,3],[417.96,1],[418.26,3],[418.74,1],[419.21,2],[419.64,1],[420.11,2],[420.7,2],[422.65,2],[422.91,1],[423.23,2],[423.64,1],[424.17,2],[424.37,1],[424.81,1],[425.12,1],[425.41,1],[425.72,1],[426.19,1],[426.64,2],[427.57,3],[428.18,3],[428.65,1],[429.12,2],[429.45,1],[429.7,1],[430.04,3],[430.68,2],[431.14,2],[431.59,2],[431.91,2],[432.53,2],[432.86,1],[433.17,3],[433.64,1],[434.1,2],[434.71,1],[435.07,1],[435.34,1],[435.65,1],[436.11,1],[436.6,1],[437.08,1],[437.49,1],[438.15,2],[438.49,1],[439.19,1],[440.64,1],[441.09,2],[441.54,1],[442.29,2],[442.6,2],[442.88,3],[443.88,2],[445.51,1],[445.7,1],[448.19,3],[448.66,2],[449.13,1],[449.77,1],[450.66,3],[451.59,1],[452.49,1],[452.8,1],[453.11,1],[453.43,1],[453.72,2],[454.03,1],[454.46,1],[457.95,3],[468.17,2],[471.83,2],[474.25,3],[475.43,3],[479.08,2],[482.78,2],[485.23,2],[493.8,2],[496.28,2],[503.56,3],[506.02,2],[510.94,2],[513.43,3],[515.9,2],[518.41,2],[525.78,1],[526.38,1],[526.85,1],[527.32,3],[527.78,1],[528.24,3],[528.85,2],[529.32,1],[529.76,2],[530.22,1],[530.66,2],[530.99,1],[531.32,1],[532.25,1],[533.79,2],[534.27,1],[534.55,1],[534.75,2],[535.72,1],[536.35,2],[536.82,1],[537.29,2],[538.6,1],[538.93,1],[539.83,2],[540.63,1],[541.44,1],[542.8,1],[544.0,1],[544.47,2],[544.95,2],[546.51,2],[547.46,2],[548.43,1],[549.11,2],[550.35,2],[551.72,1],[552.09,1],[552.64,1]],"barLv":[0,0,0,0,0,0,16,0,0,0,0,0,15,1,0,9,0,0,23,23,27,9,33,22,32,26,51,55,52,54,55,51,44,7,0,25,22,11,14,22,25,18,7,16,18,22,18,23,26,28,29,70,70,73,64,73,71,74,69,65,63,66,63,64,67,68,67,70,70,70,72,72,75,78,74,74,75,73,74,77,76,81,82,79,81,81,80,82,80,81,89,87,86,85,84,90,87,89,88,81,84,84,90,88,87,88,90,89,89,87,87,86,85,88,87,72,72,68,69,66,69,60,48,58,55,58,81,67,51,55,53,66,61,71,60,57,46,46,56,71,62,59,40,64,70,75,93,88,78,76,68,72,74,77,78,84,79,81,80,81,78,79,80,83,80,85,93,98,94,99,64,62,62,51,48,56,52,91,69,80,73,42,63,97,93,95,90,96,94,95,92,91,85,88,86,82,82,91,92,92,86,89,85,84,83,87,85,86,83,85,84,84,84,90,89,84,74,74,65,65,53,64,30,16],"barDen":[7,5,8,6,7,12,6,8,8,12,7,7,6,11,6,12,5,9,9,10,11,10,10,12,10,11,9,8,9,10,9,9,8,7,8,9,9,13,7,13,10,11,7,11,9,10,12,10,9,6,8,11,11,11,11,13,10,10,12,12,11,13,12,10,13,11,13,11,10,11,11,9,10,10,11,12,10,11,11,14,10,11,15,12,11,12,13,11,11,14,16,10,11,11,13,12,13,11,12,8,11,14,12,10,11,10,14,11,11,12,10,10,12,14,12,8,10,13,6,10,10,7,11,6,11,12,10,8,10,6,9,8,7,9,6,8,9,8,14,8,6,9,11,10,9,11,8,10,12,13,13,11,11,11,11,10,9,11,11,10,11,8,13,12,11,8,11,10,10,14,8,8,9,9,10,11,11,10,6,7,9,7,9,9,10,8,8,15,13,9,11,12,11,9,10,11,11,7,8,11,10,11,14,11,12,11,10,11,10,12,8,10,12,10,11,7,9,7,11,5,5,8,7,9],"stops":[[148.59,0.33],[318.05,0.28],[352.74,0.31],[353.16,0.99],[354.23,0.27],[421.58,1.65],[442.12,0.47],[447.53,0.64],[449.26,0.97],[451.14,0.42]]} };
+  SU_TRACKS.Drama = {"name":"Drama","dur":161.9,"bpm":105.0,"beats":[[2.982,1],[3.554,2],[4.125,3],[4.696,4],[5.268,1],[5.839,2],[6.411,3],[6.982,4],[7.554,1],[8.125,2],[8.696,3],[9.268,4],[9.839,1],[10.411,2],[10.982,3],[11.554,4],[12.125,1],[12.696,2],[13.268,3],[13.839,4],[14.411,1],[14.982,2],[15.554,3],[16.125,4],[16.696,1],[17.268,2],[17.839,3],[18.411,4],[18.982,1],[19.554,2],[20.125,3],[20.696,4],[21.268,1],[21.839,2],[22.411,3],[22.982,4],[23.554,1],[24.125,2],[24.696,3],[25.268,4],[25.839,1],[26.411,2],[26.982,3],[27.554,4],[28.125,1],[28.696,2],[29.268,3],[29.839,4],[30.411,1],[30.982,2],[31.554,3],[32.125,4],[32.696,1],[33.268,2],[33.839,3],[34.411,4],[34.982,1],[35.554,2],[36.125,3],[36.696,4],[37.268,1],[37.839,2],[38.411,3],[38.982,4],[39.554,1],[40.125,2],[40.696,3],[41.268,4],[41.839,1],[42.411,2],[42.982,3],[43.554,4],[44.125,1],[44.696,2],[45.268,3],[45.839,4],[46.411,1],[46.982,2],[47.554,3],[48.125,4],[48.696,1],[49.268,2],[49.839,3],[50.411,4],[50.982,1],[51.554,2],[52.125,3],[52.696,4],[53.268,1],[53.839,2],[54.411,3],[54.982,4],[55.554,1],[56.125,2],[56.696,3],[57.268,4],[57.839,1],[58.411,2],[58.982,3],[59.554,4],[60.125,1],[60.696,2],[61.268,3],[61.839,4],[62.411,1],[62.982,2],[63.554,3],[64.125,4],[64.696,1],[65.268,2],[65.839,3],[66.411,4],[66.982,1],[67.554,2],[68.125,3],[68.696,4],[69.268,1],[69.839,2],[70.411,3],[70.982,4],[71.554,1],[72.125,2],[72.696,3],[73.268,4],[73.839,1],[74.411,2],[74.982,3],[75.554,4],[76.125,1],[76.696,2],[77.268,3],[77.839,4],[78.411,1],[78.982,2],[79.554,3],[80.125,4],[80.696,1],[81.268,2],[81.839,3],[82.411,4],[82.982,1],[83.554,2],[84.125,3],[84.696,4],[85.268,1],[85.839,2],[86.411,3],[86.982,4],[87.554,1],[88.125,2],[88.696,3],[89.268,4],[89.839,1],[90.411,2],[90.982,3],[91.554,4],[92.125,1],[92.696,2],[93.268,3],[93.839,4],[94.411,1],[94.982,2],[95.554,3],[96.125,4],[96.696,1],[97.268,2],[97.839,3],[98.411,4],[98.982,1],[99.554,2],[100.125,3],[100.696,4],[101.268,1],[101.839,2],[102.411,3],[102.982,4],[103.554,1],[104.125,2],[104.696,3],[105.268,4],[105.839,1],[106.411,2],[106.982,3],[107.554,4],[108.125,1],[108.696,2],[109.268,3],[109.839,4],[110.411,1],[110.982,2],[111.554,3],[112.125,4],[112.696,1],[113.268,2],[113.839,3],[114.411,4],[114.982,1],[115.554,2],[116.125,3],[116.696,4],[117.268,1],[117.839,2],[118.411,3],[118.982,4],[119.554,1],[120.125,2],[120.696,3],[121.268,4],[121.839,1],[122.411,2],[122.982,3],[123.554,4],[124.125,1],[124.696,2],[125.268,3],[125.839,4],[126.411,1],[126.982,2],[127.554,3],[128.125,4],[128.696,1],[129.268,2],[129.839,3],[130.411,4],[130.982,1],[131.554,2],[132.125,3],[132.696,4],[133.268,1],[133.839,2],[134.411,3],[134.982,4],[135.554,1],[136.125,2],[136.696,3],[137.268,4],[137.839,1],[138.411,2],[138.982,3],[139.554,4],[140.125,1],[140.696,2],[141.268,3],[141.839,4],[142.411,1],[142.982,2],[143.554,3],[144.125,4],[144.696,1],[145.268,2],[145.839,3],[146.411,4],[146.982,1],[147.554,2],[148.125,3],[148.696,4],[149.268,1],[149.839,2],[150.411,3],[150.982,4],[151.554,1],[152.125,2],[152.696,3],[153.268,4],[153.839,1],[154.411,2],[154.982,3],[155.554,4],[156.125,1],[156.696,2],[157.268,3],[157.839,4],[158.411,1]],"bars":[2.982,5.268,7.554,9.839,12.125,14.411,16.696,18.982,21.268,23.554,25.839,28.125,30.411,32.696,34.982,37.268,39.554,41.839,44.125,46.411,48.696,50.982,53.268,55.554,57.839,60.125,62.411,64.696,66.982,69.268,71.554,73.839,76.125,78.411,80.696,82.982,85.268,87.554,89.839,92.125,94.411,96.696,98.982,101.268,103.554,105.839,108.125,110.411,112.696,114.982,117.268,119.554,121.839,124.125,126.411,128.696,130.982,133.268,135.554,137.839,140.125,142.411,144.696,146.982,149.268,151.554,153.839,156.125,158.411],"parts":[[0.0,"Count-in","quiet",1,1],[11.554,"Title hits","loud",1,5],[16.696,"The chat","medium",1,7],[57.839,"Dhol party","peak",1,25],[76.125,"Night","quiet",1,33],[92.125,"Seen","quiet",1,40],[94.411,"She replies","loud",1,41],[121.839,"Dhol party 2","peak",1,53],[140.125,"Closer","peak",1,61],[158.411,"Last hit","peak",1,69]],"lvStep":0.5,"lv":[0,0,0,0,0,0,0,0,19,14,16,21,22,16,18,22,22,19,17,19,20,23,24,47,84,81,56,47,68,92,72,53,58,76,85,79,81,82,90,91,81,84,86,86,86,78,78,93,94,81,78,85,96,87,78,83,95,99,95,86,69,77,88,84,85,90,95,88,83,87,97,94,83,85,88,92,89,84,83,91,91,84,86,90,96,88,83,86,91,94,88,85,88,89,81,79,91,94,91,88,80,83,95,90,77,78,86,94,88,80,84,95,96,90,77,67,80,80,72,75,87,92,78,71,79,94,90,87,97,99,96,85,84,92,99,97,85,79,83,92,81,70,75,90,94,85,78,79,88,81,75,82,91,92,88,87,86,85,85,81,77,79,85,86,85,84,83,84,83,82,86,89,88,86,87,88,86,86,87,86,86,86,85,87,74,41,28,53,64,72,83,83,84,85,93,89,82,85,96,92,84,87,93,97,87,80,83,92,95,86,85,90,96,87,81,86,91,93,87,85,88,90,82,78,85,96,99,89,81,83,95,91,78,79,87,95,88,79,82,93,97,92,89,91,96,82,71,72,83,89,78,73,80,91,85,76,76,83,89,77,75,91,99,93,83,73,75,85,83,83,90,97,94,85,81,85,93,85,79,90,99,97,91,89,89,95,93,82,81,91,99,94,89,93,99,98,88,85,92,98,94,89,90,98,99,93,89,95,99,98,94,92,98,99,99,97,98,99,57,0,0,0,0,0],"acc":[[3.26,3],[3.57,2],[3.85,2],[4.13,2],[4.41,2],[4.73,2],[4.99,1],[5.3,1],[5.55,2],[5.86,1],[6.14,1],[6.42,1],[6.7,1],[7.01,2],[7.25,1],[7.59,1],[7.84,2],[8.15,1],[8.42,1],[8.7,1],[8.99,1],[9.31,2],[9.56,1],[9.89,1],[10.12,2],[10.43,1],[10.71,1],[10.99,1],[11.27,2],[11.56,3],[11.97,2],[12.39,3],[12.68,2],[12.97,2],[13.23,3],[13.53,2],[13.97,2],[14.39,2],[14.68,2],[15.26,2],[15.52,3],[15.83,2],[16.27,3],[16.67,3],[16.96,3],[17.24,2],[17.54,2],[17.8,2],[18.12,2],[18.39,2],[18.95,2],[19.24,2],[19.53,2],[19.83,2],[20.09,2],[20.39,2],[20.67,2],[20.97,2],[21.55,1],[21.85,1],[22.41,2],[22.99,1],[23.57,1],[24.14,1],[24.88,1],[25.28,1],[26.14,1],[26.43,1],[27.0,1],[27.58,2],[28.15,1],[28.44,1],[28.88,1],[29.29,1],[29.56,1],[29.87,2],[30.42,1],[30.7,1],[30.98,1],[31.28,1],[31.72,2],[32.29,1],[32.69,1],[33.27,1],[34.01,1],[34.58,2],[34.99,1],[35.28,1],[35.57,1],[36.3,2],[36.7,1],[37.44,1],[37.98,1],[38.58,2],[39.15,1],[39.56,2],[39.84,1],[40.14,1],[40.88,2],[41.46,1],[42.13,1],[42.99,1],[43.73,1],[44.14,1],[44.42,1],[44.71,1],[45.44,1],[45.85,1],[46.7,1],[47.2,1],[47.87,1],[48.32,1],[48.58,1],[49.0,1],[49.28,1],[49.84,1],[50.41,2],[50.99,1],[51.28,1],[51.56,1],[52.31,1],[52.71,2],[53.58,1],[53.87,1],[54.42,2],[55.17,1],[55.58,1],[55.87,1],[56.31,1],[57.03,1],[57.31,1],[58.13,1],[58.42,1],[63.55,3],[66.4,2],[70.42,3],[75.25,1],[75.54,2],[76.41,1],[77.85,1],[78.59,1],[79.55,1],[79.84,1],[80.28,1],[80.88,1],[82.58,1],[83.16,1],[84.13,1],[84.44,1],[85.26,1],[85.56,1],[85.98,1],[86.41,1],[87.16,1],[87.84,1],[88.28,1],[88.7,1],[89.43,2],[89.85,1],[90.56,1],[91.27,1],[91.71,1],[92.12,1],[92.41,2],[92.84,2],[93.15,2],[93.55,2],[94.01,1],[94.71,1],[95.13,1],[95.55,1],[95.74,1],[96.3,2],[96.87,1],[97.57,1],[98.02,1],[98.41,2],[99.0,1],[99.28,1],[99.7,2],[100.13,1],[100.7,1],[101.43,2],[101.99,1],[102.59,2],[103.16,2],[103.57,2],[103.86,1],[104.07,1],[104.88,1],[105.47,1],[106.14,1],[106.57,1],[106.98,2],[107.73,2],[108.13,1],[108.42,1],[108.69,1],[109.27,1],[109.86,1],[110.7,1],[111.2,1],[111.59,1],[111.85,1],[112.15,1],[113.0,1],[113.45,1],[113.85,2],[114.42,2],[115.01,1],[115.3,1],[115.57,1],[116.32,1],[116.73,1],[117.31,1],[117.59,1],[117.88,1],[118.45,1],[119.18,1],[119.58,1],[120.0,1],[120.44,1],[120.72,1],[121.0,1],[121.27,3],[121.58,1],[122.14,1],[122.7,1],[122.98,2],[123.28,2],[123.55,2],[124.12,2],[124.41,2],[124.69,2],[125.25,3],[125.98,2],[126.4,2],[126.69,2],[126.96,2],[127.53,3],[128.12,2],[128.42,2],[128.69,2],[128.98,2],[129.28,2],[129.83,3],[130.42,2],[130.84,2],[131.27,2],[131.71,1],[132.13,2],[132.85,2],[133.26,2],[133.55,3],[133.83,2],[134.4,3],[134.97,2],[135.54,2],[135.83,2],[136.28,1],[136.7,3],[137.27,2],[137.84,3],[138.42,2],[138.97,3],[139.42,2],[139.7,2],[140.13,1],[141.27,1],[141.85,1],[142.14,1],[142.59,1],[143.13,1],[143.55,2],[143.84,2],[144.12,2],[144.71,1],[145.0,1],[145.28,1],[145.85,1],[146.14,1],[146.42,1],[146.71,1],[146.99,1],[147.56,1],[147.86,1],[148.13,2],[148.42,2],[148.87,2],[149.28,1],[149.57,1],[149.85,1],[150.42,1],[151.28,1],[151.57,1],[151.86,1],[152.14,1],[152.7,2],[153.27,2],[153.85,1],[154.14,1],[154.41,1],[154.71,1],[154.98,1],[155.27,1],[155.72,1],[156.14,2],[156.57,1],[156.99,1],[157.27,2],[157.54,2],[157.83,3],[158.12,2],[158.69,3],[159.28,2],[159.85,3],[160.26,2],[161.0,3]],"barLv":[7,19,20,27,67,69,80,86,83,86,86,94,81,89,89,87,88,89,90,86,88,85,86,90,75,82,89,91,90,80,87,81,90,83,84,83,87,87,86,49,77,87,89,88,90,88,89,85,91,85,86,93,82,81,82,81,88,83,89,86,94,88,93,93,93,95,96,98,51],"barDen":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"stops":[[92.45,0.85]],"end":159.7,"endFade":1.6,"barOff":4};
+  SU_TRACKS.Drama.label = 'Drama, idea 1 (the chat)';
+  SU_TRACKS['Drama 2'] = (function () {      // the same recording and click as Drama, cut into the song sections of the production bible: chorus, verse, drop, bridge
+    var a = SU_TRACKS.Drama, o = {}, k, T = EMOJI.tAt; for (k in a) o[k] = a[k];
+    o.name = 'Drama 2'; o.song = 'Drama'; o.label = 'Drama, idea 2 (the heart heist)';
+    o.parts = [[0, 'Lock screen', 'quiet', 1, 1], [11.554, 'Notifications', 'loud', 1, 5], [T(3), 'Swipe open', 'loud', 1, 7], [T(5), 'Chorus 1', 'medium', 1, 9], [T(9), 'Verse 1', 'medium', 1, 13], [T(17), 'Chorus 2', 'loud', 1, 21],
+      [T(21), 'Drop 1', 'peak', 1, 25], [T(29), 'Bridge', 'quiet', 1, 33], [T(36), 'The stop', 'quiet', 1, 40], [T(37), 'Verse 2', 'loud', 1, 41], [T(45), 'Chorus 3', 'loud', 1, 49], [T(49), 'Drop 2', 'peak', 1, 53], [T(57), 'Outro', 'peak', 1, 61], [T(65), 'Last shout', 'peak', 1, 69]];
+    return o;
+  })();
+  var SU_PUBLISHED = true;      // build.py turns this on in the copy that goes to the live page: there Drama is idea 2 only, as the user chose on 10 Dec 2026; idea 1 stays in the local copies for comparison
+  if (SU_PUBLISHED) { SU_TRACKS.Drama.hide = true; SU_TRACKS['Drama 2'].label = 'Drama'; }
   var suPlay = { on: false, tr: null, au: null, hud: null, now: null, name: '', show: null };
   function suPlayNow() {
     var tr = suPlay.tr, au = suPlay.au, t = au.currentTime, B = tr.beats, pt = tr.parts, bs = tr.bars, k = 0, bar = 0, i, lo = 0, hi = B.length - 1, md;
@@ -3277,8 +3925,8 @@ body {
   // the parts, bar lines, beats, hard hits, note entries and stops; cues are cut where the music changes inside a part, beams step to a new
   // position when a hard hit lands, and everything drops out when the band stops. Colour template: black and gold, with sapphire and violet
   // as the complements, ruby for the solo only, and champagne (never plain white) for hits. -----
-  var G = { gold: 0xffb030, amber: 0xff8418, champ: 0xffe4bc, saph: 0x1f45ff, indi: 0x6a38ff, ruby: 0xff2848, ice: 0xbfd4ff };
-  var GC = { gold: '#ffb030', amber: '#ff8418', champ: '#ffe4bc', saph: '#2a50ff', indi: '#7a48ff', ruby: '#ff2848', ice: '#bfd4ff' };
+  var G = { gold: 0xffb030, amber: 0xff8418, champ: 0xffe4bc, saph: 0x1f45ff, indi: 0x6a38ff, ruby: 0xff2848, ice: 0xbfd4ff, pink: 0xff3d8f, emo: 0xffc21a, sky: 0x2f9bff, red: 0xff1410, green: 0x1fe07a, cyan: 0x20d8ff, violet: 0x9a3dff, rose: 0xffb09a };
+  var GC = { gold: '#ffb030', amber: '#ff8418', champ: '#ffe4bc', saph: '#2a50ff', indi: '#7a48ff', ruby: '#ff2848', ice: '#bfd4ff', pink: '#ff3d8f', emo: '#ffc21a', sky: '#2f9bff' };
   var SH_PT = [new V3(-2.3, suY + 1.9, 0.3), new V3(2.3, suY + 1.9, 0.3), new V3(0, suY + 2.0, 0.6)];      // guitar, piano and the singers, where the figures sit in the model: stand-in places until the stage plot is known
   var suShowR = { A: null, B: null, x: 1, P: null, fl: 0, prog: 0, roll: 0, hit: 0, gate: 1, fr: 0, cue: 0, name: '', S: null };
   var shC1 = new T.Color(), shC2 = new T.Color(), shHsl = { h: 0, s: 0, l: 0 }, shOut = { lv: 0, c: 0, aim: null, op: undefined }, shA = { lv: 0, cfg: null }, shBb = { lv: 0, cfg: null }, shMA = null, shMB = null, shMX = 1;
@@ -3438,6 +4086,78 @@ body {
     L.n2 = lk('Ending: the cage closes', 0.7, 0.04, { K: { c: g.champ, lv: 0.6, op: 0.06 }, W: { c: g.gold, lv: 0.3 }, B: { c: g.gold, lv: 0.6, mv: MV.tent, op: 0.09 }, M: { c: g.saph, lv: 0.4, mv: { el: 110 }, op: 0.07 }, D: { c: g.gold, lv: 0.3, op: 0.04 } }, ['threads', 0.7, c.gold, c.champ], { hit: 0.3, mt: 4 });
     L.n3 = lk('Ending: embers', 0.4, 0.03, { key: k4, B: { c: g.champ, lv: 0.3, mv: { el: 96 }, op: 0.07 }, towerpar: { c: g.gold, lv: 0.4, op: 0.05 }, foot: foot }, ['threads', 0.4, c.gold, c.champ], { mt: 4 });
     L.last = lk('Last note: one light', 0.2, 0.02, { key: k1, foot: foot }, ['dust', 0.5, c.gold, c.champ]);
+    // ----- Drama: the rig takes the colour of the emoji on the screens. Emoji yellow is the base, hot pink is the song's own colour, red and blue for one mood each -----
+    function dMb() { var P = suShowR.P; return P ? (P.t - EMOJI.M0) / EMOJI.BL : 0; }
+    function dStab() { var k = ((dMb() + 1) % 4 + 4) % 4; return k < 2 || dMb() >= 7 ? 1 - 0.15 * k : 0.02; }      // the three title hits, black in the gaps
+    function dDots() { var m = dMb(); return (m >= 132 && m < 134) || (m >= 136 && m < 138) ? 0.7 : 0; }           // her typing dots at night
+    var dKey = shKey([3, 9], {}), dOne = shKey([3], {}), dSides = shSide(g.emo, g.pink);
+    L.dPing = lk('Count-in: the phone wakes', 0, 0.01, { foot: { c: g.emo, lv: 0.7, b: '1' } });
+    L.dMask = lk('Title: three hits, black between', 1.1, 0.03, { K: KB, B: { c: g.emo, lv: dStab, mv: { steps: [MV.snapA, MV.snapB, MV.fan] }, op: 0.15 }, P: { c: g.pink, lv: dStab, mv: MV.pout, op: 0.12 }, W: { c: g.emo, lv: dStab }, C: { c: g.pink, lv: dStab }, S: { c: g.champ, lv: function () { return dStab() > 0.9 ? 1 : 0; } }, X: { c: g.champ, lv: dStab }, D: { c: g.emo, lv: dStab, op: 0.05 } });
+    L.dChat1 = lk('The chat: gold on his sides, pink on hers', 0.9, 0.03, { key: dKey, W: { c: dSides, lv: 0.55, b: 'p', lo: 0.6 }, foot: { c: g.pink, lv: 0.8, b: 'p', lo: 0.3 }, D: { c: dSides, lv: 0.3, op: 0.04 }, ring: { c: g.emo, lv: 0.4, mv: { el: 100 }, b: 'p', lo: 0.7, op: 0.06 } }, null, { hit: 0.4 });
+    L.dChat2 = lk('She laughs: beams fan in pink and gold', 1.0, 0.04, mix(L.dChat1.L, { B: { c: shAlt(g.pink, g.emo), lv: 0.7, mv: { steps: [MV.fan, MV.cross] }, b: 'p', lo: 0.7, op: 0.13 }, P: { c: g.pink, lv: shRung(3, 0.1, 0.8), mv: MV.pout, op: 0.1 } }), null, { hit: 0.7 });
+    L.dRed = lk('She is furious: the whole rig goes red', 1.0, 0.04, { key: dKey, W: { c: g.red, lv: 0.9, b: 'p', lo: 0.5 }, B: { c: g.red, lv: 0.9, mv: { steps: [MV.snapA, MV.snapB] }, op: 0.14 }, M: { c: g.amber, lv: 0.7, mv: MV.up, b: 'p', lo: 0.5, op: 0.1 }, C: { c: g.red, lv: 0.7, b: '1' }, D: { c: g.red, lv: 0.6, op: 0.05 }, foot: { c: g.red, lv: 1, b: 'p', lo: 0.3 }, P: { c: g.amber, lv: 0.8, mv: MV.pin, op: 0.1 } }, null, { hit: 1, stage: red });
+    L.dRose = lk('Roses: he begs, soft pink', 0.9, 0.03, mix(L.dChat1.L, { W: { c: g.pink, lv: 0.5 }, B: { c: g.pink, lv: 0.4, mv: MV.low, op: 0.1 } }), null, { hit: 0.3 });
+    L.dBlue = lk('Tears: the rig turns blue, beams ripple like rain', 0.8, 0.03, { key: dKey, W: { c: g.sky, lv: 0.6 }, B: { c: g.sky, lv: 0.6, mv: MV.ripple, op: 0.12 }, M: { c: g.saph, lv: 0.5, mv: MV.up, op: 0.08 }, D: { c: g.sky, lv: 0.4, op: 0.04 }, foot: { c: g.sky, lv: 0.6, b: 'p', lo: 0.4 } }, null, { hit: 0.4, stage: blue });
+    L.dKiss = lk('The kiss: pink flower', 1.1, 0.05, mix(L.dChat2.L, { W: { c: g.pink, lv: 0.9, b: 'p', lo: 0.5 }, C: { c: g.pink, lv: 0.6, b: '1' }, B: { c: g.pink, lv: 0.9, mv: MV.flower, b: 'p', lo: 0.7, op: 0.14 } }), null, { hit: 1 });
+    L.dDots = lk('Typing: dark, three dots', 0.5, 0.02, { key: dKey, foot: { c: g.champ, lv: 0.5 } });
+    L.dParty1 = loud(2, 'Dhol party: pink and gold wave', { c: shAlt(g.pink, g.emo), lv: 1, mv: MV.wave }, { c: g.emo, lv: 0.9, mv: MV.ripple }, { c: g.pink, lv: 1, mv: MV.psweep }, null);
+    L.dParty2 = loud(2, 'Dhol party: every hit moves the rig', { c: shSwap(g.pink, g.emo), lv: 1, mv: { steps: [MV.out, MV.fan, MV.cross, MV.cage] } }, { c: g.pink, lv: 1, mv: { steps: [MV.flower, { el: 104 }] } }, { c: g.emo, lv: 1, mv: { steps: [MV.pout, MV.pin] } }, null);
+    L.dNight = lk('Night: one light, he waits', 0.5, 0.02, { key: dOne, W: { c: g.indi, lv: 0.25 }, B: { c: g.indi, lv: 0.3, mv: MV.search, op: 0.07 }, foot: { c: g.indi, lv: 0.4, b: 'n', lo: 0.3 } }, null, { stage: blue, mt: 3 });
+    L.dNight2 = lk('Night: her typing dots come and go', 0.5, 0.02, mix(L.dNight.L, { ring: { c: g.pink, lv: dDots, mv: { el: 100 }, op: 0.07 }, towerpar: { c: g.pink, lv: dDots, op: 0.05 } }), null, { stage: blue });
+    L.dSeen = lk('Seen. No reply. Black.', 0.25, 0, { key: dOne, foot: { c: g.sky, lv: 0.9 } }, null, { stage: blue });
+    L.dBack = lk('She replies: pink explosion', 1.3, 0.1, mix(base[1], { B: { c: g.pink, lv: 1, mv: { steps: [MV.out, MV.fan] }, b: 'p', lo: 0.75, op: 0.15 }, M: { c: g.pink, lv: 0.9, mv: MV.up, op: 0.12 }, P: { c: g.pink, lv: 1, mv: MV.pcross, op: 0.13 }, W: { c: g.pink, lv: 1, b: 'p', lo: 0.5 }, C: { c: g.pink, lv: 1, b: '1' } }), null, { hit: 1, hh: 0.1 });
+    L.dCool = lk('He plays it cool: gold and ice', 1.0, 0.04, mix(L.dChat2.L, { B: { c: shAlt(g.emo, g.ice), lv: 0.8, mv: MV.cross, b: 'p', lo: 0.7, op: 0.13 } }), null, { hit: 0.7 });
+    L.dBoth = lk('Both laughing: gold and pink cross', 1.1, 0.05, mix(L.dChat2.L, { B: { c: dSides, lv: 0.9, mv: { steps: [MV.cross, MV.wave] }, b: 'p', lo: 0.7, op: 0.14 }, M: { c: g.emo, lv: 0.6, mv: MV.up, op: 0.1 } }), null, { hit: 0.8 });
+    L.dBuild = lk('Build: messages fly, the cage winds up', 1.1, 0.05, mix(L.dBoth.L, { B: { c: g.pink, lv: 0.8, mv: { el: 102, tw: 30, sway: 20, swb: 2 }, op: 0.14 }, M: { c: g.emo, lv: shRamp(0.5, 0.9), mv: { el: 100 }, op: 0.1 }, X: { c: g.champ, lv: function (u, t) { return (0.4 + 0.6 * suShowR.prog) * sFx.chase(3, 7 + 6 * suShowR.prog, 3, 0.05)(u, t); } }, C: { c: g.pink, lv: shRamp(0, 0.6) } }), null, { hit: 0.8 });
+    L.dChase = loud(2, 'The chase: light runs round the ring', { c: shAlt(g.pink, g.emo), lv: 1, mv: { el: 40, alt: 10, sway: 40, swb: 4, swn: 1 }, ch: [3, 16, 0.2, 0.15] }, { c: g.pink, lv: 1, mv: MV.ripple }, { c: g.emo, lv: 1, mv: MV.psweep }, null);
+    L.dParty3 = loud(2, 'Dhol party: pink cage, gold flower', { c: g.pink, lv: 1, mv: { steps: [MV.cage, MV.twist] } }, { c: g.emo, lv: 1, mv: MV.flower }, { c: g.emo, lv: 1, mv: { steps: [MV.pin, MV.pcross] } }, null);
+    L.dCage1 = loud(1, 'Closer: twisting cage, pink and gold', { c: shAlt(g.pink, g.emo), lv: 1, mv: MV.twist }, { c: g.pink, lv: 0.9, mv: { el: 100, tw: -30, sway: 22, swb: 4 } }, { c: g.emo, lv: 0.9, mv: MV.pin }, null);
+    L.dCage2 = loud(2, 'Closer: the cage closes', { c: g.pink, lv: 1, mv: MV.tent }, { c: g.emo, lv: 1, mv: MV.cage }, { c: g.champ, lv: 1, mv: { el: 160, lad: -6, tw: 12 } }, null);
+    L.dEnd = lk('Last hit: one heart', 1.4, 0.3, mix(L.k1.L, { B: { c: g.pink, lv: 1, mv: MV.tent, op: 0.14 }, W: { c: g.pink, lv: 1 }, C: { c: g.pink, lv: 1, dyn: 0.5 } }), null, { hit: 1, mt: 0.3 });
+    // ----- Drama, idea 2 ("The Great Heart Heist"): lighting after the production bible. Green and red halves on the yes and no, a police beacon round the ring,
+    // a slow gold cone for the bridge, a purple and cyan vortex, a one-beat blackout before the second drop, and dead dark on the last shout -----
+    function zHemi(u) { return ((u - 1 / 6 + 1) % 1) < 0.5; }                    // which half of the house a light is in; the line runs from the back wall to the main bank
+    function zYn() { return EMOJI2.yn(dMb()); }
+    var zSideC = function (u) { return zHemi(u) ? g.green : g.red; };
+    function zSideL(lvl, idle) { return function (u) { var s = zYn(); return s === 0 ? idle : (s === 1) === zHemi(u) ? lvl : 0.02; }; }
+    function zHook(lvl) { return function () { return zYn() === 0 ? lvl : 0; }; }
+    function zCopD(u) { var P = suShowR.P; return ((u - (P ? (P.bi + P.bp) / 4 : 0)) % 1 + 1) % 1; }      // two beacons opposite each other, one lap of the ring every bar
+    function zCopLv(u) { var d = zCopD(u), a = Math.min(d, 1 - d), b = Math.abs(d - 0.5); return 0.03 + 0.97 * Math.max(Math.exp(-Math.pow(a / 0.07, 2)), Math.exp(-Math.pow(b / 0.07, 2))); }
+    var zCopC = function (u) { var d = zCopD(u); return d > 0.25 && d < 0.75 ? g.saph : g.red; };
+    function zStut() { var m = dMb() - 140; return (m >= 2 && m < 2.3) || (m >= 3 && m < 3.3) ? 1 : 0; }      // the two pick-up beats at the end of the stop bar
+    var zBatC = function () { var p = suShowR.prog; return p < 0.3 ? g.green : p < 0.6 ? g.emo : p < 0.82 ? g.amber : g.red; }, zDayC = function () { var P = suShowR.P; return P && P.bi % 2 ? g.indi : g.emo; };
+    L.zLock = lk('Lock screen: amber beams pulse on the click', 0, 0.01, { foot: { c: g.emo, lv: 0.6, b: '1' }, ring: { c: g.amber, lv: 0.4, mv: { el: 100 }, b: 'p', lo: 0.15, op: 0.06 } });
+    L.zNotif = lk('Notifications: a hit of amber for each, black between', 1.1, 0.03, { K: KB, B: { c: g.amber, lv: dStab, mv: { steps: [MV.snapA, MV.snapB, MV.fan] }, op: 0.15 }, W: { c: g.amber, lv: dStab }, ring: { c: g.amber, lv: dStab, mv: { el: 100 }, op: 0.08 }, X: { c: g.champ, lv: dStab }, D: { c: g.amber, lv: dStab, op: 0.05 }, S: { c: g.champ, lv: function () { return dStab() > 0.9 ? 1 : 0; } } });
+    L.zOpen = loud(1, 'Swipe open: gold blinders, the whole bowl glows', { c: g.gold, lv: 1, mv: { steps: [MV.fan, MV.out] } }, { c: g.emo, lv: 0.8, mv: MV.up }, { c: g.gold, lv: 1, mv: MV.pout }, null);
+    L.zOpen.L = mix(L.zOpen.L, { A: { c: g.gold, lv: 0.6, b: 'p', lo: 0.6 }, S: { c: g.champ, lv: 0.9, b: '1' }, D: { c: g.gold, lv: 0.9, b: 'p', lo: 0.6, op: 0.06 } });
+    L.zChorus = lk('Chorus: one half snaps green on yes, the other red on no', 1.1, 0.04, { K: KB, W: { c: zSideC, lv: zSideL(1, 0.3) }, B: { c: zSideC, lv: zSideL(1, 0.3), mv: { steps: [MV.snapA, MV.snapB] }, op: 0.15 }, C: { c: zSideC, lv: zSideL(0.9, 0.12) }, D: { c: zSideC, lv: zSideL(0.8, 0.2), op: 0.05 },
+      P: { c: zSideC, lv: zSideL(1, 0.25), mv: MV.pout, op: 0.12 }, foot: { c: zSideC, lv: zSideL(1, 0.4) }, M: { c: g.emo, lv: zHook(0.7), mv: MV.up, b: 'p', lo: 0.5, op: 0.1 }, X: { c: g.champ, lv: zHook(0.6), b: 'p', lo: 0.2 } }, null, { hit: 0.6 });
+    L.zChorus2 = lk('Chorus 2: magenta runway, then green yes and red no', 1.2, 0.05, mix(L.zChorus.L, { M: { c: g.pink, lv: zHook(0.9), mv: MV.up, b: 'p', lo: 0.5, op: 0.12 }, ring: { c: g.pink, lv: zHook(0.7), mv: { el: 100 }, b: 'p', lo: 0.5, op: 0.08 }, towermid: { c: g.pink, lv: zHook(0.6), b: '1' } }), null, { hit: 0.7 });
+    L.zDusk = lk('Verse 1: indigo dusk, fairy lights twinkle overhead', 0.9, 0.03, { key: dKey, W: { c: g.indi, lv: 0.45 }, D: { c: g.indi, lv: 0.3, op: 0.04 }, X: { c: g.amber, lv: sFx.sparkle(5, 6) }, foot: { c: g.amber, lv: 0.5, b: 'p', lo: 0.4 }, B: { c: g.indi, lv: 0.35, mv: MV.low, op: 0.08 } }, null, { hit: 0.3, stage: blue });
+    L.zSpark = lk('Eyes lock: a spark on every beat', 1.0, 0.03, mix(L.zDusk.L, { S: { c: g.champ, lv: 0.45, b: '1' }, B: { c: shAlt(g.emo, g.pink), lv: 0.6, mv: MV.cross, b: 'p', lo: 0.5, op: 0.12 } }), null, { hit: 0.5, stage: blue });
+    L.zPluck = lk('The heist: everything drops to pink on the thief', 0.6, 0.02, { key: dOne, foot: { c: g.pink, lv: 0.9, b: 'p', lo: 0.3 }, W: { c: g.indi, lv: 0.15 }, X: { c: g.amber, lv: sFx.sparkle(5, 8) }, ring: { c: g.pink, lv: 0.5, mv: { el: 100 }, op: 0.07 } }, null, { hit: 0.4, stage: blue });
+    L.zCops = lk('Police beacon: red and blue sweep round the whole ring', 1.0, 0.04, { key: dKey, B: { c: zCopC, lv: zCopLv, mv: { el: 16 }, op: 0.17 }, P: { c: zCopC, lv: zCopLv, mv: MV.pout, op: 0.13 }, W: { c: zCopC, lv: function (u) { return 0.1 + 0.8 * zCopLv(u); } }, C: { c: zCopC, lv: zCopLv }, X: { c: zCopC, lv: zCopLv },
+      D: { c: zCopC, lv: function (u) { return 0.7 * zCopLv(u); }, op: 0.05 }, foot: { c: zCopC, lv: zCopLv }, ring: { c: zCopC, lv: zCopLv, mv: { el: 100 }, op: 0.08 } }, null, { hit: 0.8, stage: blue });
+    L.zMob1 = loud(2, 'Drop 1: beam curtains straight up, magenta and gold rings chase', { c: shAlt(g.pink, g.emo), lv: 1, mv: { el: 90, bump: 9 } }, { c: g.emo, lv: 1, mv: MV.up }, { c: g.pink, lv: 1, mv: MV.pout }, null);
+    L.zMob1.L = mix(L.zMob1.L, { F: { c: shAlt(g.pink, g.emo), lv: 1, mv: { el: 100 }, ch: [2, 4, 0.2, 0.1], op: 0.1 }, X: { c: shAlt(g.pink, g.emo), lv: 1, ch: [3, 4, 0.2, 0.1] } });
+    L.zMob2 = loud(2, 'Drop 1: every dhol hit moves the curtains', { c: shSwap(g.pink, g.emo), lv: 1, mv: { steps: [MV.up, MV.fan, MV.cross, MV.cage] } }, { c: g.pink, lv: 1, mv: { steps: [MV.up, MV.flower] } }, { c: g.emo, lv: 1, mv: { steps: [MV.pout, MV.pin] } }, null);
+    L.zMob2.L = mix(L.zMob2.L, { F: { c: shAlt(g.emo, g.pink), lv: 1, mv: { el: 100 }, ch: [2, -4, 0.2, 0.1], op: 0.1 } });
+    L.zHalo = lk('Bridge: a slow golden cone on the singer, rose-gold wash', 0.7, 0.03, { key: dOne, B: { c: g.gold, lv: 0.75, mv: { el: 118, sway: 28, swb: 16 }, op: 0.12 }, ring: { c: g.gold, lv: 0.6, mv: { el: 104, sway: 12, swb: 16 }, op: 0.08 }, W: { c: g.rose, lv: 0.4 }, D: { c: g.rose, lv: 0.35, op: 0.04 }, A: { c: g.rose, lv: 0.1 }, foot: { c: g.gold, lv: 0.5, b: 'n', lo: 0.4 } }, null, { mt: 3 });
+    L.zHalo2 = lk('Bridge: the pit glows rose, the cone keeps turning', 0.75, 0.04, mix(L.zHalo.L, { M: { c: g.rose, lv: 0.45, mv: MV.up, op: 0.07 }, P: { c: g.gold, lv: 0.5, mv: MV.pin, op: 0.08 } }), null, { mt: 3 });
+    L.zStut = lk('The stop: dark, then two white stutters', 0.2, 0, { key: dOne, S: { c: g.champ, lv: zStut }, X: { c: g.amber, lv: zStut }, W: { c: g.amber, lv: function () { return 0.8 * zStut(); } }, C: { c: g.amber, lv: zStut } });
+    L.zHoney = lk('Verse 2: honey amber and candy pink', 1.0, 0.04, { key: dKey, W: { c: shSide(g.amber, g.pink), lv: 0.6, b: 'p', lo: 0.6 }, B: { c: shAlt(g.amber, g.pink), lv: 0.7, mv: MV.flower, b: 'p', lo: 0.7, op: 0.13 }, foot: { c: g.amber, lv: 0.8, b: 'p', lo: 0.3 }, D: { c: g.amber, lv: 0.35, op: 0.04 }, ring: { c: g.pink, lv: 0.4, mv: { el: 100 }, b: 'p', lo: 0.6, op: 0.06 } }, null, { hit: 0.8 });
+    L.zWheel = lk('Day and night: gold and indigo change places on every beat', 1.0, 0.04, { key: dKey, W: { c: zDayC, lv: 0.7 }, B: { c: zDayC, lv: 0.8, mv: MV.wave, op: 0.13 }, D: { c: zDayC, lv: 0.4, op: 0.04 }, foot: { c: zDayC, lv: 0.8 }, P: { c: zDayC, lv: 0.7, mv: MV.psweep, op: 0.1 } }, null, { hit: 0.7 });
+    L.zVortex = lk('Brain hijack: purple and cyan vortex overhead', 1.0, 0.04, { key: dKey, B: { c: shAlt(g.violet, g.cyan), lv: 1, mv: { el: 104, tw: 32, sway: 40, swb: 2 }, ch: [3, 8, 0.25, 0.2], op: 0.15 }, ring: { c: g.cyan, lv: 0.7, mv: { el: 100 }, ch: [2, -4, 0.2, 0.1], op: 0.08 }, W: { c: g.violet, lv: 0.6, b: 'p', lo: 0.5 },
+      M: { c: g.violet, lv: 0.6, mv: { el: 100, tw: -30, sway: 22, swb: 4 }, op: 0.1 }, D: { c: shAlt(g.violet, g.cyan), lv: 0.5, op: 0.05 }, P: { c: g.cyan, lv: 0.8, mv: MV.pin, op: 0.1 }, foot: { c: g.violet, lv: 0.9, b: 'p', lo: 0.3 }, X: { c: g.cyan, lv: sFx.chase(3, 6, 3, 0.05) } }, null, { hit: 0.8 });
+    L.zCharge = lk('Chorus 3: the rig charges with the battery, green to red', 1.1, 0.05, { K: KB, W: { c: zBatC, lv: shRamp(0.35, 1), b: 'p', lo: 0.5 }, B: { c: zBatC, lv: shRamp(0.4, 1), mv: { el: 102, tw: 30, sway: 20, swb: 2 }, op: 0.14 }, M: { c: zBatC, lv: shRamp(0.2, 0.9), mv: { el: 100 }, op: 0.1 }, D: { c: zBatC, lv: shRamp(0.2, 0.9), op: 0.05 },
+      X: { c: g.champ, lv: function (u, t) { return (0.3 + 0.7 * suShowR.prog) * sFx.chase(3, 6 + 10 * suShowR.prog, 3, 0.05)(u, t); } }, C: { c: zBatC, lv: shRamp(0, 0.8) }, P: { c: zBatC, lv: shRamp(0.3, 1), mv: MV.pin, op: 0.1 }, foot: { c: zBatC, lv: 1, b: 'p', lo: 0.3 } }, null, { hit: 0.8 });
+    L.zBlack = lk('Blackout: one beat', 0, 0, {});
+    L.zWarp1 = loud(2, 'Drop 2: full-rig blinder explosion, gold and magenta over the crowd', { c: shAlt(g.pink, g.emo), lv: 1, mv: { steps: [MV.out, MV.fan] } }, { c: g.emo, lv: 1, mv: MV.flower }, { c: g.pink, lv: 1, mv: MV.psweep }, null, { hh: 0.3 });
+    L.zWarp1.L = mix(L.zWarp1.L, { A: { c: g.champ, lv: 1, b: 'p', lo: 0.3 }, S: { c: g.champ, lv: 1, b: 'p', lo: 0.15 } });
+    L.zWarp2 = loud(2, 'Drop 2: festival beams fan across the audience', { c: shSwap(g.pink, g.emo), lv: 1, mv: { steps: [MV.out, MV.wave, MV.fan, MV.cross] } }, { c: g.pink, lv: 1, mv: { steps: [MV.flower, { el: 104 }] } }, { c: g.emo, lv: 1, mv: { steps: [MV.pout, MV.psweep] } }, null, { hh: 0.2 });
+    L.zFest1 = loud(2, 'Outro: fireworks, a twisting cage of gold and magenta', { c: shAlt(g.pink, g.emo), lv: 1, mv: MV.twist }, { c: g.emo, lv: 1, mv: { el: 100, tw: -30, sway: 22, swb: 4 } }, { c: g.pink, lv: 1, mv: MV.pin }, null);
+    L.zFest2 = loud(2, 'Outro: everything open, gold over the crowd', { c: shSwap(g.emo, g.pink), lv: 1, mv: { steps: [MV.out, MV.tent, MV.fan, MV.cage] } }, { c: g.emo, lv: 1, mv: MV.flower }, { c: g.champ, lv: 1, mv: { el: 160, lad: -6, tw: 12 } }, null, { hh: 0.25 });
+    L.zDead = lk('Last shout: dead dark, the freeze-frame holds', 0, 0, {});
     return L;
   }
   // which looks each part of the map gets. 'seq': the looks follow one another across the part (a time fixes where one starts); 'phr': the part is cut where
@@ -3447,7 +4167,19 @@ body {
     ['seq', [[L.back, 2.5], [L.back2, 3]]], ['seq', [[L.b1, 3], [L.b2, 2], [L.b3, 2]], { roll: 2.4 }], ['phr', 'main', { black: 1 }], ['seq', [[L.g1, 1.5], [L.g2, 3]]],
     ['seq', [[L.h1, 3], [L.h2, 3]]], ['seq', [[L.h3, 3], [L.h4, 3]]], ['seq', [[L.i1, 3], [L.i2, 2], [L.i3, 2]], { roll: 2.4 }], ['phr', 'main', { black: 1, tiers: [1, 2] }],
     ['phr', 'solo', { hit: 1 }], ['seq', [[L.k1, 0.1], [L.k2, 0.4]], { hit: 1 }], ['seq', [[L.one, 1.2], [L.dust, 3]]], ['seq', [[L.b1, 2.5], [L.b2, 2], [L.b3, 2]], { roll: 2.4 }],
-    ['phr', 'final', { black: 1, min: 1 }], ['seq', [[L.n1, 1.5], [L.n2, 2.5], [L.n3, 3]]], ['seq', [[L.last, 3]]]]; } };
+    ['phr', 'final', { black: 1, min: 1 }], ['seq', [[L.n1, 1.5], [L.n2, 2.5], [L.n3, 3]]], ['seq', [[L.last, 3]]]]; },
+    Drama: function (L) { var T = EMOJI.tAt; return [      // one entry for each part of the play track; every cue sits on a bar line of the click
+    ['seq', [[L.dPing, 0.5]]], ['seq', [[L.dMask, 0.05]], { hit: 1 }],
+    ['seq', [[L.dChat1, 0.6], [L.dChat2, 0.5, T(9)], [L.dRed, 0.15, T(13)], [L.dRose, 0.5, T(15)], [L.dBlue, 0.4, T(17)], [L.dKiss, 0.3, T(19)], [L.dDots, 0.08, T(20, 4)]]],
+    ['seq', [[L.dParty1, 0.08], [L.dParty2, 0.2, T(25)]], { hit: 1 }], ['seq', [[L.dNight, 1.2], [L.dNight2, 1, T(33)]]], ['seq', [[L.dSeen, 0.1]]],
+    ['seq', [[L.dBack, 0.05], [L.dCool, 0.4, T(39)], [L.dBoth, 0.4, T(41)], [L.dBuild, 0.5, T(45)]], { hit: 1, roll: 2.2 }],
+    ['seq', [[L.dChase, 0.08], [L.dParty3, 0.15, T(53)]], { hit: 1 }], ['seq', [[L.dCage1, 0.3], [L.dCage2, 0.4, T(61)]], { hit: 0.7, roll: 2.2 }], ['seq', [[L.dEnd, 0.05]], { hit: 1 }]]; },
+    'Drama 2': function (L) { var T = EMOJI.tAt; return [      // one entry for each section of the bible; the cues inside a section sit on bar lines
+    ['seq', [[L.zLock, 0.5]]], ['seq', [[L.zNotif, 0.05]], { hit: 1 }], ['seq', [[L.zOpen, 0.08]], { hit: 1 }], ['seq', [[L.zChorus, 0.1]], { hit: 0.7 }],
+    ['seq', [[L.zDusk, 0.6], [L.zSpark, 0.3, T(11)], [L.zPluck, 0.08, T(13)], [L.zCops, 0.1, T(14)]]], ['seq', [[L.zChorus2, 0.08]], { hit: 0.7 }],
+    ['seq', [[L.zMob1, 0.08], [L.zMob2, 0.2, T(25)]], { hit: 1 }], ['seq', [[L.zHalo, 1.5], [L.zHalo2, 1.5, T(33)]]], ['seq', [[L.zStut, 0.12]]],
+    ['seq', [[L.zHoney, 0.05], [L.zWheel, 0.3, T(39)], [L.zVortex, 0.3, T(41)]], { hit: 1 }], ['seq', [[L.zCharge, 0.2], [L.zBlack, 0.03, T(48, 4)]]],
+    ['seq', [[L.zWarp1, 0.03], [L.zWarp2, 0.15, T(53)]], { hit: 1 }], ['seq', [[L.zFest1, 0.2], [L.zFest2, 0.3, T(61)]], { hit: 0.7 }], ['seq', [[L.zDead, 0.03]]]]; } };
   function suShowBuild(name) {
     var tr = SU_TRACKS[name]; if (!tr || !SH_PLANS[name]) return null;
     var L = shLooks(), plan = SH_PLANS[name](L), cues = [], hits = [], pt = tr.parts, bs = tr.bars, cnt = [], lists = [];
@@ -3476,7 +4208,7 @@ body {
       if (o.roll) cues[cues.length - 1].rl = o.roll;
       if (q[0] === 'phr' && plan[p + 1] && plan[p + 1][2] && plan[p + 1][2].hit) cues[cues.length - 1].rl = 2.2;
     });
-    cues.push({ t: tr.dur - 4.5, lk: SH_BLACK, nm: 'Fade to black', fade: 3, mt: 1, rl: 0 });
+    cues.push({ t: tr.end || tr.dur - 4.5, lk: SH_BLACK, nm: 'Fade to black', fade: tr.endFade || 3, mt: 1, rl: 0 });
     cues.sort(function (a, c2) { return a.t - c2.t; }); hits.sort(function (a, c2) { return a[0] - c2[0]; });
     return { name: name, cues: cues, hits: hits };
   }
@@ -3556,6 +4288,8 @@ body {
   }
   function suShowScr(g, w, h, t, faces) {
     var R = suShowR, P = R.P, k, L, sc, al, q, fw, dm = 0.25 + 0.75 * R.gate; sFill(g, w, h, '#000000'); if (!R.B || !P) return;
+    var EM = suPlay.show ? (suPlay.show.name === 'Drama' ? EMOJI : suPlay.show.name === 'Drama 2' ? EMOJI2 : null) : null;
+    if (EM) { EM.draw(g, w, h, faces, P.t, { ah: P.going ? P.ah : 0, fl: R.fl }); return; }      // Drama's screens are its emoji story: idea 1 or idea 2
     for (k = 0; k < 2; k++) {
       L = k ? R.B : R.A; al = (k ? R.x : 1 - R.x) * dm; sc = L && L.scr; if (!sc || sc[0] === 'off' || al * sc[1] < 0.01) continue;
       if (faces) sVis(g, w, h, t, sc, faces, P, al * sc[1]);
@@ -3586,19 +4320,19 @@ body {
     function mmss(s) { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); }
     function warn(tx) { var w = el('su-pl-warn'); w.hidden = !tx; w.textContent = tx || ''; }
     function load(name, file) {
-      var tr = SU_TRACKS[name], idx = -1; SONGS.forEach(function (S, i) { if (S.name === name) idx = i; }); if (!tr || idx < 0 || !file) return;
+      var tr = SU_TRACKS[name], idx = -1; SONGS.forEach(function (S, i) { if (tr && S.name === (tr.song || name)) idx = i; }); if (!tr || idx < 0 || !file) return;
       if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); warn('');
-      suPlay.tr = tr; suPlay.name = name; suPlay.show = suShowBuild(name); au.src = url; au.load();
-      suSongApply(idx); suPlay.on = true; hud.hidden = false; el('su-pl-name').textContent = name; if (suUiOpen) suUiOpen('');
+      suPlay.tr = tr; suPlay.name = name; suPlay.song = tr.song || name; suPlay.show = suShowBuild(name); au.src = url; au.load();
+      suSongApply(idx); suPlay.on = true; hud.hidden = false; el('su-pl-name').textContent = tr.label ? tr.label.replace(/ \(.*$/, '') : name; if (suUiOpen) suUiOpen('');
       var pr = au.play(); if (pr && pr.catch) pr.catch(function () {});
     }
     au.addEventListener('loadedmetadata', function () {
       var tr = suPlay.tr; if (tr && isFinite(au.duration) && Math.abs(au.duration - tr.dur) > 2) warn('This file is ' + mmss(au.duration) + ' long. The map was made from a take of ' + mmss(tr.dur) + ', so the lights will not line up with it.');
     });
     au.addEventListener('error', function () { if (suPlay.on) warn('This browser cannot play that file. Try an MP3, M4A or WAV copy.'); });
-    Object.keys(SU_TRACKS).forEach(function (name) {
+    Object.keys(SU_TRACKS).forEach(function (name) { if (SU_TRACKS[name].hide) return;
       var lb = document.createElement('label'), inp = document.createElement('input'), sp = document.createElement('span');
-      lb.className = 'su-file'; inp.type = 'file'; inp.accept = 'audio/*,.wav,.mp3,.m4a,.aac,.flac'; sp.textContent = name + ': choose the recording';
+      lb.className = 'su-file'; inp.type = 'file'; inp.accept = 'audio/*,.wav,.mp3,.m4a,.aac,.flac'; sp.textContent = (SU_TRACKS[name].label || name) + ': choose the recording';
       inp.addEventListener('change', function () { var f = this.files && this.files[0]; if (f) load(name, f); this.value = ''; });
       lb.appendChild(inp); lb.appendChild(sp); box.appendChild(lb);
     });
@@ -3614,7 +4348,7 @@ body {
       el('su-pl-go').textContent = au.paused ? 'Play' : 'Pause';
       el('su-pl-time').textContent = mmss(P.t) + ' / ' + mmss(d);
       if (!drag) seek.value = Math.round(1000 * P.t / d);
-      el('su-pl-part').textContent = 'Part ' + P.part + ' \u00b7 ' + P.energy + ' \u00b7 bar ' + P.bar + ' \u00b7 ' + (P.steady ? 'steady beat' : 'no steady beat, following loudness');
+      el('su-pl-part').textContent = 'Part ' + P.part + ' \u00b7 ' + P.energy + ' \u00b7 ' + (suPlay.tr.barOff ? (P.bar > suPlay.tr.barOff ? 'bar ' + (P.bar - suPlay.tr.barOff) : 'count-in') : 'bar ' + P.bar) + ' \u00b7 ' + (P.steady ? 'steady beat' : 'no steady beat, following loudness');
       el('su-pl-cue').textContent = suPlay.show ? 'Cue ' + (suShowR.cue + 1) + ' of ' + suPlay.show.cues.length + ' \u00b7 ' + suShowR.name : 'following loudness only';
       for (k = 0; k < 4; k++) dots[k].className = P.going && P.steady && P.num === k + 1 && P.pulse > 0.2 ? 'on' : '';
     })();
