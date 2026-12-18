@@ -316,7 +316,7 @@ body {
   <div class="dock">
         <div class="su-ui" id="su-ui">
     <div class="su-panel setups" id="su-p-design" role="group" aria-label="Design" hidden>
-    <h3>Working design</h3><div class="su-chips"><button type="button" data-setup="star" aria-pressed="false">Star 6-high</button><button type="button" data-setup="ustar" aria-pressed="false">Star 6-high, U trusses (new)</button></div>
+    <h3>Working design</h3><div class="su-chips"><button type="button" data-setup="star" aria-pressed="false">Hexagon Star</button><button type="button" data-setup="ustar" aria-pressed="false">Star 6-high, U trusses (new)</button></div>
     <h3>Earlier ideas, kept for comparison</h3><div class="su-chips su-small"><button type="button" data-setup="29" aria-pressed="false">Hexagon Star</button><button type="button" data-setup="20" aria-pressed="false">Hexagon</button><button type="button" data-setup="2" aria-pressed="false">Arches</button><button type="button" data-setup="6" aria-pressed="false">Arches A</button><button type="button" data-setup="7" aria-pressed="false">Arches B</button><button type="button" data-setup="5" aria-pressed="false">Ribs dome</button><button type="button" data-setup="-1" aria-pressed="false">Empty</button></div>
     <button type="button" class="su-sw" id="su-imm" aria-pressed="false"><span>Extra screens<small>A ribbon of screen round the rim. Not in the spec sheet.</small></span><i></i></button>
     </div>
@@ -7260,7 +7260,7 @@ body {
     if (song) suSongFrame(g, rec, song, t); else { suAim(rec, L, tt); if (g.userData.rl) { suRlZero(g.userData.rl); suRlSet(g.userData.rl); } }
   }
   // ----- the control bar (9 Dec 2026): four tabs, Design, Lights, Scene and View. A tab opens one panel and shows what is chosen in it; Hide clears every control off the picture -----
-  var suLy = { h: true, p: true, m: true }, SU_STAR = {}, suRig4 = false, suRigK = 'full';      // suRig4: the lean rig of 432 lights is chosen under Lights (12 Dec 2026). The full rig stays as it was
+  var suLy = { h: true, p: true, m: true }, SU_STAR = {}, suRig4 = false, suRigK = 'plus';   /* 18 Dec 2026: the page opens on the Grand Rig (four rows) */      // suRig4: the lean rig of 432 lights is chosen under Lights (12 Dec 2026). The full rig stays as it was
   try { var rk0 = localStorage.getItem('su-rig'); if (rk0 === 'lean' || rk0 === 'plus' || rk0 === 'u') suRigK = rk0; } catch (err) {}
   (function () { var m = /[?&]rig=(lean|full|plus|u)\b/.exec(location.search); if (m) suRigK = m[1]; })(); suRig4 = suRigK === 'lean';
   SETUPS.forEach(function (s, i) { if (s.star !== undefined) SU_STAR[(s.rig4 ? 'L' : s.utr ? 'U' : s.plus ? 'P' : '') + s.star] = i; });
@@ -7280,7 +7280,7 @@ body {
     if (suLy.h) nm.push('Truss'); if (suLy.p) nm.push('Towers'); if (suLy.m) nm.push('Floor');
     pb = document.querySelector('.setups button[data-setup][aria-pressed="true"]'); pv = document.querySelector('.views button[data-view][aria-pressed="true"]');
     el('su-t-design').textContent = pb ? pb.textContent : 'Empty';
-    el('su-t-lights').textContent = star ? (nm.length === 3 ? (s.rig4 ? 'Lean rig' : s.utr ? 'U trusses' : s.plus ? 'Original +' : 'Original') : nm.length ? nm.join(' + ') + (s.rig4 ? ', lean' : s.plus ? ', plus' : '') : 'Off') + (suEdDirty() ? ', edited' : '') : s ? 'Own lights' : 'None';
+    el('su-t-lights').textContent = star ? (nm.length === 3 ? (s.rig4 ? 'Lean rig' : s.utr ? 'U trusses' : s.plus ? 'Grand Rig' : 'Original') : nm.length ? nm.join(' + ') + (s.rig4 ? ', lean' : s.plus ? ', plus' : '') : 'Off') + (suEdDirty() ? ', edited' : '') : s ? 'Own lights' : 'None';
     el('su-t-scene').textContent = forceNight ? (suSong >= 0 ? SONGS[suSong].name : LOOKS[suLook].name) : 'Daylight';
     el('su-t-view').textContent = pv ? pv.textContent : 'Free';
     el('su-ly').hidden = !star; el('su-ly-note').hidden = star;
