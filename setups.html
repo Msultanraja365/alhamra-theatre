@@ -323,7 +323,7 @@ body {
     <div class="su-panel" id="su-p-lights" role="group" aria-label="Lights" hidden>
     <button type="button" class="su-btn su-prim" id="su-ed-go">Edit the rig</button><p>Move, aim, add or remove any light, within the vendor's list. Your changes are saved on this device.</p>
     <div id="su-ly"><h3>Which rig</h3>
-    <div class="su-chips"><button type="button" data-rig="full" aria-pressed="true">Original, 534 lights</button><button type="button" data-rig="plus" aria-pressed="false">Original + tower bars and beams, 552</button><button type="button" data-rig="lean" aria-pressed="false">Lean, 432 lights</button></div><p id="su-rig-note"></p>
+    <div class="su-chips"><button type="button" data-rig="full" aria-pressed="true">Original, 534 lights</button><button type="button" data-rig="plus" aria-pressed="false">Grand Rig, 4 rows, 504</button><button type="button" data-rig="lean" aria-pressed="false">Lean, 432 lights</button></div><p id="su-rig-note"></p>
     <h3>The rig in three layers</h3>
     <button type="button" class="su-sw" data-ly="h" aria-pressed="true"><span>Truss<small>On top of the hexagon: profiles, pars, COB, beams, blinders, pixel bars</small></span><i></i></button>
     <button type="button" class="su-sw" data-ly="p" aria-pressed="true"><span>Towers and corners<small>Pixel bars, light on the seats, PAR 64 bars, corner blinders</small></span><i></i></button>
@@ -6668,6 +6668,13 @@ body {
       e.pts = e.pts.map(function (t) { return t.replace('48 beams, 12 white blinders', '36 beams, 12 white blinders'); }).concat(['Added to the original rig: on each tower three separate pixel bars on the seat face (6 in to 3 ft 9 in, 17 ft 5 in to 20 ft 8 in, and 34 ft 1 in to 37 ft 5 in above the stage floor) and two beams on the tower head 49 ft up, to sweep over the seats',
         'To make room: the end beam at each end of every truss side moves to a tower head (48 truss beams become 36), and the blinder on each tower shaft moves up 1 ft 10 in to sit above the new bar',
         'Against the vendor\'s list: 98 of 100 beams. 114 pixel bars against 100 in stock: 14 short']);
+      if (r4 === 'plus') {      // Grand Rig, 18 Dec 2026: screen four blocks high with the bottom edge still at 22 ft; truss pixel bars 3 a side, 6 pars and 2 COB a side; CO2 jets in the pit bays
+        e.name = 'STAR 4-HIGH'; if (all) e.sub = 'Grand Rig, 504 lights';
+        e.pitch = e.pitch.replace('six blocks high', 'four blocks high');
+        var R4T = [['six faces of 20 by 6 blocks, each 32.8 ft wide and 9.8 ft high', 'six faces of 20 by 4 blocks, each 32.8 ft wide and 6.6 ft high'], ['from 22 ft to 31.8 ft above', 'from 22 ft to 28.6 ft above'], ['about 34 ft up', 'about 30 ft 6 in up'], ['48 LED pars and 24 white COB', '36 LED pars and 12 white COB'], ['36 pixel bars over the seats', '18 pixel bars over the seats'], ['at each screen corner 3 pixel bars', 'at each screen corner 2 pixel bars'], ['104 LED pars', '92 LED pars'], ['48 white COB', '36 white COB'], ['96 pixel bars', '90 pixel bars'], ['114 pixel bars against 100 in stock: 14 short', '90 of 100 pixel bars']];
+        e.pts = e.pts.map(function (t) { R4T.forEach(function (q) { t = t.replace(q[0], q[1]); }); return t; });
+        e.pts.push('Six CO2 jets, one in each pit bay outside the hexagon');
+      }
       if (r4 === 'u') e.pts.push('Line arrays off the main structure: each hangs from its own U-shaped truss, 5 ft higher than the screen truss, with one leg on the stage behind the screen and one past the pit. Not engineered');
       return e;
     }
@@ -6690,7 +6697,7 @@ body {
     pts.push(nm.length === 3 ? 'All three, every unit from the vendor\'s own list: 98 beams, 104 LED pars, 12 profiles, 48 white COB, 50 colour blinders, 18 white blinders, 96 pixel bars, 108 PAR 64. No extra truss' : 'Switch the layers on and off under Lights');
     pts.push('Sightline test with all three layers: no seat has a performer hidden by a screen or a light', 'Nothing here is engineered: the vendor and a structural engineer must confirm what the truss and towers can carry');
     return { name: 'STAR 6-HIGH', sub: nm.length === 3 ? 'Full rig' : nm.length ? nm.join(' + ') : 'No show lights', star: ly === '-' ? '' : ly, ownWall: true, noFloor: true,
-      make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: 6, mid: true, turn: true, fxset: 'kit', ly: ly, rig4: r4 === true, plus: r4 === 'plus' || r4 === 'u', utr: r4 === 'u' }); },
+      make: function () { return suPoly({ n: 6, frame: 'tower', wide: 'bighex', lean: true, short: true, spec: true, cols: 20, wall: true, rows: r4 === 'plus' ? 4 : 6, mid: true, turn: true, fxset: 'kit', ly: ly, rig4: r4 === true, plus: r4 === 'plus' || r4 === 'u', utr: r4 === 'u' }); },
       pitch: 'The working design: one six-sided screen six blocks high on straight truss, lit with the vendor\'s own fixtures. Light comes from three places, the truss above the screen, the towers and corners, and the floor and the pit, so each song can lead with a different one.', pts: pts };
   }
   ['hpm', 'h', 'p', 'm', 'hp', 'hm', 'pm', '-'].forEach(function (ly) { SETUPS.push(suStarEntry(ly)); });
