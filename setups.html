@@ -8445,6 +8445,51 @@ body {
     bn.addEventListener('click', function () { set(!pl.classList.contains('su-min'), true); });
   })();
 
+
+  // DRAFT ADD-ON, 20 Dec 2026: the budget rig. One square of truss 40 ft a side on four towers 36 ft tall, flat side to the main seats;
+  // three screens 24 x 4 blocks overhead (front, left, right), the fourth standing at the back wall; 60 moving heads, 80 LED pars, 20 blinders, 20 pixel bars.
+  function suSquare() {
+    var g = new T.Group(), mem = suMembers(), fx = suFx(), H = 6.096, SW = 12, SH = 2, yB = suY + 6.934, yT = yB + SH, yG = yT + 0.34, TH = 10.97, Q4 = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+    suStage(g, 4.5);
+    var ctr = function (p) { return new V3(-p.x * 0.2, suY + 1.2, -p.z * 0.2); };
+    Q4.forEach(function (q) {
+      var x = q[0] * H, z = q[1] * H;
+      suTowerT(g, mem, x, z, TH, []); suBox(g, 0.72, 0.6, 0.72, x, yG, z, suSteel);
+      [-1, 1].forEach(function (o2) { suBox(g, 0.6, 0.5, 0.8, x + o2 * 1.2, suY + 0.25, z, suBallast); suBox(g, 0.8, 0.5, 0.6, x, suY + 0.25, z + o2 * 1.2, suBallast); });
+      fx.tg = 'towerline'; suAddBars(fx, new V3(x + q[0] * 0.3, suY + 0.5, z + q[1] * 0.3), new V3(x + q[0] * 0.3, suY + 5.5, z + q[1] * 0.3), 4);      // four bars up the outer corner below the screen
+      suAddBars(fx, new V3(x + q[0] * 0.3, yG + 0.6, z + q[1] * 0.3), new V3(x + q[0] * 0.3, yG + 1.6, z + q[1] * 0.3), 1);                          // and one above the truss
+      fx.tg = 'topbeam'; suAddSpots(fx, [new V3(x + q[0] * 0.25, suY + TH + 0.3, z - q[1] * 0.2), new V3(x - q[0] * 0.2, suY + TH + 0.3, z + q[1] * 0.25)], 'out', true);      // two beams on each tower head
+      fx.tg = 'towerpar'; suAddWash(fx, [[1.0, 0.2], [0.2, 1.0], [1.5, -0.4], [-0.4, 1.5]].map(function (d) { return new V3(x + q[0] * d[0], suY + 0.25, z + q[1] * d[1]); }), function (pp) { return new V3(x, suY + 9, z); }, { sc: 0.6, alt: true });      // four pars at each foot, up the tower
+    });
+    [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(function (n, si) {      // the four sides: front, right, back, left
+      var t = [n[1], -n[0]], at = function (f, out, y) { return new V3(n[0] * (H + out) + t[0] * f * H, y, n[1] * (H + out) + t[1] * f * H); };
+      suLineT(mem, at(-1 + 0.06, 0, yG), at(1 - 0.06, 0, yG), 0.4);
+      suSurface(g, function (u, v) { return at((u - 0.5) * SW / H, 0.3, yB + SH * v); }, 24, 4, texType, 1, true);      // a screen under three sides
+      fx.tg = 'beam'; suAddSpots(fx, [-0.75, -0.25, 0.25, 0.75].map(function (f) { return at(f, -0.25, yG - 0.3); }), 'in'); suAddSpots(fx, [-0.5, 0.5].map(function (f) { return at(f, 0.25, yG + 0.3); }), 'out', true);
+      fx.tg = 'par'; suAddWash(fx, [-0.9, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9].map(function (f) { return at(f, -0.3, yG - 0.25); }), ctr, { sc: 0.6, alt: true });
+      fx.tg = 'colour'; suAddBlind(fx, [-0.8, -0.4, 0, 0.4, 0.8].map(function (f) { return at(f, 0.3, yG + 0.3); }));
+    });
+    fx.tg = 'ring'; suAddSpots(fx, suRingPts(5.7, suY + 0.02, 16), 'sky', true);            // 16 beams on the floor round the round stage
+    fx.tg = 'pitbeam'; suAddSpots(fx, suRingPts(10.6, suY + 0.02, 12, 1), 'sky', true);     // 12 beams on the floor in a wider ring, outside the towers
+    fx.tg = 'pitpar'; suAddWash(fx, suRingPts(5.2, suY + 0.02, 24), function (pp) { return new V3(pp.x * 0.6, suY + 3, pp.z * 0.6); }, { sc: 0.6, nb: true });      // 24 pars on the floor round the round stage
+    fx.tg = '';
+    var c = { spot: fx.spot.length, wash: fx.wash.length, blind: fx.blind.length, bar: fx.bar.length }; window.__sqCount = c;
+    return suFinish(g, mem, fx);
+  }
+  SETUPS.push({ name: 'SQUARE', sub: 'Budget rig, 20 Dec', ownWall: true, noFloor: true, make: suSquare, pitch: 'One square of truss 40 ft a side on four towers. A screen 40 ft wide and 6.5 ft tall hangs under each side, its bottom edge 22 ft 9 in above the stage.', pts: ['60 moving heads, 80 LED pars, 20 blinders, 20 pixel bars', 'Draft: not confirmed with the vendor'], sketch: true });
+  window.__sqIndex = SETUPS.length - 1;
+  SETUPS.push({ name: 'SQUARE, CORNER TO FRONT', sub: 'Budget rig, 20 Dec', ownWall: true, noFloor: true, make: function () { var g = suSquare(); g.rotation.y = Math.PI / 4; return g; }, pitch: 'The same square turned so a corner points at the main seats.', pts: ['60 moving heads, 80 LED pars, 20 blinders, 20 pixel bars', 'Draft: not confirmed with the vendor'], sketch: true });
+  window.__sqIndexB = SETUPS.length - 1;
+  (function () {
+    if (/[?&]shot=/.test(location.search)) return;
+    var bx = document.createElement('div'); bx.style.cssText = 'position:fixed;left:8px;right:8px;top:58px;justify-content:center;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;font:600 14px system-ui,sans-serif';
+    [['Square, flat to front', window.__sqIndex], ['Square, corner to front', window.__sqIndexB], ['Old Grand Rig', -1]].forEach(function (q) {
+      var b = document.createElement('button'); b.textContent = q[0]; b.style.cssText = 'padding:8px 9px;font-size:12px;border-radius:8px;border:1px solid #888;background:#111;color:#fff';
+      b.addEventListener('click', function () { suSetup(q[1] < 0 ? suStar() : q[1]); }); bx.appendChild(b);
+    });
+    document.body.appendChild(bx);
+    setTimeout(function () { suApplyLook(0); suSetup(window.__sqIndex); }, 1500);
+  })();
   // ---------- Camera: orbit outside, look around inside ----------
   var state = { mode: 'orbit', target: new V3(0, 6, 0), r: 165, az: rad(AXIS), el: rad(24), pos: new V3(), yaw: 0, pitch: 0, fov: 42 };
   var VIEWS = {
